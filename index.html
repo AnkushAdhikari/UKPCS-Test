@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UKPCS Prelims — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a href="index.html" class="sidebar-brand">
+        <div class="brand-emblem">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+        </div>
+        <div class="brand-title">UKPCS<br><span>Prelims</span></div>
+      </a>
+
+      <div class="nav-label">Menu</div>
+      <nav class="side-nav">
+        <a href="index.html" class="side-link active">
+          <svg class="nav-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="topics.html" class="side-link">
+          <svg class="nav-svg" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          Topic-Based
+        </a>
+        <a href="books.html" class="side-link">
+          <svg class="nav-svg" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Book-Wise
+        </a>
+      </nav>
+
+      <div class="nav-label">Tracking</div>
+      <nav class="side-nav">
+        <a href="progress.html" class="side-link">
+          <svg class="nav-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          Progress
+        </a>
+        <a href="leaderboard.html" class="side-link">
+          <svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Leaderboard
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="theme-btn active" data-theme-set="light">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          Light
+        </button>
+        <button type="button" class="theme-btn" data-theme-set="dark">
+          <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          Dark
+        </button>
+      </div>
+      <a href="login.html" class="side-link" style="font-size:0.82rem;">
+        <svg class="nav-svg" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="navUser">Sign In</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <main class="main-inner">
+      <div class="topbar">
+        <div>
+          <div class="welcome-small">UKPSC Upper PCS &bull; GS Paper I</div>
+          <div class="welcome-name" id="welcomeUser">Hey, Ankush Adhikari</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <div class="exam-pill" id="countdownPill">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Prelims Countdown</span>
+          </div>
+          <a href="topics.html" class="btn btn-primary btn-sm">Start 50-Q Set</a>
+        </div>
+      </div>
+
+      <section class="fynex-top-grid">
+        <div>
+          <div class="fynex-kpi-pair">
+            <div class="grad-kpi sky">
+              <div class="grad-kpi-top">
+                <span class="grad-kpi-label">Questions Solved</span>
+                <span class="grad-kpi-chip">4,116 Bank</span>
+              </div>
+              <div class="grad-kpi-val" id="kpiUsed">0</div>
+              <div class="grad-kpi-sub">Unique UKPSC PYQs seen</div>
+            </div>
+
+            <div class="grad-kpi indigo">
+              <div class="grad-kpi-top">
+                <span class="grad-kpi-label">Avg Accuracy</span>
+                <span class="grad-kpi-chip" id="kpiSetsChip">0 Sets</span>
+              </div>
+              <div class="grad-kpi-val" id="kpiAcc">0%</div>
+              <div class="grad-kpi-sub">+1 / &minus;0.25 Prelims marking</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+              <h3 style="font-size:0.98rem;">Subject Status</h3>
+              <a href="progress.html" class="badge badge-blue" style="text-decoration:none;">View all</a>
+            </div>
+            <table>
+              <thead>
+                <tr><th>Subject</th><th>Sets Done</th><th>Total Qs</th></tr>
+              </thead>
+              <tbody id="subjStatusBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+            <div>
+              <h3 style="font-size:1rem;">Accuracy Statistics</h3>
+              <div class="stat-sub">Recent 50-question set accuracy curve</div>
+            </div>
+            <span class="badge badge-blue">Last 8 Sets</span>
+          </div>
+
+          <svg id="perfChart" class="chart-svg" viewBox="0 0 460 190" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#6366f1" stop-opacity="0.01"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(148,163,184,0.22)" stroke-dasharray="4 4">
+              <line x1="0" y1="30" x2="460" y2="30"/>
+              <line x1="0" y1="80" x2="460" y2="80"/>
+              <line x1="0" y1="130" x2="460" y2="130"/>
+              <line x1="0" y1="175" x2="460" y2="175"/>
+            </g>
+            <path id="chartArea" fill="url(#areaGrad)" d="M0 175 L460 175 Z"/>
+            <path id="chartLine" class="chart-line" d="M0 155 L460 155"/>
+            <g id="chartDots"></g>
+          </svg>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;font-size:0.78rem;color:var(--muted);">
+            <span id="chartSummary">Complete your first 50-Q set to plot live scores</span>
+            <a href="progress.html" style="color:var(--primary);font-weight:700;text-decoration:none;">Full Report &rarr;</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="fynex-bottom-grid">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <div>
+              <h3 style="font-size:0.98rem;">Preparation Tiers</h3>
+              <div class="stat-sub" id="tierSub">0% syllabus sets completed</div>
+            </div>
+            <a href="topics.html" class="btn btn-primary btn-sm">Level Up</a>
+          </div>
+          <div class="bar-track mt-2"><div class="bar-fill" id="tierBar" style="width:4%;"></div></div>
+          <div class="tiers-strip" id="tiersStrip"></div>
+        </div>
+
+        <div class="mesh-cta-card">
+          <div>
+            <span class="badge badge-blue">State Focus</span>
+            <h3 class="mt-1" style="font-size:1.15rem;">Ready for the Next 50?</h3>
+            <p class="stat-sub mt-1">Jump straight into Topic-Based 50-question sets or check your rank on the Leaderboard.</p>
+          </div>
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <a href="topics.html" class="btn btn-primary btn-sm">Topic Sets</a>
+            <a href="leaderboard.html" class="btn btn-outline btn-sm">Leaderboard</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Founded &amp; Developed by <strong>Ankush Singh Adhikari</strong> &copy; 2026&ndash;27 | UKPSC Upper PCS</span>
+      <span class="footer-tagline">Dream. Prepare. Achieve.</span>
+    </footer>
+  </div>
+</div>
+
+<nav class="mobile-nav" aria-label="Mobile Navigation">
+  <a href="index.html" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Home</a>
+  <a href="topics.html"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Topics</a>
+  <a href="books.html"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Books</a>
+  <a href="progress.html"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Progress</a>
+  <a href="leaderboard.html"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Ranks</a>
+</nav>
+
+<script type="module">
+  import { loadManifest } from "./js/data.js";
+  import { getHistory, getMockBests, getUsedQuestionIds } from "./js/storage.js";
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  const savedTheme = localStorage.getItem("ukpcs_theme") || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  document.querySelectorAll("[data-theme-set]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.themeSet === savedTheme);
+    btn.onclick = () => {
+      document.documentElement.setAttribute("data-theme", btn.dataset.themeSet);
+      localStorage.setItem("ukpcs_theme", btn.dataset.themeSet);
+      document.querySelectorAll("[data-theme-set]").forEach(b => b.classList.toggle("active", b === btn));
+    };
+  });
+
+  function animateCount(el, target, suffix = "") {
+    const start = performance.now();
+    const dur = 650;
+    const step = now => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = `${Math.round(target * eased).toLocaleString()}${suffix}`;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const user = JSON.parse(localStorage.getItem("ukpcs_user_v1") || "null");
+  if (user?.name) {
+    document.getElementById("welcomeUser").textContent = `Hey, ${user.name}`;
+    document.getElementById("navUser").textContent = user.name;
+  }
+  const daysLeft = Math.max(0, Math.ceil((new Date("2027-07-04T09:30:00+05:30") - new Date()) / 86400000));
+  document.querySelector("#countdownPill span").textContent = `${daysLeft} days to Prelims`;
+
+  const history = getHistory();
+  const used = getUsedQuestionIds();
+  const bests = getMockBests ? getMockBests() : {};
+
+  animateCount(document.getElementById("kpiUsed"), used.size);
+  document.getElementById("kpiSetsChip").textContent = `${history.length} Sets`;
+
+  const avgAcc = history.length
+    ? Math.round(history.reduce((s, h) => s + (Number(h.accuracy) || 0), 0) / history.length)
+    : 0;
+  animateCount(document.getElementById("kpiAcc"), avgAcc, "%");
+
+  const recentPts = history.length
+    ? history.slice(0, 8).reverse().map(h => Math.max(5, Math.min(100, Number(h.accuracy) || 0)))
+    : [38, 46, 52, 49, 64, 71, 68, 78];
+
+  const W = 460, H = 175, padTop = 20;
+  const coords = recentPts.map((val, i) => ({
+    x: recentPts.length === 1 ? W / 2 : (i / (recentPts.length - 1)) * (W - 24) + 12,
+    y: H - ((val / 100) * (H - padTop)),
+    val,
+  }));
+
+  const lineD = coords.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const areaD = `${lineD} L${coords[coords.length - 1].x.toFixed(1)} ${H} L${coords[0].x.toFixed(1)} ${H} Z`;
+  document.getElementById("chartLine").setAttribute("d", lineD);
+  document.getElementById("chartArea").setAttribute("d", areaD);
+  document.getElementById("chartDots").innerHTML = coords
+    .map(p => `<circle class="chart-dot" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4"><title>${p.val}% accuracy</title></circle>`)
+    .join("");
+
+  if (history.length) {
+    document.getElementById("chartSummary").textContent = `Latest: ${history[0].accuracy}% accuracy on ${history[0].title}`;
+  }
+
+  try {
+    const manifest = await loadManifest();
+    let totalSets = 0, doneSets = 0;
+
+    const rows = manifest.subjects.map(s => {
+      let sTotal = 0, sDone = 0;
+      s.topics.forEach(t => {
+        const n = Math.max(1, Math.ceil((t.count || 0) / 50));
+        sTotal += n;
+        for (let i = 1; i <= n; i++) if (bests[`topic:${s.subject}:::${t.topic}:::set${i}`]) sDone++;
+      });
+      totalSets += sTotal;
+      doneSets += sDone;
+      return { subject: s.subject, sDone, sTotal, count: s.count };
+    });
+
+    document.getElementById("subjStatusBody").innerHTML = rows.slice(0, 4).map(r => `
+      <tr>
+        <td><strong>${esc(r.subject)}</strong></td>
+        <td><span class="badge ${r.sDone ? "badge-green" : ""}">${r.sDone}/${r.sTotal}</span></td>
+        <td>${r.count}</td>
+      </tr>
+    `).join("");
+
+    const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+    document.getElementById("tierSub").textContent = `${doneSets} / ${totalSets} sets completed (${pct}%)`;
+    document.getElementById("tierBar").style.width = `${Math.max(4, pct)}%`;
+
+    const tiers = [
+      { name: "Tier 1", req: 5, label: "5 Sets" },
+      { name: "Tier 2", req: 15, label: "15 Sets" },
+      { name: "Tier 3", req: 35, label: "35 Sets" },
+      { name: "Tier 4", req: 60, label: "60 Sets" },
+      { name: "Tier 5", req: totalSets || 85, label: "All Sets" },
+    ];
+    document.getElementById("tiersStrip").innerHTML = tiers.map(t => `
+      <div class="tier-pill ${doneSets >= t.req ? "unlocked" : ""}">
+        <strong>${t.name}</strong>
+        <span>${t.label}</span>
+      </div>
+    `).join("");
+  } catch (err) {
+    document.getElementById("subjStatusBody").innerHTML = `<tr><td colspan="3" class="stat-sub">${esc(err.message)}</td></tr>`;
+  }
+</script>
+</body>
+</html>

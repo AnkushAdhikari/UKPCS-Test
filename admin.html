@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UKPCS Prelims — Owner Analytics &amp; Full Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    (function () {
+      var t = localStorage.getItem("ukpcs_theme");
+      if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
+  <style>
+    :where(*) { box-sizing: border-box; }
+    :where(body) {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg, #eef2ff);
+      color: var(--text, #0f172a);
+      min-height: 100vh;
+    }
+    :where([data-theme="dark"] body) { background: #070b17; color: #f1f5f9; }
+    .hidden { display: none !important; }
+
+    /* ── Passkey Gate ── */
+    .gate-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.16), transparent 55%),
+                  radial-gradient(circle at bottom left, rgba(31, 111, 84, 0.14), transparent 50%);
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 2rem 1.85rem;
+      border-radius: 24px;
+      background: var(--surface-solid, #ffffff);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.14);
+    }
+    [data-theme="dark"] .gate-card {
+      background: #11182c;
+      border-color: rgba(148, 163, 184, 0.18);
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+    }
+    .gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 0.85rem;
+    }
+    [data-theme="dark"] .gate-badge { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; }
+    .gate-title { margin: 0; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.025em; }
+    .gate-sub { margin: 0.35rem 0 1.35rem; font-size: 0.84rem; color: var(--muted, #64748b); line-height: 1.5; }
+    .gate-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+    .gate-input {
+      width: 100%;
+      padding: 0.78rem 2.8rem 0.78rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong, rgba(15, 23, 42, 0.16));
+      background: var(--surface-alt, #f8fafc);
+      color: var(--text, #0f172a);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+    }
+    [data-theme="dark"] .gate-input { background: #18223d; color: #f8fafc; border-color: rgba(148, 163, 184, 0.24); }
+    .gate-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3.5px rgba(99, 102, 241, 0.18); }
+    .gate-eye {
+      position: absolute;
+      right: 0.65rem;
+      border: none;
+      background: transparent;
+      color: var(--muted, #64748b);
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .gate-submit {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.32);
+    }
+    .gate-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .gate-err {
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #dc2626;
+      min-height: 1.1rem;
+    }
+
+    /* ── Admin Dashboard Shell ── */
+    .adm-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 2.5rem;
+    }
+    .adm-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+    }
+    .adm-title { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.025em; }
+    .adm-sub { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--muted, #64748b); }
+    .adm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+
+    .adm-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .adm-kpi {
+      padding: 1.2rem 1.3rem;
+      border-radius: 18px;
+      background: var(--surface-solid, #ffffff);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] .adm-kpi { background: #11182c; border-color: rgba(148, 163, 184, 0.14); }
+    .adm-kpi-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted, #64748b); }
+    .adm-kpi-val { font-size: 1.9rem; font-weight: 800; margin: 0.35rem 0 0.15rem; font-variant-numeric: tabular-nums; }
+    .adm-kpi-sub { font-size: 0.78rem; color: var(--muted, #64748b); }
+
+    .adm-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .adm-card {
+      padding: 1.25rem 1.35rem;
+      border-radius: 20px;
+      background: var(--surface-solid, #ffffff);
+      border: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] .adm-card { background: #11182c; border-color: rgba(148, 163, 184, 0.14); }
+    .adm-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+    .adm-card-title { margin: 0; font-size: 1rem; font-weight: 800; }
+
+    .adm-bar-row { margin-bottom: 0.8rem; }
+    .adm-bar-top { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.28rem; }
+    .adm-bar-track { height: 9px; border-radius: 999px; background: rgba(99, 102, 241, 0.12); overflow: hidden; }
+    .adm-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #06b6d4); }
+
+    .adm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .adm-table th {
+      text-align: left;
+      padding: 0.55rem 0.5rem;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted, #64748b);
+      border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+    }
+    .adm-table td {
+      padding: 0.62rem 0.5rem;
+      border-bottom: 1px solid var(--border, rgba(15, 23, 42, 0.06));
+      font-variant-numeric: tabular-nums;
+    }
+    .adm-pill {
+      display: inline-flex;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .adm-pill-pub { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    .adm-pill-hid { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+
+    .adm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.14));
+      background: var(--surface-solid, #ffffff);
+      color: var(--text, #0f172a);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    [data-theme="dark"] .adm-btn { background: #18223d; color: #f8fafc; border-color: rgba(148, 163, 184, 0.22); }
+    .adm-btn-primary { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+    .adm-btn-danger { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); color: #dc2626; }
+    .adm-select, .adm-search {
+      padding: 0.48rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.16));
+      background: var(--surface-alt, #f8fafc);
+      color: var(--text, #0f172a);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      outline: none;
+    }
+    [data-theme="dark"] .adm-select, [data-theme="dark"] .adm-search { background: #18223d; color: #f8fafc; border-color: rgba(148, 163, 184, 0.22); }
+
+    .adm-footer {
+      max-width: 1240px;
+      margin: 1rem auto 0;
+      padding: 1rem 1.5rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--muted, #64748b);
+      border-top: 1px solid var(--border, rgba(15, 23, 42, 0.08));
+    }
+
+    @media (max-width: 960px) {
+      .adm-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. OWNER PASSKEY GATE -->
+  <main id="passkeyGate" class="gate-wrap">
+    <form id="passkeyForm" class="gate-card" novalidate>
+      <div class="gate-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Owner Console
+      </div>
+      <h1 class="gate-title">Enter Owner Passkey</h1>
+      <p class="gate-sub">Unlock private page analytics, registered candidate stats, and the full unfiltered leaderboard across all 108 sets.</p>
+
+      <div class="gate-input-wrap">
+        <input id="passkeyInput" class="gate-input" type="password" placeholder="Owner passkey" autocomplete="current-password" required aria-label="Owner passkey" />
+        <button type="button" id="toggleKeyBtn" class="gate-eye" aria-label="Show passkey">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:0.45rem;font-size:0.8rem;color:var(--muted,#64748b);margin-bottom:1rem;cursor:pointer;">
+        <input type="checkbox" id="keepUnlocked" checked />
+        Keep unlocked on this device
+      </label>
+
+      <button type="submit" id="unlockBtn" class="gate-submit">Unlock Owner Dashboard</button>
+      <div id="gateErr" class="gate-err" role="alert"></div>
+    </form>
+  </main>
+
+  <!-- 2. PRIVATE OWNER ANALYTICS & FULL LEADERBOARD -->
+  <div id="adminShell" class="hidden">
+    <main class="adm-wrap">
+      <header class="adm-top">
+        <div>
+          <h1 class="adm-title">UKPCS Prelims &mdash; Owner Analytics</h1>
+          <p class="adm-sub" id="admSyncTime">Server-verified owner session active</p>
+        </div>
+        <div class="adm-actions">
+          <a href="index.html" class="adm-btn">Portal Home</a>
+          <button type="button" id="refreshBtn" class="adm-btn">Refresh Data</button>
+          <button type="button" id="exportCsvBtn" class="adm-btn adm-btn-primary">Export CSV</button>
+          <button type="button" id="lockBtn" class="adm-btn adm-btn-danger">Lock Console</button>
+        </div>
+      </header>
+
+      <!-- KPI Strip -->
+      <section class="adm-kpi-grid" aria-label="Key Portal Metrics">
+        <div class="adm-kpi">
+          <div class="adm-kpi-lbl">Registered Candidates</div>
+          <div class="adm-kpi-val" id="kpiUsers">--</div>
+          <div class="adm-kpi-sub" id="kpiUsersSub">Total profiles in Firestore</div>
+        </div>
+        <div class="adm-kpi">
+          <div class="adm-kpi-lbl">Ranked on Overall Board</div>
+          <div class="adm-kpi-val" id="kpiRanked">--</div>
+          <div class="adm-kpi-sub" id="kpiHiddenSub">Includes hidden profiles</div>
+        </div>
+        <div class="adm-kpi">
+          <div class="adm-kpi-lbl">Question Bank</div>
+          <div class="adm-kpi-val" id="kpiSets">108</div>
+          <div class="adm-kpi-sub" id="kpiQuestionsSub">4,116 PYQs across 9 subjects</div>
+        </div>
+        <div class="adm-kpi">
+          <div class="adm-kpi-lbl">Tracked Page Views</div>
+          <div class="adm-kpi-val" id="kpiViews">--</div>
+          <div class="adm-kpi-sub">Across portal pages</div>
+        </div>
+      </section>
+
+      <!-- Page Analytics + Unfiltered Full Leaderboard -->
+      <section class="adm-grid-2">
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title">Page Views Breakdown</h2>
+          </div>
+          <div id="pageBarsWrap"></div>
+        </div>
+
+        <div class="adm-card">
+          <div class="adm-card-head">
+            <h2 class="adm-card-title">Full Unfiltered Leaderboard</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+              <select id="admSetSelect" class="adm-select" aria-label="Select leaderboard set">
+                <option value="overall">Overall Leaderboard</option>
+              </select>
+              <input id="admLbSearch" class="adm-search" type="search" placeholder="Filter candidate..." aria-label="Filter candidate" />
+            </div>
+          </div>
+          <div style="overflow-x:auto; max-height:430px; overflow-y:auto;">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Candidate</th>
+                  <th>Visibility</th>
+                  <th>Net Score</th>
+                  <th>Accuracy</th>
+                  <th>Extra</th>
+                </tr>
+              </thead>
+              <tbody id="admLbBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Registered Candidates Table -->
+      <section class="adm-card">
+        <div class="adm-card-head">
+          <h2 class="adm-card-title">Registered Candidates</h2>
+          <input id="admUserSearch" class="adm-search" type="search" placeholder="Search name or email..." aria-label="Search candidates" />
+        </div>
+        <div style="overflow-x:auto; max-height:360px; overflow-y:auto;">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Display Name</th>
+                <th>Email</th>
+                <th>Leaderboard</th>
+                <th>Last Active</th>
+              </tr>
+            </thead>
+            <tbody id="admUsersBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="adm-footer">
+      <span>Founded &amp; Developed by <strong>Ankush Singh Adhikari</strong> &copy; 2026&ndash;27 | UKPSC Upper PCS</span>
+      <span>Dream. Prepare. Achieve.</span>
+    </footer>
+  </div>
+
+  <script type="module">
+    /* Set this to the single owner account email you create in Firebase Console -> Authentication -> Users */
+    const OWNER_EMAIL = "pwlayers@gmail.com";
+    const FB_VER = "10.14.1";
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    const gateEl = document.getElementById("passkeyGate");
+    const shellEl = document.getElementById("adminShell");
+    const passkeyInput = document.getElementById("passkeyInput");
+    const gateErr = document.getElementById("gateErr");
+    const unlockBtn = document.getElementById("unlockBtn");
+
+    document.getElementById("toggleKeyBtn").onclick = () => {
+      passkeyInput.type = passkeyInput.type === "password" ? "text" : "password";
+    };
+
+    let fb = null;
+    let authSdk = null;
+    let fsSdk = null;
+    let sdkPromise = null;
+    let allUsers = [];
+    let currentBoardRows = [];
+
+    async function initSdks() {
+      if (fb && authSdk && fsSdk) return true;
+      if (!sdkPromise) {
+        sdkPromise = (async () => {
+          const [fbMod, aMod, fMod] = await Promise.all([
+            import("./js/firebase.js"),
+            import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`),
+            import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`),
+          ]);
+          if (!fbMod?.auth || !fbMod?.db) throw new Error("js/firebase.js must export { auth, db }.");
+          fb = fbMod;
+          authSdk = aMod;
+          fsSdk = fMod;
+          return true;
+        })().catch((err) => {
+          sdkPromise = null;
+          gateErr.textContent = err?.message || "Open admin.html via VS Code Live Server inside UKPCS-Test/.";
+          return false;
+        });
+      }
+      return sdkPromise;
+    }
+    function fmtDate(ts) {
+      if (!ts) return "--";
+      const d = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(d.getTime())) return "--";
+      return d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function makeSafeSetKey(topicFile, setNum) {
+      const clean = String(topicFile).replace(/\.json$/i, "").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+      return `${clean}__set${setNum}`;
+    }
+
+    async function loadDashboardData() {
+      document.getElementById("admSyncTime").textContent = "Syncing live Firestore data...";
+
+      // 1. Manifest
+      try {
+        const mSnap = await fsSdk.getDoc(fsSdk.doc(fb.db, "meta", "manifest"));
+        if (mSnap.exists()) {
+          const m = mSnap.data();
+          document.getElementById("kpiSets").textContent = String(m.totalSets || 108);
+          document.getElementById("kpiQuestionsSub").textContent = `${(m.totalQuestions || 4116).toLocaleString("en-IN")} PYQs across ${m.totalSubjects || 9} subjects`;
+
+          const sel = document.getElementById("admSetSelect");
+          const prevVal = sel.value || "overall";
+          const opts = ['<option value="overall">Overall Leaderboard (All Sets)</option>'];
+          (m.subjects || []).forEach((s) => {
+            const g = [];
+            (s.topics || []).forEach((t) => {
+              const n = t.numSets || Math.max(1, Math.ceil((t.count || 0) / 50));
+              for (let i = 1; i <= n; i++) {
+                const k = (t.setKeys && t.setKeys[i - 1]) || makeSafeSetKey(t.file, i);
+                g.push(`<option value="${esc(k)}">${esc(t.topic)} — Set ${i}</option>`);
+              }
+            });
+            if (g.length) opts.push(`<optgroup label="${esc(s.subject)}">${g.join("")}</optgroup>`);
+          });
+          sel.innerHTML = opts.join("");
+          sel.value = prevVal;
+        }
+      } catch (e) { console.warn("Manifest load:", e.message); }
+
+      // 2. Registered Users
+      try {
+        const uSnap = await fsSdk.getDocs(fsSdk.collection(fb.db, "users"));
+        allUsers = [];
+        uSnap.forEach((d) => allUsers.push({ uid: d.id, ...d.data() }));
+        document.getElementById("kpiUsers").textContent = String(allUsers.length);
+        renderUsersTable();
+      } catch (e) {
+        document.getElementById("kpiUsers").textContent = "Locked";
+        document.getElementById("admUsersBody").innerHTML = `<tr><td colspan="4" style="color:#dc2626;">Add your UID to isOwner() in Firestore Rules to view all users.</td></tr>`;
+      }
+
+      // 3. Page Analytics (analytics/pages)
+      try {
+        const pSnap = await fsSdk.getDoc(fsSdk.doc(fb.db, "analytics", "pages"));
+        const pData = pSnap.exists() ? pSnap.data() : {};
+        const pages = [
+          { key: "index", label: "Dashboard (index.html)" },
+          { key: "topics", label: "Topic Sets (topics.html)" },
+          { key: "books", label: "Book-Wise (books.html)" },
+          { key: "progress", label: "Progress (progress.html)" },
+          { key: "leaderboard", label: "Leaderboard (leaderboard.html)" },
+        ];
+        const totalViews = pages.reduce((s, p) => s + (Number(pData[p.key]) || 0), 0);
+        const maxViews = Math.max(1, ...pages.map((p) => Number(pData[p.key]) || 0));
+        document.getElementById("kpiViews").textContent = totalViews.toLocaleString("en-IN");
+        document.getElementById("pageBarsWrap").innerHTML = pages.map((p) => {
+          const v = Number(pData[p.key]) || 0;
+          const pct = Math.round((v / maxViews) * 100);
+          return `
+            <div class="adm-bar-row">
+              <div class="adm-bar-top"><span>${esc(p.label)}</span><span>${v.toLocaleString("en-IN")}</span></div>
+              <div class="adm-bar-track"><div class="adm-bar-fill" style="width:${pct}%"></div></div>
+            </div>`;
+        }).join("");
+      } catch {
+        document.getElementById("kpiViews").textContent = "0";
+        document.getElementById("pageBarsWrap").innerHTML = `<p style="font-size:0.82rem;color:var(--muted);">No page views logged yet.</p>`;
+      }
+
+      // 4. Selected Unfiltered Leaderboard (includes optOut == true!)
+      await loadSelectedLeaderboard();
+      document.getElementById("admSyncTime").textContent = `Last synced ${new Date().toLocaleTimeString("en-IN")}`;
+    }
+
+    async function loadSelectedLeaderboard() {
+      const boardKey = document.getElementById("admSetSelect").value || "overall";
+      const isOverall = boardKey === "overall";
+      const tbody = document.getElementById("admLbBody");
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Loading full leaderboard...</td></tr>`;
+
+      try {
+        const snap = await fsSdk.getDocs(fsSdk.collection(fb.db, "leaderboard", boardKey, "entries"));
+        const rows = [];
+        snap.forEach((d) => rows.push({ uid: d.id, ...d.data() }));
+        rows.sort((a, b) => {
+          const sA = Number(isOverall ? a.totalNetScore : a.netScore) || 0;
+          const sB = Number(isOverall ? b.totalNetScore : b.netScore) || 0;
+          if (sB !== sA) return sB - sA;
+          return (Number(isOverall ? b.avgAccuracy : b.accuracy) || 0) - (Number(isOverall ? a.avgAccuracy : a.accuracy) || 0);
+        });
+        rows.forEach((r, i) => { r.rank = i + 1; });
+        currentBoardRows = rows;
+
+        if (isOverall) {
+          const hiddenCount = rows.filter((r) => r.optOut).length;
+          document.getElementById("kpiRanked").textContent = String(rows.length);
+          document.getElementById("kpiHiddenSub").textContent = `${hiddenCount} hidden (opt-out) included`;
+        }
+        renderLeaderboardTable();
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:#dc2626;">Permission error: ${esc(e.message)}</td></tr>`;
+      }
+    }
+
+    function renderLeaderboardTable() {
+      const isOverall = (document.getElementById("admSetSelect").value || "overall") === "overall";
+      const q = (document.getElementById("admLbSearch").value || "").trim().toLowerCase();
+      const filtered = currentBoardRows.filter((r) => !q || String(r.displayName || "").toLowerCase().includes(q));
+      const tbody = document.getElementById("admLbBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No entries match.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => {
+        const score = Number(isOverall ? r.totalNetScore : r.netScore) || 0;
+        const acc = Math.round(Number(isOverall ? r.avgAccuracy : r.accuracy) || 0);
+        const extra = isOverall ? `${r.setsCompleted || 0} sets` : `${r.attemptsCount || 1} tries · ${Math.floor((r.timeTakenSec || 0) / 60)}m`;
+        return `
+          <tr>
+            <td><strong>#${r.rank}</strong></td>
+            <td><strong>${esc(r.displayName || "Aspirant")}</strong></td>
+            <td><span class="adm-pill ${r.optOut ? "adm-pill-hid" : "adm-pill-pub"}">${r.optOut ? "Hidden" : "Public"}</span></td>
+            <td><strong>${score.toFixed(2)}</strong></td>
+            <td>${acc}%</td>
+            <td style="color:var(--muted);">${esc(extra)}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderUsersTable() {
+      const q = (document.getElementById("admUserSearch").value || "").trim().toLowerCase();
+      const filtered = allUsers.filter((u) =>
+        !q || String(u.displayName || "").toLowerCase().includes(q) || String(u.email || "").toLowerCase().includes(q)
+      );
+      document.getElementById("admUsersBody").innerHTML = filtered.length
+        ? filtered.map((u) => `
+            <tr>
+              <td><strong>${esc(u.displayName || "Aspirant")}</strong></td>
+              <td>${esc(u.email || "--")}</td>
+              <td><span class="adm-pill ${u.optOut ? "adm-pill-hid" : "adm-pill-pub"}">${u.optOut ? "Hidden" : "Public"}</span></td>
+              <td style="color:var(--muted);">${esc(fmtDate(u.lastLoginAt || u.updatedAt))}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="4" style="color:var(--muted);">No candidates found.</td></tr>`;
+    }
+
+    function exportCurrentCsv() {
+      const boardKey = document.getElementById("admSetSelect").value || "overall";
+      const isOverall = boardKey === "overall";
+      const header = ["Rank", "DisplayName", "Visibility", "NetScore", "Accuracy%", isOverall ? "SetsCompleted" : "Attempts"];
+      const lines = [header.join(",")].concat(
+        currentBoardRows.map((r) => [
+          r.rank,
+          `"${String(r.displayName || "Aspirant").replace(/"/g, '""')}"`,
+          r.optOut ? "Hidden" : "Public",
+          Number(isOverall ? r.totalNetScore : r.netScore || 0).toFixed(2),
+          Math.round(Number(isOverall ? r.avgAccuracy : r.accuracy || 0)),
+          isOverall ? (r.setsCompleted || 0) : (r.attemptsCount || 1),
+        ].join(","))
+      );
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ukpcs_leaderboard_${boardKey}.csv`;
+      a.click();
+    }
+
+    document.getElementById("admSetSelect").onchange = loadSelectedLeaderboard;
+    document.getElementById("admLbSearch").oninput = renderLeaderboardTable;
+    document.getElementById("admUserSearch").oninput = renderUsersTable;
+    document.getElementById("refreshBtn").onclick = loadDashboardData;
+    document.getElementById("exportCsvBtn").onclick = exportCurrentCsv;
+    document.getElementById("lockBtn").onclick = async () => {
+      if (fb?.auth && authSdk) await authSdk.signOut(fb.auth);
+      shellEl.classList.add("hidden");
+      gateEl.classList.remove("hidden");
+      passkeyInput.value = "";
+    };
+
+    /* ── Auto-Unlock if Owner Session Already Active ── */
+    initSdks().then((ok) => {
+      if (!ok) return;
+      authSdk.onAuthStateChanged(fb.auth, (user) => {
+        if (user && user.email === OWNER_EMAIL) {
+          gateEl.classList.add("hidden");
+          shellEl.classList.remove("hidden");
+          loadDashboardData();
+        }
+      });
+    });
+
+    /* ── Passkey Submit ── */
+    document.getElementById("passkeyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      gateErr.textContent = "";
+      const key = passkeyInput.value;
+      if (!key) { gateErr.textContent = "Enter your owner passkey."; return; }
+      if (!(await initSdks())) return;
+
+      unlockBtn.disabled = true;
+      unlockBtn.textContent = "Verifying passkey...";
+      try {
+        const keep = document.getElementById("keepUnlocked").checked;
+        await authSdk.setPersistence(fb.auth, keep ? authSdk.browserLocalPersistence : authSdk.browserSessionPersistence);
+        await authSdk.signInWithEmailAndPassword(fb.auth, OWNER_EMAIL, key);
+        gateEl.classList.add("hidden");
+        shellEl.classList.remove("hidden");
+        await loadDashboardData();
+      } catch (err) {
+        gateErr.textContent = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password"
+          ? "Invalid owner passkey."
+          : err.message;
+      } finally {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = "Unlock Owner Dashboard";
+      }
+    });
+  </script>
+</body>
+</html>

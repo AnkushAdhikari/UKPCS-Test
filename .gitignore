@@ -1,0 +1,7 @@
+﻿serviceAccountKey.json
+js/upload_to_firebase.mjs
+upload_to_firebase.mjs
+node_modules/
+package.json
+package-lock.json
+data/
