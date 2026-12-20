@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+<script type="module" src="./js/auth-guard.js"></script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UKPCS Prelims — Progress</title>
+  <title>UKPCS Prelims — Progress &amp; Performance</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Primary Navigation">
     <div class="sidebar-top">
       <a href="index.html" class="sidebar-brand">
         <div class="brand-emblem">
@@ -35,27 +36,21 @@
 
       <div class="nav-label">Tracking</div>
       <nav class="side-nav">
-        <a href="progress.html" class="side-link active">
+        <a href="progress.html" class="side-link active" aria-current="page">
           <svg class="nav-svg" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           Progress
         </a>
-        <a href="performance.html" class="side-link">
-          <svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-          Performance
+        <a href="leaderboard.html" class="side-link">
+          <svg class="nav-svg" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Leaderboard
         </a>
       </nav>
     </div>
 
     <div class="sidebar-bottom">
       <div class="theme-switch" role="group" aria-label="Theme">
-        <button type="button" class="theme-btn active" data-theme-set="light">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          Light
-        </button>
-        <button type="button" class="theme-btn" data-theme-set="dark">
-          <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          Dark
-        </button>
+        <button type="button" class="theme-btn active" data-theme-set="light">Light</button>
+        <button type="button" class="theme-btn" data-theme-set="dark">Dark</button>
       </div>
     </div>
   </aside>
@@ -64,29 +59,35 @@
     <main class="main-inner">
       <div class="topbar">
         <div>
-          <div class="welcome-name">Syllabus Progress</div>
-          <div class="welcome-sub">Track completed 50-question sets across all 9 UKPSC subjects</div>
+          <div class="welcome-name">Progress &amp; Performance</div>
+          <div class="welcome-sub">Syllabus set coverage, accuracy, net scores, and full attempt history</div>
         </div>
-        <a href="topics.html" class="btn btn-primary btn-sm">
-          Continue Sets
-          <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-        </a>
+        <a href="topics.html" class="btn btn-primary btn-sm">Continue Sets &rarr;</a>
       </div>
 
-      <section class="grid-3 mb-2">
+      <!-- Top KPI Strip -->
+      <section class="grid-4 mb-2">
         <div class="grad-kpi sky" style="min-height:130px;">
-          <div class="grad-kpi-top"><span class="grad-kpi-label">Sets Completed</span></div>
-          <div class="grad-kpi-val" id="statTopics" style="font-size:1.85rem;">0 / 0</div>
+          <div class="grad-kpi-top"><span class="grad-kpi-label">Sets Completed</span><span class="grad-kpi-chip" id="statPct">0%</span></div>
+          <div class="grad-kpi-val" id="statSets" style="font-size:1.85rem;">0 / 0</div>
           <div class="grad-kpi-sub">50-question topic sets</div>
         </div>
         <div class="grad-kpi indigo" style="min-height:130px;">
-          <div class="grad-kpi-top"><span class="grad-kpi-label">Overall Completion</span></div>
-          <div class="grad-kpi-val" id="statPct" style="font-size:1.85rem;">0%</div>
-          <div class="grad-kpi-sub">Syllabus coverage</div>
+          <div class="grad-kpi-top"><span class="grad-kpi-label">Avg Accuracy</span><span class="grad-kpi-chip" id="statAttempts">0 Runs</span></div>
+          <div class="grad-kpi-val" id="perfAcc" style="font-size:1.85rem;">0%</div>
+          <div class="grad-kpi-sub">Across all attempts</div>
         </div>
-        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="card">
           <div class="kpi-head">
-            <span class="stat-label">Unique Questions Seen</span>
+            <span class="stat-label">Best / Avg Score</span>
+            <span class="kpi-icon-box"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
+          </div>
+          <div class="stat-value" id="perfBest">0.00</div>
+          <div class="stat-sub" id="perfAvgSub">Avg net: 0.00</div>
+        </div>
+        <div class="card">
+          <div class="kpi-head">
+            <span class="stat-label">Unique Qs Seen</span>
             <span class="kpi-icon-box"><svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
           </div>
           <div class="stat-value" id="statUsed">0</div>
@@ -94,9 +95,35 @@
         </div>
       </section>
 
+      <!-- Coverage + Accuracy Side-by-Side -->
+      <section class="grid-2 mb-2">
+        <div class="card">
+          <h3 class="mb-2">Subject-Wise Set Coverage</h3>
+          <div id="coverageList"></div>
+        </div>
+        <div class="card">
+          <h3 class="mb-2">Subject-Wise Accuracy</h3>
+          <div id="subjectPerf"></div>
+        </div>
+      </section>
+
+      <!-- Attempt History -->
       <section class="card">
-        <h3 class="mb-2">Subject-Wise Set Coverage</h3>
-        <div id="coverageList"></div>
+        <h3 class="mb-2">Attempt History</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Test / Topic</th>
+                <th>Date</th>
+                <th>Net Score</th>
+                <th>Accuracy</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="perfHistoryBody"></tbody>
+          </table>
+        </div>
       </section>
     </main>
 
@@ -112,7 +139,7 @@
   <a href="topics.html"><svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Topics</a>
   <a href="books.html"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Books</a>
   <a href="progress.html" class="active"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Progress</a>
-  <a href="performance.html"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Perf</a>
+  <a href="leaderboard.html"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Ranks</a>
 </nav>
 
 <script type="module" src="./js/progress.js"></script>

@@ -83,19 +83,20 @@ export async function fetchManifestCloud() {
   const fb = await getFirebase();
   const user = fb ? await waitForAuth() : null;
   if (fb && user) {
-    try {
-      const { fsSdk } = await getSdks();
-      const snap = await fsSdk.getDoc(fsSdk.doc(fb.db, "meta", "manifest"));
-      if (snap.exists()) return snap.data();
-    } catch (err) {
-      console.warn("Firestore manifest fallback to local:", err.message);
-    }
+    const { fsSdk } = await getSdks();
+    const snap = await fsSdk.getDoc(fsSdk.doc(fb.db, "meta", "manifest"));
+    if (snap.exists()) return snap.data();
+  }
+  // If on live site and not signed in, redirect straight to login.html
+  if (fb && !user && !["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const next = location.pathname.split("/").pop() + location.search;
+    location.href = `login.html?next=${encodeURIComponent(next || "index.html")}`;
+    return new Promise(() => {});
   }
   const res = await fetch("./data/manifest.json", { cache: "no-store" });
-  if (!res.ok) throw new Error("Unable to load question bank manifest.");
+  if (!res.ok) throw new Error("Please sign in via login.html to load the question bank.");
   return res.json();
 }
-
 export async function fetchQuestionSetCloud(setKey, topicFile, setNum) {
   const fb = await getFirebase();
   const user = fb ? await waitForAuth() : null;

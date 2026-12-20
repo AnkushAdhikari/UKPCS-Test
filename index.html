@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+<script type="module" src="./js/auth-guard.js"></script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UKPCS Prelims — Dashboard</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+<script type="module">
+  import { waitForAuth } from "./js/cloud.js";
+  const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+  if (!isLocal) {
+    waitForAuth().then((user) => {
+      if (!user) location.replace("login.html?next=index.html");
+    });
+  }
+</script>
 <body>
 <div class="app-shell">
   <aside class="sidebar">
