@@ -846,7 +846,6 @@
       updateProfile,
       setPersistence,
       browserLocalPersistence,
-      browserSessionPersistence,
       onAuthStateChanged,
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
@@ -929,7 +928,7 @@
       tabSignup.setAttribute("aria-selected", String(isSignupMode));
       submitLabel.textContent = isSignupMode ? "Create account" : "Log in";
       cardSub.textContent = isSignupMode
-        ? "Pick a unique username & password — no email needed"
+        ? "Pick a unique username & password"
         : "Log in with your unique username & password";
       passInput.setAttribute("autocomplete", isSignupMode ? "new-password" : "current-password");
       statusNote.textContent = "";
@@ -962,7 +961,11 @@
     function validateUsername() {
       const val = userInput.value.trim();
       if (!val) {
-        setFieldError(userInput, userWrap, userErr, "Enter a username.");
+        setFieldError(userInput, userWrap, userErr, "Enter a unique username.");
+        return false;
+      }
+      if (val.includes("@")) {
+        setFieldError(userInput, userWrap, userErr, "Enter a username only (not an email address).");
         return false;
       }
       if (!USERNAME_RE.test(val)) {
@@ -1026,7 +1029,6 @@
             uid: user.uid,
             username: cleanUsername.toLowerCase(),
             displayName,
-            email: user.email || "",
             lastLoginAt: serverTimestamp(),
           }, { merge: true });
         } catch (e) {
@@ -1080,7 +1082,13 @@
         await completeAuth(cred.user, rawUser, mod.db);
       } catch (err) {
         setLoading(false);
-        statusNote.textContent = friendlyAuthError(err);
+        const msg = friendlyAuthError(err);
+        if (err?.code === "auth/email-already-in-use") {
+          setFieldError(userInput, userWrap, userErr, "This username is already taken. Pick a different unique username.");
+          userInput.focus();
+        } else {
+          statusNote.textContent = msg;
+        }
       }
     });
   </script>
