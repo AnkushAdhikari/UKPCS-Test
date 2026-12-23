@@ -1,11 +1,26 @@
-// UKPCS-Test/js/auth-guard.js (Auth Guard + Page Analytics + Clean Sign-Out)
+// UKPCS-Test/js/auth-guard.js (Auth Guard + Official Logo + Favicon + Page Analytics + Clean Sign-Out)
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { doc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 document.documentElement.style.visibility = "hidden";
 
-function injectSignOutButton() {
+function injectChrome() {
+  // 1. Official UKPCS Test Mocks sidebar logo + browser tab favicon
+  const brand = document.querySelector(".sidebar-brand");
+  if (brand && !brand.dataset.logoApplied) {
+    brand.dataset.logoApplied = "1";
+    brand.innerHTML = `<img src="./logo.png" alt="UKPCS Test Mocks" style="width:100%;max-width:186px;height:auto;display:block;object-fit:contain;" />`;
+  }
+  if (!document.querySelector('link[rel="icon"]')) {
+    const fav = document.createElement("link");
+    fav.rel = "icon";
+    fav.type = "image/png";
+    fav.href = "./logo.png";
+    document.head.appendChild(fav);
+  }
+
+  // 2. Sign Out button
   if (document.getElementById("ukSignOutBtn")) return;
 
   const iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`;
@@ -19,7 +34,6 @@ function injectSignOutButton() {
     location.replace("login.html?switch=1");
   }
 
-  // 1. Desktop sidebar footer: full-width link stacked cleanly above the pill toggle
   const sidebarBottom = document.querySelector(".sidebar-bottom");
   if (sidebarBottom) {
     const btn = document.createElement("button");
@@ -43,7 +57,6 @@ function injectSignOutButton() {
     sidebarBottom.insertBefore(btn, sidebarBottom.firstChild);
   }
 
-  // 2. Mobile bottom nav
   const mobileNav = document.querySelector(".mobile-nav");
   if (mobileNav && !document.getElementById("ukMobileSignOutBtn")) {
     const mBtn = document.createElement("a");
@@ -68,9 +81,9 @@ onAuthStateChanged(auth, (user) => {
 
   document.documentElement.style.visibility = "";
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", injectSignOutButton, { once: true });
+    document.addEventListener("DOMContentLoaded", injectChrome, { once: true });
   } else {
-    injectSignOutButton();
+    injectChrome();
   }
 
   const key = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/i, "").toLowerCase();
