@@ -1,4 +1,4 @@
-// UKPCS-Test/js/topics.js (Complete Drop-In: 3D-Tilt + Official 5-State CBT + Analysis + Live Set Leaderboard)
+// UKPCS-Test/js/topics.js (Complete Drop-In: 3D-Tilt + Official 5-State CBT + Analysis + Live Set Leaderboard + GSAP Motion)
 import { scoreMock } from "./scoring.js";
 import {
   addHistoryEntry,
@@ -49,6 +49,10 @@ const catalogView = document.getElementById("catalogView");
 const examView = document.getElementById("examView");
 const resultView = document.getElementById("resultView");
 const statusMsg = document.getElementById("statusMsg");
+
+const canAnimate = () =>
+  typeof window.gsap !== "undefined" &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -139,7 +143,7 @@ async function init() {
   try {
     manifest = await fetchManifestCloud();
     renderPills();
-    renderCatalog();
+    renderCatalog(true);
   } catch (err) {
     statusMsg.textContent = `Could not load topics: ${err.message}`;
   }
@@ -156,12 +160,12 @@ function renderPills() {
       activeSubj = btn.dataset.subj;
       selectedTopic = null;
       renderPills();
-      renderCatalog();
+      renderCatalog(true);
     };
   });
 }
 
-function renderCatalog() {
+function renderCatalog(animate = true) {
   if (selectedTopic) {
     renderSelectedTopicSets();
     return;
@@ -256,6 +260,22 @@ function renderCatalog() {
   container.innerHTML = html || `<div class="card stat-sub">No matching topics found.</div>`;
   bindTiltCards(container);
 
+  // Animate outer .tilt-wrap (never .tilt-card) so 3D hover transforms stay conflict-free
+  if (animate && canAnimate()) {
+    const wraps = container.querySelectorAll(".tilt-wrap");
+    if (wraps.length) {
+      window.gsap.killTweensOf(wraps);
+      window.gsap.from(wraps, {
+        y: 22,
+        opacity: 0,
+        duration: 0.42,
+        stagger: { each: 0.035, from: "start" },
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
+    }
+  }
+
   container.querySelectorAll("[data-view-sets]").forEach(btn => {
     btn.onclick = () => {
       selectedTopic = {
@@ -336,9 +356,20 @@ function renderSelectedTopicSets() {
     </div>
   `;
 
+  if (canAnimate()) {
+    window.gsap.from(container.querySelectorAll(".sets-panel .card"), {
+      y: 16,
+      opacity: 0,
+      duration: 0.35,
+      stagger: 0.05,
+      ease: "power2.out",
+      clearProps: "transform,opacity",
+    });
+  }
+
   document.getElementById("backToAllTopics").onclick = () => {
     selectedTopic = null;
-    renderCatalog();
+    renderCatalog(true);
   };
 
   container.querySelectorAll("[data-launch-set]").forEach(btn => {
@@ -349,7 +380,8 @@ function renderSelectedTopicSets() {
 document.getElementById("topicFilter").oninput = (e) => {
   searchQuery = e.target.value;
   selectedTopic = null;
-  renderCatalog();
+  // Skip stagger while typing so live search stays instant
+  renderCatalog(false);
 };
 
 async function launchTopicSet(subject, topic, file, setIndex = 0, totalSets = 1) {
@@ -573,6 +605,15 @@ async function submitTest(auto = false) {
       timeTakenSec,
     });
     renderInstantLeaderboardCard(lbSlot, state.safeSetKey, state.title, lbResult);
+    if (canAnimate()) {
+      window.gsap.from(lbSlot.children, {
+        y: 18,
+        opacity: 0,
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
+    }
   } catch (err) {
     lbSlot.innerHTML = `<div class="card mt-2 stat-sub">Score saved locally. Live leaderboard sync skipped: ${esc(err.message)}</div>`;
   }
@@ -590,6 +631,8 @@ function renderResult(summary, questions, answers, timeTakenSec) {
 
   const attempted = (summary.correct || 0) + (summary.wrong || 0);
   const completionPct = questions.length ? Math.round((attempted / questions.length) * 100) : 0;
+  const netNum = Number(summary.netScore) || 0;
+  const scoreDecimals = Number.isInteger(netNum) ? 0 : 2;
 
   let heroSlot = document.getElementById("analysisHeroSlot");
   if (!heroSlot) {
@@ -606,7 +649,7 @@ function renderResult(summary, questions, answers, timeTakenSec) {
           <div class="an-ring-mid">
             <div class="an-ring-core">
               <span class="an-ring-lbl">Your Score</span>
-              <span class="an-ring-val">${esc(summary.netScore)}</span>
+              <span class="an-ring-val" data-target="${esc(netNum)}" data-decimals="${scoreDecimals}">${esc(summary.netScore)}</span>
               <span class="an-ring-max">of ${esc(summary.maxMarks)} pt</span>
             </div>
           </div>
@@ -619,19 +662,19 @@ function renderResult(summary, questions, answers, timeTakenSec) {
       <div class="an-stats-card">
         <div class="an-stat-item">
           <span class="an-dot" style="background:#7c3aed;"></span>
-          <div><div class="an-stat-num">${completionPct}%</div><div class="an-stat-lbl">Completion</div></div>
+          <div><div class="an-stat-num" data-target="${completionPct}" data-suffix="%">${completionPct}%</div><div class="an-stat-lbl">Completion</div></div>
         </div>
         <div class="an-stat-item">
           <span class="an-dot" style="background:#6366f1;"></span>
-          <div><div class="an-stat-num">${questions.length}</div><div class="an-stat-lbl">Total Questions</div></div>
+          <div><div class="an-stat-num" data-target="${questions.length}">${questions.length}</div><div class="an-stat-lbl">Total Questions</div></div>
         </div>
         <div class="an-stat-item">
           <span class="an-dot" style="background:#10b981;"></span>
-          <div><div class="an-stat-num">${summary.correct}</div><div class="an-stat-lbl">Correct (+1)</div></div>
+          <div><div class="an-stat-num" data-target="${summary.correct}">${summary.correct}</div><div class="an-stat-lbl">Correct (+1)</div></div>
         </div>
         <div class="an-stat-item">
           <span class="an-dot" style="background:#ef4444;"></span>
-          <div><div class="an-stat-num">${summary.wrong}</div><div class="an-stat-lbl">Wrong (&minus;0.25)</div></div>
+          <div><div class="an-stat-num" data-target="${summary.wrong}">${summary.wrong}</div><div class="an-stat-lbl">Wrong (&minus;0.25)</div></div>
         </div>
       </div>
 
@@ -664,6 +707,50 @@ function renderResult(summary, questions, answers, timeTakenSec) {
     </section>
   `;
 
+  // Animate concentric rings, score/stat count-ups, stats card, and 6 action buttons
+  if (canAnimate()) {
+    const tl = window.gsap.timeline();
+    tl.from(
+      heroSlot.querySelectorAll(".an-ring-outer, .an-ring-mid, .an-ring-core"),
+      {
+        scale: 0.55,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: "back.out(1.6)",
+        clearProps: "transform,opacity",
+      }
+    ).from(
+      heroSlot.querySelector(".an-stats-card"),
+      {
+        y: 22,
+        opacity: 0,
+        duration: 0.4,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      },
+      "-=0.25"
+    ).from(
+      heroSlot.querySelectorAll(".an-act-btn"),
+      {
+        y: 16,
+        scale: 0.88,
+        opacity: 0,
+        duration: 0.35,
+        stagger: 0.05,
+        ease: "back.out(1.4)",
+        clearProps: "transform,opacity",
+      },
+      "-=0.2"
+    );
+
+    const countTl = window.MockMotion?.countUp(
+      heroSlot.querySelectorAll("[data-target]"),
+      { duration: 0.9 }
+    );
+    if (countTl) tl.add(countTl, 0.15);
+  }
+
   document.getElementById("anRetestBtn").onclick = () => {
     launchTopicSet(state.subject, state.topic, state.file, state.setNumber - 1, state.totalSets);
   };
@@ -679,7 +766,7 @@ function renderResult(summary, questions, answers, timeTakenSec) {
     } catch { alert(text); }
   };
   document.getElementById("anPdfBtn").onclick = () => window.print();
-  document.getElementById("anHomeBtn").onclick = () => { renderCatalog(); showView(catalogView); };
+  document.getElementById("anHomeBtn").onclick = () => { renderCatalog(true); showView(catalogView); };
 
   const renderList = (filter) => {
     const filtered = questions
@@ -747,6 +834,6 @@ document.getElementById("markBtn").onclick = () => {
 };
 document.getElementById("submitBtn").onclick = () => submitTest(false);
 document.getElementById("backCatalogBtn").onclick = () => { if (confirm("Exit this set?")) { stopTimer(); showView(catalogView); } };
-document.getElementById("backToTopicsBtn").onclick = () => { renderCatalog(); showView(catalogView); };
+document.getElementById("backToTopicsBtn").onclick = () => { renderCatalog(true); showView(catalogView); };
 
 init();

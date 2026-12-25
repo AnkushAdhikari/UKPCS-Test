@@ -3,6 +3,10 @@ import { getHistory, getMockBests, getUsedQuestionIds } from "./storage.js";
 
 const SET_SIZE = 50;
 
+const canAnimate = () =>
+  typeof window.gsap !== "undefined" &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const savedTheme = localStorage.getItem("ukpcs_theme") || "light";
 document.documentElement.setAttribute("data-theme", savedTheme);
 document.querySelectorAll("[data-theme-set]").forEach(btn => {
@@ -18,21 +22,35 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
+function setCountTarget(id, value, { decimals = 0, suffix = "" } = {}) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  el.dataset.target = String(value);
+  el.dataset.decimals = String(decimals);
+  el.dataset.suffix = suffix;
+  el.textContent = `${Number(value).toFixed(decimals)}${suffix}`;
+  return el;
+}
+
 async function render() {
   const history = getHistory();
   const bests = getMockBests ? getMockBests() : {};
   const used = getUsedQuestionIds();
 
-  document.getElementById("statUsed").textContent = used.size;
+  const countEls = [];
+  const usedEl = setCountTarget("statUsed", used.size);
+  if (usedEl) countEls.push(usedEl);
   document.getElementById("statAttempts").textContent = `${history.length} Runs`;
 
   if (history.length) {
     const avg = (history.reduce((s, h) => s + (Number(h.netScore) || 0), 0) / history.length).toFixed(2);
-    const best = Math.max(...history.map(h => Number(h.netScore) || 0)).toFixed(2);
+    const best = Math.max(...history.map(h => Number(h.netScore) || 0));
     const acc = Math.round(history.reduce((s, h) => s + (Number(h.accuracy) || 0), 0) / history.length);
-    document.getElementById("perfBest").textContent = best;
+    const bestEl = setCountTarget("perfBest", best, { decimals: 2 });
+    const accEl = setCountTarget("perfAcc", acc, { suffix: "%" });
+    if (bestEl) countEls.push(bestEl);
+    if (accEl) countEls.push(accEl);
     document.getElementById("perfAvgSub").textContent = `Avg net: ${avg}`;
-    document.getElementById("perfAcc").textContent = `${acc}%`;
   }
 
   // Subject-wise accuracy from attempts
@@ -75,6 +93,34 @@ async function render() {
         </tr>`).join("")
     : `<tr><td colspan="5" style="color:var(--muted);">No attempts yet. Start any set from Topic-Based Questions.</td></tr>`;
 
+  // Animate KPI counters, subject accuracy bars, and history rows
+  if (canAnimate()) {
+    window.MockMotion?.countUp(countEls, { duration: 0.85 });
+
+    const subjBars = subjEl.querySelectorAll(".bar-fill");
+    if (subjBars.length) {
+      window.gsap.from(subjBars, {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 0.75,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform",
+      });
+    }
+
+    if (history.length) {
+      window.gsap.from(tbody.querySelectorAll("tr"), {
+        y: 12,
+        opacity: 0,
+        duration: 0.32,
+        stagger: 0.035,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
+    }
+  }
+
   // Syllabus set coverage
   const covEl = document.getElementById("coverageList");
   try {
@@ -104,7 +150,23 @@ async function render() {
     }).join("");
 
     document.getElementById("statSets").textContent = `${doneSets} / ${totalSets}`;
-    document.getElementById("statPct").textContent = `${totalSets ? Math.round((doneSets / totalSets) * 100) : 0}%`;
+    const totalPct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+    const pctEl = setCountTarget("statPct", totalPct, { suffix: "%" });
+
+    if (canAnimate()) {
+      if (pctEl) window.MockMotion?.countUp([pctEl], { duration: 0.8 });
+      const covBars = covEl.querySelectorAll(".bar-fill");
+      if (covBars.length) {
+        window.gsap.from(covBars, {
+          scaleX: 0,
+          transformOrigin: "left center",
+          duration: 0.75,
+          stagger: 0.05,
+          ease: "power2.out",
+          clearProps: "transform",
+        });
+      }
+    }
   } catch (err) {
     covEl.innerHTML = `<div class="stat-sub">Could not load syllabus data: ${esc(err.message)}</div>`;
   }

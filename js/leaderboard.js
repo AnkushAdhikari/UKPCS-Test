@@ -131,13 +131,13 @@ async function render() {
     const acc = Math.round(Number(isOverall ? e.avgAccuracy : e.accuracy) || 0);
     const meta = isOverall ? `${e.setsCompleted || 0} sets` : `Time: ${fmtTime(e.timeTakenSec)}`;
     return `
-      <div class="${classes[i]}" style="min-height:132px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div class="${classes[i]}" data-rank="${i + 1}" style="min-height:132px;display:flex;flex-direction:column;justify-content:space-between;">
         <div class="grad-kpi-top">
           <span class="${i < 2 ? "grad-kpi-label" : "stat-label"}">${rankLabels[i]}${isYou ? " (You)" : ""}</span>
           <span class="${i < 2 ? "grad-kpi-chip" : "badge badge-blue"}">${esc(acc)}% acc</span>
         </div>
         <div class="${i < 2 ? "grad-kpi-val" : "stat-value"}" style="font-size:1.5rem;">${esc(e.displayName || "Aspirant")}</div>
-        <div class="${i < 2 ? "grad-kpi-sub" : "stat-sub"}">Score: <strong>${esc(score.toFixed(2))}</strong> &bull; ${esc(meta)}</div>
+        <div class="${i < 2 ? "grad-kpi-sub" : "stat-sub"}">Score: <strong class="podium-score" data-target="${esc(score.toFixed(2))}" data-decimals="2">${esc(score.toFixed(2))}</strong> &bull; ${esc(meta)}</div>
       </div>
     `;
   }).join("");
@@ -172,7 +172,7 @@ async function render() {
     const acc = Math.round(Number(isOverall ? e.avgAccuracy : e.accuracy) || 0);
     const col5 = isOverall ? `${e.setsCompleted || 0} sets` : fmtTime(e.timeTakenSec);
     return `
-      <tr style="${isYou ? "background:var(--primary-soft);font-weight:700;" : ""}">
+      <tr class="lb-row${isYou ? " is-you" : ""}" style="${isYou ? "background:var(--primary-soft);font-weight:700;" : ""}">
         <td><strong>#${esc(e.rank)}</strong></td>
         <td>${esc(e.displayName || "Aspirant")} ${isYou ? `<span class="badge badge-blue">You</span>` : ""}</td>
         <td><strong>${esc(score.toFixed(2))}</strong></td>
@@ -181,6 +181,33 @@ async function render() {
       </tr>
     `;
   }).join("");
+
+  // Trigger GSAP podium rise, score count-up, and staggered row reveal
+  if (window.gsap) {
+    window.gsap.killTweensOf("#lbPodium [data-rank], #lbTableBody .lb-row, #lbYou > .card");
+  }
+  window.MockMotion?.animatePodium({
+    rank3: '#lbPodium [data-rank="3"]',
+    rank2: '#lbPodium [data-rank="2"]',
+    rank1: '#lbPodium [data-rank="1"]',
+    scores: "#lbPodium .podium-score",
+    rows: "#lbTableBody .lb-row",
+    youRow: "#lbTableBody .lb-row.is-you",
+  });
+  if (
+    window.gsap &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    youEl.firstElementChild
+  ) {
+    window.gsap.from(youEl.firstElementChild, {
+      y: 12,
+      opacity: 0,
+      duration: 0.4,
+      delay: 0.25,
+      ease: "power2.out",
+      clearProps: "transform,opacity",
+    });
+  }
 }
 
 init();
