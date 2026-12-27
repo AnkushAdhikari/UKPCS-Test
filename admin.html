@@ -261,6 +261,54 @@
       border-top: 1px solid var(--border, rgba(15, 23, 42, 0.08));
     }
 
+    /* ── Uttarakhand Fact File Admin Console ── */
+    .ff-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .ff-tab {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.16));
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ff-tab.active { background: #c1121f; border-color: #c1121f; color: #ffffff; }
+    .ff-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .ff-field-full { grid-column: 1 / -1; }
+    .ff-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted, #64748b); margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ff-ctrl {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong, rgba(15, 23, 42, 0.18));
+      background: var(--surface-alt, #f8fafc);
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    [data-theme="dark"] .ff-ctrl { background: #18223d; border-color: rgba(148, 163, 184, 0.24); }
+    .ff-badge { display: inline-flex; align-items: center; gap: 0.28rem; padding: 0.2rem 0.58rem; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
+    .ff-verified { background: rgba(22, 101, 52, 0.14); color: #166534; }
+    .ff-disputed { background: rgba(217, 119, 6, 0.16); color: #92400e; }
+    .ff-outdated { background: rgba(193, 18, 31, 0.14); color: #c1121f; }
+    .ff-unverified { background: rgba(100, 116, 139, 0.14); color: #475569; }
+    .ff-pilot-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(193, 18, 31, 0.07);
+      border: 1px solid rgba(193, 18, 31, 0.2);
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+    }
+    @media (max-width: 720px) { .ff-form-grid { grid-template-columns: 1fr; } }
+
     @media (max-width: 960px) {
       .adm-grid-2 { grid-template-columns: 1fr; }
     }
@@ -392,6 +440,171 @@
           </table>
         </div>
       </section>
+
+      <!-- Uttarakhand Fact File & Challenges Moderation Console -->
+      <section class="adm-card" style="margin-top:1.25rem;" aria-label="Uttarakhand Fact File Console">
+        <div class="adm-card-head">
+          <div>
+            <h2 class="adm-card-title">Uttarakhand Fact File &amp; Challenges</h2>
+            <p class="adm-sub" id="ffAnalyticsLine">Verify state questions with primary sources, review student challenges, and maintain the Public Correction Log.</p>
+          </div>
+          <div class="ff-tabs" role="tablist">
+            <button type="button" class="ff-tab active" data-ff-tab="verify">Verify Question</button>
+            <button type="button" class="ff-tab" data-ff-tab="challenges">Challenges (<span id="ffPendingCount">0</span>)</button>
+            <button type="button" class="ff-tab" data-ff-tab="log">Correction Log</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: VERIFY / EDIT QUESTION PROOF -->
+        <div id="ffTabVerify">
+          <div class="ff-pilot-strip">
+            <div>
+              <strong>10-Question Pilot Timer:</strong>
+              <span id="ffPilotTimer" style="font-family:'JetBrains Mono',monospace;font-weight:800;margin-left:0.35rem;">00:00</span>
+              &middot; Verified this session: <strong id="ffPilotCount">0 / 10</strong>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <button type="button" id="ffPilotToggleBtn" class="adm-btn">Start Timer</button>
+              <button type="button" id="ffPilotResetBtn" class="adm-btn">Reset</button>
+            </div>
+          </div>
+
+          <form id="ffVerifyForm" class="ff-form-grid">
+            <div class="ff-field-full">
+              <label class="ff-label" for="ffQText">Question Text (auto-generates matching qKey)</label>
+              <textarea id="ffQText" class="ff-ctrl" rows="2" required placeholder="Paste the exact question text from your set..."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.35rem;font-size:0.76rem;color:var(--muted);">
+                <span>Computed Key: <strong id="ffComputedKey" style="font-family:'JetBrains Mono',monospace;">--</strong></span>
+                <button type="button" id="ffLoadExistingBtn" class="adm-btn" style="padding:0.25rem 0.65rem;font-size:0.74rem;">Load Existing Record</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffStatus">Status Label</label>
+              <select id="ffStatus" class="ff-ctrl" required>
+                <option value="verified">✓ Verified (Official source supports answer)</option>
+                <option value="disputed">⚠ Disputed (Sources / keys disagree)</option>
+                <option value="outdated">◷ Outdated (Changed since original exam)</option>
+                <option value="unverified">? Unverified (No sufficient proof yet)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffSubject">Subject / Topic</label>
+              <input type="text" id="ffSubject" class="ff-ctrl" placeholder="e.g., Uttarakhand Geography" />
+            </div>
+
+            <div class="ff-field-full">
+              <label class="ff-label" for="ffAnswerTwoLines">Answer in Two Lines</label>
+              <textarea id="ffAnswerTwoLines" class="ff-ctrl" rows="2" required placeholder="Line 1: Direct answer...&#10;Line 2: Key official detail..."></textarea>
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffSourceTitle">Official Source (GO / Census / Report / UKPSC Key)</label>
+              <input type="text" id="ffSourceTitle" class="ff-ctrl" placeholder="e.g., Census of India 2011 — Uttarakhand PCA" />
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffPage">Page / Table Number</label>
+              <input type="text" id="ffPage" class="ff-ctrl" placeholder="e.g., Page 42, Table A-2" />
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffSourceUrl">Source Link (URL)</label>
+              <input type="url" id="ffSourceUrl" class="ff-ctrl" placeholder="https://..." />
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffArchiveNote">Saved Copy / Archive Reference</label>
+              <input type="text" id="ffArchiveNote" class="ff-ctrl" placeholder="e.g., Local PDF / Archive.org snapshot" />
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffDateChecked">Last Checked Date</label>
+              <input type="date" id="ffDateChecked" class="ff-ctrl" required />
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffNextReview">Next Review Date</label>
+              <div style="display:flex;gap:0.4rem;">
+                <input type="text" id="ffNextReview" class="ff-ctrl" placeholder="YYYY-MM-DD or Before next exam" />
+                <button type="button" id="ffPresetYearBtn" class="adm-btn" title="Yearly check for Geography/History">+1 Yr</button>
+                <button type="button" id="ffPresetExamBtn" class="adm-btn" title="Check before every exam">Pre-Exam</button>
+              </div>
+            </div>
+
+            <div class="ff-field-full">
+              <label class="ff-label" for="ffConflict">Conflict Note (Optional — show both figures &amp; which key UKPSC followed)</label>
+              <textarea id="ffConflict" class="ff-ctrl" rows="2" placeholder="Leave blank if no conflict exists..."></textarea>
+            </div>
+
+            <div class="ff-field-full" style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.82rem;">
+              <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                <input type="checkbox" id="ffWordingChecked" /> Exact wording checked ("first", "largest", "only")
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                <input type="checkbox" id="ffSecondCheck" /> Second-person check completed (required for Disputed)
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                <input type="checkbox" id="ffLogPublic" checked /> Append update to Public Correction Log
+              </label>
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffCreditName">Challenger Credit (Optional)</label>
+              <input type="text" id="ffCreditName" class="ff-ctrl" placeholder="Name (only if student consented)" />
+            </div>
+
+            <div>
+              <label class="ff-label" for="ffChangeNote">Change Log Summary</label>
+              <input type="text" id="ffChangeNote" class="ff-ctrl" placeholder="e.g., Initial official verification / Corrected figure" />
+            </div>
+
+            <div class="ff-field-full" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+              <span id="ffSaveMsg" style="font-size:0.82rem;font-weight:700;"></span>
+              <button type="submit" id="ffSaveBtn" class="adm-btn adm-btn-primary">Save to Fact File</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- TAB 2: STUDENT CHALLENGES QUEUE -->
+        <div id="ffTabChallenges" class="hidden">
+          <div style="overflow-x:auto; max-height:420px; overflow-y:auto;">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Question / Key</th>
+                  <th>Reason &amp; Note</th>
+                  <th>Attached Source</th>
+                  <th>Challenger / District</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ffChallengesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: PUBLIC CORRECTION LOG -->
+        <div id="ffTabLog" class="hidden">
+          <div style="overflow-x:auto; max-height:420px; overflow-y:auto;">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Question</th>
+                  <th>Status</th>
+                  <th>Summary</th>
+                  <th>Credit</th>
+                </tr>
+              </thead>
+              <tbody id="ffLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <footer class="adm-footer">
@@ -532,6 +745,7 @@
 
       // 4. Selected Unfiltered Leaderboard (includes optOut == true!)
       await loadSelectedLeaderboard();
+      await loadFactFileAdminData();
       document.getElementById("admSyncTime").textContent = `Last synced ${new Date().toLocaleTimeString("en-IN")}`;
     }
 
@@ -679,6 +893,313 @@
         unlockBtn.textContent = "Unlock Owner Dashboard";
       }
     });
+
+    /* ==================== UTTARAKHAND FACT FILE OWNER CONSOLE ==================== */
+    function makeQuestionKey(rawText) {
+      const norm = String(rawText || "")
+        .replace(/^Q\s*\d+[.:)\-\s]*/i, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      let h = 0x811c9dc5;
+      for (let i = 0; i < norm.length; i++) {
+        h ^= norm.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return "q_" + (h >>> 0).toString(16).padStart(8, "0");
+    }
+
+    // Tab switching
+    document.querySelectorAll("[data-ff-tab]").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.ffTab;
+        document.querySelectorAll("[data-ff-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("ffTabVerify").classList.toggle("hidden", target !== "verify");
+        document.getElementById("ffTabChallenges").classList.toggle("hidden", target !== "challenges");
+        document.getElementById("ffTabLog").classList.toggle("hidden", target !== "log");
+      };
+    });
+
+    // 10-question pilot timer
+    let pilotSec = 0, pilotTimer = null, pilotVerified = 0;
+    const todayIso = new Date().toISOString().slice(0, 10);
+    document.getElementById("ffDateChecked").value = todayIso;
+
+    document.getElementById("ffPilotToggleBtn").onclick = () => {
+      const btn = document.getElementById("ffPilotToggleBtn");
+      if (pilotTimer) {
+        clearInterval(pilotTimer);
+        pilotTimer = null;
+        btn.textContent = "Resume Timer";
+      } else {
+        btn.textContent = "Pause Timer";
+        pilotTimer = setInterval(() => {
+          pilotSec++;
+          const m = String(Math.floor(pilotSec / 60)).padStart(2, "0");
+          const s = String(pilotSec % 60).padStart(2, "0");
+          document.getElementById("ffPilotTimer").textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    };
+    document.getElementById("ffPilotResetBtn").onclick = () => {
+      if (pilotTimer) { clearInterval(pilotTimer); pilotTimer = null; }
+      pilotSec = 0; pilotVerified = 0;
+      document.getElementById("ffPilotTimer").textContent = "00:00";
+      document.getElementById("ffPilotCount").textContent = "0 / 10";
+      document.getElementById("ffPilotToggleBtn").textContent = "Start Timer";
+    };
+
+    document.getElementById("ffPresetYearBtn").onclick = () => {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() + 1);
+      document.getElementById("ffNextReview").value = d.toISOString().slice(0, 10);
+    };
+    document.getElementById("ffPresetExamBtn").onclick = () => {
+      document.getElementById("ffNextReview").value = "Before next UKPSC Prelims";
+    };
+
+    const ffQTextEl = document.getElementById("ffQText");
+    ffQTextEl.oninput = () => {
+      const txt = ffQTextEl.value.trim();
+      document.getElementById("ffComputedKey").textContent = txt ? makeQuestionKey(txt) : "--";
+    };
+
+    document.getElementById("ffLoadExistingBtn").onclick = async () => {
+      const txt = ffQTextEl.value.trim();
+      const msg = document.getElementById("ffSaveMsg");
+      if (!txt) { msg.textContent = "Paste question text first."; return; }
+      const qKey = makeQuestionKey(txt);
+      try {
+        const snap = await fsSdk.getDoc(fsSdk.doc(fb.db, "fact_files", qKey));
+        if (!snap.exists()) {
+          msg.style.color = "#b45309";
+          msg.textContent = `No existing Fact File for ${qKey} (currently Unverified).`;
+          return;
+        }
+        const d = snap.data();
+        document.getElementById("ffStatus").value = d.status || "unverified";
+        document.getElementById("ffSubject").value = d.subject || "";
+        document.getElementById("ffAnswerTwoLines").value = d.answerTwoLines || "";
+        document.getElementById("ffSourceTitle").value = d.sourceTitle || "";
+        document.getElementById("ffPage").value = d.page || "";
+        document.getElementById("ffSourceUrl").value = d.sourceUrl || "";
+        document.getElementById("ffArchiveNote").value = d.archiveNote || "";
+        document.getElementById("ffDateChecked").value = d.dateChecked || todayIso;
+        document.getElementById("ffNextReview").value = d.nextReviewDate || "";
+        document.getElementById("ffConflict").value = d.conflict || "";
+        document.getElementById("ffWordingChecked").checked = Boolean(d.wordingChecked);
+        document.getElementById("ffSecondCheck").checked = Boolean(d.secondCheckDone);
+        msg.style.color = "#15803d";
+        msg.textContent = `Loaded existing record ${qKey}.`;
+      } catch (err) {
+        msg.style.color = "#dc2626";
+        msg.textContent = err.message;
+      }
+    };
+
+    document.getElementById("ffVerifyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("ffSaveMsg");
+      const btn = document.getElementById("ffSaveBtn");
+      const qText = ffQTextEl.value.trim();
+      if (!qText) return;
+
+      const qKey = makeQuestionKey(qText);
+      const status = document.getElementById("ffStatus").value;
+      const dateChecked = document.getElementById("ffDateChecked").value || todayIso;
+      const changeNote = document.getElementById("ffChangeNote").value.trim() || `Marked ${status}`;
+      const creditName = document.getElementById("ffCreditName").value.trim();
+
+      btn.disabled = true;
+      msg.textContent = "Saving...";
+      try {
+        const ref = fsSdk.doc(fb.db, "fact_files", qKey);
+        const prevSnap = await fsSdk.getDoc(ref);
+        const prevHist = prevSnap.exists() && Array.isArray(prevSnap.data().changeHistory)
+          ? prevSnap.data().changeHistory
+          : [];
+        const nextHist = [{ date: dateChecked, note: changeNote, credit: creditName || "Editorial Check" }, ...prevHist].slice(0, 20);
+
+        await fsSdk.setDoc(ref, {
+          qKey,
+          questionPreview: qText.slice(0, 260),
+          subject: document.getElementById("ffSubject").value.trim(),
+          status,
+          answerTwoLines: document.getElementById("ffAnswerTwoLines").value.trim(),
+          sourceTitle: document.getElementById("ffSourceTitle").value.trim(),
+          sourceUrl: document.getElementById("ffSourceUrl").value.trim(),
+          archiveNote: document.getElementById("ffArchiveNote").value.trim(),
+          page: document.getElementById("ffPage").value.trim(),
+          dateChecked,
+          nextReviewDate: document.getElementById("ffNextReview").value.trim(),
+          conflict: document.getElementById("ffConflict").value.trim(),
+          wordingChecked: document.getElementById("ffWordingChecked").checked,
+          secondCheckDone: document.getElementById("ffSecondCheck").checked,
+          changeHistory: nextHist,
+          updatedAt: fsSdk.serverTimestamp(),
+        }, { merge: true });
+
+        if (document.getElementById("ffLogPublic").checked) {
+          await fsSdk.addDoc(fsSdk.collection(fb.db, "correction_log"), {
+            qKey,
+            questionPreview: qText.slice(0, 220),
+            newStatus: status,
+            summary: changeNote,
+            source: document.getElementById("ffSourceTitle").value.trim(),
+            page: document.getElementById("ffPage").value.trim(),
+            credit: creditName,
+            date: dateChecked,
+            createdAt: fsSdk.serverTimestamp(),
+          });
+        }
+
+        pilotVerified++;
+        document.getElementById("ffPilotCount").textContent = `${pilotVerified} / 10`;
+        msg.style.color = "#15803d";
+        msg.textContent = `Saved Fact File ${qKey} (${status}).`;
+        await loadFactFileAdminData();
+      } catch (err) {
+        msg.style.color = "#dc2626";
+        msg.textContent = `Save failed: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function loadFactFileAdminData() {
+      // Analytics line (proofOpens & challengesSubmitted)
+      try {
+        const aSnap = await fsSdk.getDoc(fsSdk.doc(fb.db, "analytics", "fact_file"));
+        if (aSnap.exists()) {
+          const a = aSnap.data();
+          document.getElementById("ffAnalyticsLine").textContent =
+            `Proof opens: ${a.proofOpens || 0} · Student challenges submitted: ${a.challengesSubmitted || 0}`;
+        }
+      } catch {}
+
+      // Student Challenges Queue
+      const chBody = document.getElementById("ffChallengesBody");
+      try {
+        const snap = await fsSdk.getDocs(fsSdk.collection(fb.db, "fact_challenges"));
+        const rows = [];
+        snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => ((b.status === "pending") - (a.status === "pending")));
+        const pending = rows.filter((r) => r.status === "pending").length;
+        document.getElementById("ffPendingCount").textContent = String(pending);
+
+        chBody.innerHTML = rows.length
+          ? rows.map((r) => `
+              <tr>
+                <td>
+                  <div style="font-weight:700;max-width:220px;">${esc((r.questionPreview || "").slice(0, 90))}</div>
+                  <div style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);">${esc(r.qKey)}</div>
+                </td>
+                <td><strong>${esc(r.reason)}</strong><div style="color:var(--muted);">${esc(r.note)}</div></td>
+                <td>${esc(r.source)}<div style="color:var(--muted);">p. ${esc(r.page)}</div></td>
+                <td>${esc(r.creditConsent ? (r.challengerName || "Aspirant") : "Anonymous")}${r.district ? `<div style="color:var(--muted);">${esc(r.district)}</div>` : ""}</td>
+                <td><span class="ff-badge ${r.status === "accepted" ? "ff-verified" : r.status === "disputed" ? "ff-disputed" : r.status === "rejected" ? "ff-outdated" : "ff-unverified"}">${esc(r.status)}</span></td>
+                <td>
+                  ${r.status === "pending"
+                    ? `<input type="text" id="chNote_${esc(r.id)}" class="ff-ctrl" placeholder="Short review / conflict note..." style="padding:0.28rem 0.5rem;font-size:0.74rem;margin-bottom:0.35rem;" />
+                      <div style="display:flex;gap:0.3rem;flex-wrap:wrap;">
+                        <button type="button" class="adm-btn" data-ch-act="accepted" data-ch-id="${esc(r.id)}" style="padding:0.25rem 0.55rem;font-size:0.72rem;">Accept</button>
+                        <button type="button" class="adm-btn" data-ch-act="disputed" data-ch-id="${esc(r.id)}" style="padding:0.25rem 0.55rem;font-size:0.72rem;">Dispute</button>
+                        <button type="button" class="adm-btn adm-btn-danger" data-ch-act="rejected" data-ch-id="${esc(r.id)}" style="padding:0.25rem 0.55rem;font-size:0.72rem;">Reject</button>
+                      </div>`
+                    : `<span style="font-size:0.74rem;color:var(--muted);">${esc(r.reviewNote || "Reviewed")}</span>`}
+                </td>
+              </tr>`).join("")
+          : `<tr><td colspan="6" style="color:var(--muted);">No student challenges submitted yet.</td></tr>`;
+
+        chBody.querySelectorAll("[data-ch-act]").forEach((btn) => {
+          btn.onclick = () => moderateChallenge(btn.dataset.chId, btn.dataset.chAct, rows.find((x) => x.id === btn.dataset.chId));
+        });
+      } catch (e) {
+        chBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">Deploy firestore.rules for fact_challenges (${esc(e.message)}).</td></tr>`;
+      }
+
+      // Public Correction Log
+      const logBody = document.getElementById("ffLogBody");
+      try {
+        const snap = await fsSdk.getDocs(fsSdk.collection(fb.db, "correction_log"));
+        const logs = [];
+        snap.forEach((d) => logs.push({ id: d.id, ...d.data() }));
+        logs.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        logBody.innerHTML = logs.length
+          ? logs.map((l) => `
+              <tr>
+                <td>${esc(l.date || "--")}</td>
+                <td>${esc((l.questionPreview || l.qKey || "").slice(0, 80))}</td>
+                <td><span class="ff-badge ff-${esc(l.newStatus || "verified")}">${esc(l.newStatus || "verified")}</span></td>
+                <td>${esc(l.summary || "")}</td>
+                <td>${esc(l.credit || "Editorial")}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="5" style="color:var(--muted);">No public corrections logged yet.</td></tr>`;
+      } catch (e) {
+        logBody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Deploy firestore.rules for correction_log (${esc(e.message)}).</td></tr>`;
+      }
+    }
+
+    async function moderateChallenge(challengeId, action, row) {
+      if (!row) return;
+      const noteInput = document.getElementById(`chNote_${challengeId}`);
+      const cleanNote = (noteInput?.value || "").trim() || (
+        action === "rejected"
+          ? "Source did not confirm requested change."
+          : action === "disputed"
+            ? `Conflict noted from ${row.source || "submitted source"} (p. ${row.page || "—"}).`
+            : `Updated from ${row.source || "submitted source"} (p. ${row.page || "—"}).`
+      );
+      const credit = row.creditConsent ? (row.challengerName || "Aspirant") : "";
+
+      try {
+        await fsSdk.setDoc(fsSdk.doc(fb.db, "fact_challenges", challengeId), {
+          status: action,
+          reviewNote: cleanNote,
+          reviewedAt: fsSdk.serverTimestamp(),
+        }, { merge: true });
+
+        if (action === "accepted" || action === "disputed") {
+          const newStatus = action === "accepted" ? "verified" : "disputed";
+          const ffRef = fsSdk.doc(fb.db, "fact_files", row.qKey);
+          const prevSnap = await fsSdk.getDoc(ffRef);
+          const prevHist = prevSnap.exists() && Array.isArray(prevSnap.data().changeHistory)
+            ? prevSnap.data().changeHistory
+            : [];
+          const nextHist = [{ date: todayIso, note: cleanNote, credit: credit || "Editorial" }, ...prevHist].slice(0, 20);
+
+          await fsSdk.setDoc(ffRef, {
+            qKey: row.qKey,
+            questionPreview: row.questionPreview || "",
+            subject: row.subject || "",
+            status: newStatus,
+            sourceTitle: row.source || "",
+            page: row.page || "",
+            dateChecked: todayIso,
+            ...(action === "disputed" ? { conflict: cleanNote } : {}),
+            changeHistory: nextHist,
+            updatedAt: fsSdk.serverTimestamp(),
+          }, { merge: true });
+
+          await fsSdk.addDoc(fsSdk.collection(fb.db, "correction_log"), {
+            qKey: row.qKey,
+            questionPreview: row.questionPreview || "",
+            newStatus,
+            summary: cleanNote,
+            source: row.source || "",
+            page: row.page || "",
+            district: row.district || "",
+            credit,
+            scoreRecalcNote: action === "accepted" ? "Affected attempts flagged for score recalculation." : "",
+            date: todayIso,
+            createdAt: fsSdk.serverTimestamp(),
+          });
+        }
+        await loadFactFileAdminData();
+      } catch (err) {
+        document.getElementById("ffAnalyticsLine").textContent = "Moderation error: " + err.message;
+      }
+    }
   </script>
 </body>
 </html>

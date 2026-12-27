@@ -1,0 +1,3094 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uttarakhand Interactive Map — UKPCS Test Mocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Zero-specificity fallbacks so map.html renders cleanly standalone AND inherits style.css in UKPCS-Test */
+    :where(:root) {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #C1121F;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+      --kumaon: #0f766e;
+      --peak: #7c3aed;
+      --water: #0284c7;
+      --park: #15803d;
+      --st-new: #64748b;
+      --st-learning: #d97706;
+      --st-mastered: #15803d;
+      --st-due: #C1121F;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    :where(html[data-theme="dark"]),
+    :where(body.dark-mode) {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --accent-border: rgba(239, 68, 68, 0.35);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    :where(*, *::before, *::after) { box-sizing: border-box; }
+    :where(body) {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .ukmap-shell {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .ukmap-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .ukmap-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      padding: 4px 6px;
+    }
+
+    .ukmap-brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #C1121F;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ukmap-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .ukmap-brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+    .ukmap-brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .ukmap-nav { display: flex; flex-direction: column; gap: 4px; }
+    .ukmap-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .ukmap-nav a:hover { background: var(--surface-2); color: var(--text); }
+    .ukmap-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .ukmap-sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ukmap-theme-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ukmap-theme-btn:hover { border-color: var(--accent); }
+
+    /* Mobile Header */
+    .ukmap-mobile-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+    }
+    .ukmap-mobile-actions { display: flex; align-items: center; gap: 8px; }
+    .ukmap-icon-btn {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ukmap-mobile-drawer {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px 14px;
+    }
+    .ukmap-mobile-drawer.open { display: block; }
+
+    /* Main Layout */
+    .ukmap-main {
+      padding: 20px 24px 32px;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ukmap-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ukmap-header h1 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 800; letter-spacing: -0.02em; }
+    .ukmap-header p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+    .ukmap-header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .ukmap-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .ukmap-btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent); }
+    .ukmap-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .ukmap-btn.primary { background: #C1121F; color: #ffffff; border-color: #C1121F; }
+    .ukmap-btn.primary:hover:not(:disabled) { background: #9f0e19; border-color: #9f0e19; }
+    .ukmap-btn.subtle { background: var(--surface-2); }
+
+    /* Mode Switcher Bar */
+    .ukmap-mode-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ukmap-mode-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ukmap-mode-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .ukmap-mode-tab:hover { border-color: var(--accent); }
+    .ukmap-mode-tab.active {
+      background: #C1121F;
+      color: #ffffff;
+      border-color: #C1121F;
+    }
+    .ukmap-mode-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ukmap-queue-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* State Snapshot Strip */
+    .ukmap-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ukmap-stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      box-shadow: var(--shadow);
+    }
+    .ukmap-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .ukmap-stat-val { margin-top: 2px; font-size: 14.5px; font-weight: 800; color: var(--text); }
+
+    /* Interactive Question / Play Bar */
+    .ukmap-play-card {
+      display: none;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ukmap-play-card.active { display: flex; }
+
+    .ukmap-play-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ukmap-play-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ukmap-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .ukmap-pill.red { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .ukmap-pill.timer { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .ukmap-play-prompt { margin: 0; font-size: 16.5px; font-weight: 800; }
+
+    /* Name-It Options Grid */
+    .ukmap-choice-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .ukmap-choice-grid.show { display: grid; }
+    .ukmap-choice-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .ukmap-choice-btn:hover { border-color: var(--accent); }
+    .ukmap-choice-btn.staged { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .ukmap-choice-btn.correct { border-color: #15803d; background: rgba(21,128,61,0.14); color: #15803d; }
+    .ukmap-choice-btn.wrong { border-color: #C1121F; background: rgba(193,18,31,0.14); color: #C1121F; }
+
+    /* Confirm + Confidence Bar */
+    .ukmap-confirm-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .ukmap-staged-label { font-size: 13.5px; font-weight: 700; }
+    .ukmap-confirm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .ukmap-conf-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .ukmap-conf-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .ukmap-conf-btn.active.sure { background: #15803d; color: #fff; }
+    .ukmap-conf-btn.active.guess { background: #d97706; color: #fff; }
+
+    /* Feedback + Proof Box */
+    .ukmap-feedback {
+      display: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ukmap-feedback.show { display: flex; }
+    .ukmap-feedback.correct { background: rgba(21,128,61,0.10); border: 1px solid rgba(21,128,61,0.35); }
+    .ukmap-feedback.wrong { background: rgba(193,18,31,0.09); border: 1px solid rgba(193,18,31,0.35); }
+    .ukmap-feedback-head { font-weight: 800; font-size: 14px; }
+    .ukmap-proof-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Match Mode Workspace */
+    .ukmap-match-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ukmap-match-wrap.show { display: flex; }
+    .ukmap-match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .ukmap-match-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ukmap-match-col h4 { margin: 0 0 2px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .ukmap-drag-item {
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: grab;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ukmap-drag-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .ukmap-drag-item.matched { opacity: 0.55; border-style: dashed; cursor: default; }
+    .ukmap-drop-slot {
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ukmap-drop-slot.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+    .ukmap-drop-slot.done { border-style: solid; border-color: #15803d; background: rgba(21,128,61,0.10); }
+
+    /* Controls & Filter Chips */
+    .ukmap-controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ukmap-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .ukmap-search-wrap { flex: 1 1 220px; max-width: 380px; }
+    .ukmap-search {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .ukmap-map-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .ukmap-seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .ukmap-seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .ukmap-seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(15,23,42,0.12); }
+
+    .ukmap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ukmap-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ukmap-chip:hover { border-color: var(--accent); }
+    .ukmap-chip.active { background: #C1121F; border-color: #C1121F; color: #ffffff; }
+    .ukmap-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    /* Map + Inspector Workspace */
+    .ukmap-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.52fr) minmax(320px, 0.98fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .ukmap-canvas-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    #ukMap {
+      width: 100%;
+      height: 540px;
+      background: #e2e8f0;
+      z-index: 1;
+    }
+
+    /* Accessible List View Overlay */
+    .ukmap-list-view {
+      display: none;
+      padding: 16px;
+      min-height: 540px;
+      max-height: 540px;
+      overflow-y: auto;
+      background: var(--surface);
+    }
+    .ukmap-list-view.active { display: block; }
+    .ukmap-accessible-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ukmap-acc-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ukmap-acc-btn:hover { border-color: var(--accent); }
+    .ukmap-acc-btn.staged { border-color: var(--accent); background: var(--accent-soft); }
+
+    .ukmap-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ukmap-legend-items { display: flex; flex-wrap: wrap; gap: 11px; align-items: center; }
+    .ukmap-legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+
+    /* Status Badges (Pattern/Symbol + Label + Colour) */
+    .st-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+    }
+    .st-new { background: rgba(100,116,139,0.12); color: var(--st-new); border-style: dotted; border-color: var(--st-new); }
+    .st-learning { background: rgba(217,119,6,0.14); color: var(--st-learning); border-style: dashed; border-color: var(--st-learning); }
+    .st-mastered { background: rgba(21,128,61,0.14); color: var(--st-mastered); border-style: solid; border-color: var(--st-mastered); }
+    .st-due { background: rgba(193,18,31,0.13); color: var(--st-due); border-style: double; border-width: 2.5px; border-color: var(--st-due); }
+
+    .proof-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(21,128,61,0.12);
+      color: #15803d;
+    }
+    .proof-status.disputed { background: rgba(217,119,6,0.14); color: #b45309; }
+    .proof-status.outdated { background: rgba(193,18,31,0.14); color: #C1121F; }
+    .proof-status.unverified { background: rgba(100,116,139,0.14); color: #475569; }
+
+    /* Right Panel: Fact Card + Directory */
+    .ukmap-panel { display: flex; flex-direction: column; gap: 14px; }
+    .ukmap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+    .ukmap-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .ukmap-cat-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .ukmap-coords { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+    .ukmap-card h2 { margin: 0 0 3px; font-size: 20px; font-weight: 800; }
+    .ukmap-card-sub { margin: 0 0 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    .ukmap-progress-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ukmap-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 11px; }
+    .ukmap-meta-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; }
+    .ukmap-meta-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .ukmap-meta-v { font-size: 13px; font-weight: 800; margin-top: 2px; }
+
+    /* Facts with Expandable Proof */
+    .ukmap-fact-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .ukmap-fact-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+    .ukmap-fact-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ukmap-proof-btn {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ukmap-proof-box {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .ukmap-proof-box.open { display: block; }
+
+    .ukmap-missed-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(193,18,31,0.08);
+      border: 1px solid rgba(193,18,31,0.28);
+      font-size: 12.5px;
+    }
+    .ukmap-missed-box.show { display: block; }
+
+    .ukmap-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Directory */
+    .ukmap-list-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .ukmap-list-header h3 { margin: 0; font-size: 14px; font-weight: 800; }
+    .ukmap-list-count { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .ukmap-directory { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+    .ukmap-dir-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ukmap-dir-item:hover { border-color: var(--accent); }
+    .ukmap-dir-item.selected { background: var(--accent-soft); border-color: var(--accent); }
+    .ukmap-dir-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ukmap-dir-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ukmap-dir-sub { font-size: 11px; color: var(--muted); }
+
+    /* Modals */
+    .ukmap-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .ukmap-modal-backdrop.open { display: flex; }
+    .ukmap-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .ukmap-modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .ukmap-modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+
+    /* Share Mastery Card */
+    .share-card-preview {
+      border: 2px solid #C1121F;
+      border-radius: 14px;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--surface) 0%, var(--accent-soft) 100%);
+    }
+    .share-district-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .share-tile {
+      padding: 7px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Form Inputs */
+    .ukmap-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ukmap-field { display: flex; flex-direction: column; gap: 4px; }
+    .ukmap-field.full { grid-column: 1 / -1; }
+    .ukmap-field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .ukmap-field input, .ukmap-field select, .ukmap-field textarea {
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    /* Toast */
+    .ukmap-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .ukmap-toast.show { opacity: 1; transform: translateY(0); }
+
+    .ukmap-footer {
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 1060px) {
+      .ukmap-workspace { grid-template-columns: 1fr; }
+      .ukmap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .ukmap-shell { grid-template-columns: 1fr; }
+      .ukmap-sidebar { display: none; }
+      .ukmap-mobile-bar { display: flex; }
+      .ukmap-main { padding: 14px 12px 24px; }
+      #ukMap, .ukmap-list-view { height: 420px; min-height: 420px; max-height: 420px; }
+      .ukmap-match-grid, .ukmap-form-grid { grid-template-columns: 1fr; }
+    }
+  
+    /* === Bento Access Unlock Gate (inspired by clean 2x2 high-contrast bento cards) === */
+    .ukmap-lock-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: #f2f3f5;
+      color: #0f172a;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+    }
+    html[data-theme="dark"] .ukmap-lock-gate,
+    body.dark-mode .ukmap-lock-gate {
+      background: #0b0f19;
+      color: #f8fafc;
+    }
+    .ukmap-lock-gate.unlocked {
+      display: none;
+    }
+    .ukmap-lock-inner {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .ukmap-lock-header {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    html[data-theme="dark"] .ukmap-lock-header,
+    body.dark-mode .ukmap-lock-header {
+      background: #141923;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+    }
+    .ukmap-lock-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ukmap-lock-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #C1121F;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .ukmap-lock-title-wrap h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .ukmap-lock-title-wrap p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .ukmap-lock-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 320px;
+      justify-content: flex-end;
+    }
+    .ukmap-code-wrap {
+      position: relative;
+      flex: 1 1 200px;
+      max-width: 260px;
+    }
+    .ukmap-code-input {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    html[data-theme="dark"] .ukmap-code-input,
+    body.dark-mode .ukmap-code-input {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    .ukmap-code-input:focus {
+      outline: none;
+      border-color: #C1121F;
+      box-shadow: 0 0 0 3px rgba(193, 18, 31, 0.14);
+    }
+    .ukmap-code-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .ukmap-unlock-submit {
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 0;
+      background: #0b0d10;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ukmap-unlock-submit:hover {
+      background: #C1121F;
+    }
+    .ukmap-lock-error {
+      width: 100%;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #C1121F;
+      text-align: right;
+      display: none;
+    }
+    .ukmap-lock-error.show { display: block; }
+
+    /* 2x2 Bento Feature Grid */
+    .ukmap-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .ukmap-bento-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 24px 22px;
+      min-height: 176px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ukmap-bento-card:hover {
+      transform: translateY(-2px);
+    }
+    .ukmap-bento-card.white {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+    .ukmap-bento-card.accent {
+      background: linear-gradient(125deg, #e0241b 0%, #f14a22 58%, #fb923c 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(224, 36, 27, 0.25);
+    }
+    .ukmap-bento-card.dark {
+      background: linear-gradient(135deg, #0b0d10 0%, #191d24 100%);
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+    }
+
+    .ukmap-bento-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 62%;
+    }
+    .ukmap-bento-line1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+    .ukmap-bento-line2 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .ukmap-bento-card.white .ukmap-bento-line2 { color: #8c95a4; }
+    .ukmap-bento-card.accent .ukmap-bento-line2 { color: rgba(255, 255, 255, 0.78); }
+    .ukmap-bento-card.dark .ukmap-bento-line2 { color: #717885; }
+
+    .ukmap-bento-cta {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 18px;
+    }
+    .ukmap-bento-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .ukmap-bento-card.white .ukmap-bento-circle { background: #0b0d10; color: #ffffff; }
+    .ukmap-bento-card.accent .ukmap-bento-circle { background: #ffffff; color: #e0241b; }
+    .ukmap-bento-card.dark .ukmap-bento-circle { background: #ffffff; color: #0b0d10; }
+
+    .ukmap-bento-art {
+      position: absolute;
+      right: -6px;
+      bottom: -8px;
+      width: 146px;
+      height: 146px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.96;
+    }
+
+    .ukmap-lock-foot {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    @media (max-width: 700px) {
+      .ukmap-bento-grid { grid-template-columns: 1fr; }
+      .ukmap-lock-form { justify-content: stretch; }
+      .ukmap-code-wrap { max-width: none; }
+      .ukmap-lock-error { text-align: left; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Private Access Unlock Gate -->
+  <section class="ukmap-lock-gate" id="unlockGate" aria-label="Map Access Unlock">
+    <div class="ukmap-lock-inner">
+      <div class="ukmap-lock-header">
+        <div class="ukmap-lock-title-wrap">
+          <span class="ukmap-lock-badge">UK</span>
+          <div>
+            <h2>Uttarakhand Map Lab</h2>
+            <p>Restricted access &mdash; enter your invite code to unlock.</p>
+          </div>
+        </div>
+        <form class="ukmap-lock-form" id="unlockForm" autocomplete="off">
+          <div class="ukmap-code-wrap">
+            <input type="password" id="unlockCodeInput" class="ukmap-code-input" placeholder="Enter access code" aria-label="Access code" required />
+            <button type="button" id="toggleCodeVisBtn" class="ukmap-code-toggle" aria-label="Show or hide code">Show</button>
+          </div>
+          <button type="submit" class="ukmap-unlock-submit" id="unlockSubmitBtn">Unlock Map &#8599;</button>
+          <div class="ukmap-lock-error" id="unlockErrorMsg">Invalid access code. Please check with Ankush and try again.</div>
+        </form>
+      </div>
+
+      <div class="ukmap-bento-grid">
+        <button type="button" class="ukmap-bento-card white" data-bento-focus="true">
+          <div class="ukmap-bento-copy">
+            <div class="ukmap-bento-line1">District</div>
+            <div class="ukmap-bento-line2">Interactive Map</div>
+          </div>
+          <div class="ukmap-bento-cta">
+            <span class="ukmap-bento-circle">&#8599;</span>
+            <span>13 Districts &amp; Layers</span>
+          </div>
+          <svg class="ukmap-bento-art" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gDarkMetal" x1="20" y1="15" x2="140" y2="145" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#475569"/>
+                <stop offset="0.45" stop-color="#1e293b"/>
+                <stop offset="1" stop-color="#090d16"/>
+              </linearGradient>
+              <radialGradient id="gPinShine" cx="0.35" cy="0.3" r="0.65">
+                <stop stop-color="#94a3b8"/>
+                <stop offset="1" stop-color="#0f172a"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="86" cy="134" rx="44" ry="12" fill="rgba(15,23,42,0.12)"/>
+            <path d="M86 24C59.5 24 38 45.5 38 72C38 104 86 136 86 136C86 136 134 104 134 72C134 45.5 112.5 24 86 24Z" fill="url(#gDarkMetal)"/>
+            <circle cx="86" cy="70" r="24" fill="url(#gPinShine)" stroke="#cbd5e1" stroke-width="3"/>
+            <circle cx="86" cy="70" r="10" fill="#ffffff"/>
+          </svg>
+        </button>
+
+        <button type="button" class="ukmap-bento-card accent" data-bento-focus="true">
+          <div class="ukmap-bento-copy">
+            <div class="ukmap-bento-line1">Find It &amp;</div>
+            <div class="ukmap-bento-line2">Timed 20-Q Test</div>
+          </div>
+          <div class="ukmap-bento-cta">
+            <span class="ukmap-bento-circle">&#8599;</span>
+            <span>5 Play Modes</span>
+          </div>
+          <svg class="ukmap-bento-art" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gCursor" x1="25" y1="20" x2="135" y2="140" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffffff"/>
+                <stop offset="0.7" stop-color="#ffedd5"/>
+                <stop offset="1" stop-color="#fdba74"/>
+              </linearGradient>
+            </defs>
+            <path d="M36 94L126 30C132 26 139 32 135 39L97 136C94 143 84 142 82 134L72 103L40 107C32 108 29 98 36 94Z" fill="rgba(124,18,18,0.22)" transform="translate(5,7)"/>
+            <path d="M36 94L126 30C132 26 139 32 135 39L97 136C94 143 84 142 82 134L72 103L40 107C32 108 29 98 36 94Z" fill="url(#gCursor)" stroke="#ffffff" stroke-width="3"/>
+          </svg>
+        </button>
+
+        <button type="button" class="ukmap-bento-card dark" data-bento-focus="true">
+          <div class="ukmap-bento-copy">
+            <div class="ukmap-bento-line1">Mastery</div>
+            <div class="ukmap-bento-line2">Revision Queue</div>
+          </div>
+          <div class="ukmap-bento-cta">
+            <span class="ukmap-bento-circle">&#8599;</span>
+            <span>2-Day Confidence</span>
+          </div>
+          <svg class="ukmap-bento-art" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <circle cx="106" cy="112" r="46" fill="#e2e8f0"/>
+            <circle cx="106" cy="112" r="33" fill="#1e293b"/>
+            <circle cx="106" cy="112" r="20" fill="#f8fafc"/>
+            <circle cx="106" cy="112" r="9" fill="#ef4444"/>
+            <path d="M62 48L104 110" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+            <path d="M58 26L72 52L46 56L58 26Z" fill="#ef4444"/>
+            <path d="M34 52L60 66L44 82L34 52Z" fill="#f97316"/>
+          </svg>
+        </button>
+
+        <button type="button" class="ukmap-bento-card white" data-bento-focus="true">
+          <div class="ukmap-bento-copy">
+            <div class="ukmap-bento-line1">Verified</div>
+            <div class="ukmap-bento-line2">Fact File Proofs</div>
+          </div>
+          <div class="ukmap-bento-cta">
+            <span class="ukmap-bento-circle">&#8599;</span>
+            <span>Sources &amp; Admin Bank</span>
+          </div>
+          <svg class="ukmap-bento-art" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="gLensRim" x1="35" y1="20" x2="125" y2="115" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#334155"/>
+                <stop offset="1" stop-color="#090d16"/>
+              </linearGradient>
+              <radialGradient id="gGlass" cx="0.35" cy="0.3" r="0.7">
+                <stop stop-color="#ffffff"/>
+                <stop offset="1" stop-color="#cbd5e1"/>
+              </radialGradient>
+            </defs>
+            <rect x="66" y="102" width="16" height="52" rx="8" transform="rotate(24 66 102)" fill="#0f172a"/>
+            <circle cx="94" cy="70" r="40" fill="url(#gGlass)" stroke="url(#gLensRim)" stroke-width="11"/>
+            <path d="M76 52C82 46 92 44 102 47" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ukmap-lock-foot">UKPCS TEST MOCKS &middot; EXCLUSIVE ACCESS BY ANKUSH</div>
+    </div>
+  </section>
+
+  <div class="ukmap-mobile-bar">
+    <a class="ukmap-brand" href="index.html">
+      <span class="ukmap-brand-mark">UK</span>
+      <span class="ukmap-brand-text">
+        <span class="ukmap-brand-title">UKPCS Test Mocks</span>
+        <span class="ukmap-brand-sub">Uttarakhand Map</span>
+      </span>
+    </a>
+    <div class="ukmap-mobile-actions">
+      <button type="button" class="ukmap-icon-btn" id="mobileThemeBtn" aria-label="Toggle theme">Theme</button>
+      <button type="button" class="ukmap-icon-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer">Menu</button>
+    </div>
+  </div>
+  <nav class="ukmap-mobile-drawer" id="mobileDrawer" aria-label="Mobile Navigation">
+    <div class="ukmap-nav">
+      <a href="index.html">Home &amp; Mock Tests</a>
+      <a href="topics.html">Topic Practice &amp; Fact File</a>
+      <a href="map.html" class="active">Interactive Map</a>
+      <a href="progress.html">My Progress</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="books.html">Books</a>
+      <a href="digital-books.html">Digital Books</a>
+    </div>
+  </nav>
+
+  <div class="ukmap-shell">
+    <aside class="ukmap-sidebar" aria-label="Primary Navigation">
+      <a class="ukmap-brand" href="index.html">
+        <span class="ukmap-brand-mark">UK</span>
+        <span class="ukmap-brand-text">
+          <span class="ukmap-brand-title">UKPCS Test Mocks</span>
+          <span class="ukmap-brand-sub">Upper PCS Portal</span>
+        </span>
+      </a>
+      <nav class="ukmap-nav">
+        <a href="index.html">Home &amp; Mock Tests</a>
+        <a href="topics.html">Topic Practice &amp; Fact File</a>
+        <a href="map.html" class="active">Interactive Map</a>
+        <a href="progress.html">My Progress</a>
+        <a href="leaderboard.html">Leaderboard</a>
+        <a href="books.html">Books</a>
+        <a href="digital-books.html">Digital Books</a>
+      </nav>
+      <div class="ukmap-sidebar-footer">
+        <button type="button" class="ukmap-theme-btn" id="desktopThemeBtn">Toggle Light / Dark</button>
+      </div>
+    </aside>
+
+    <main class="ukmap-main">
+      <header class="ukmap-header">
+        <div>
+          <h1>Uttarakhand Interactive Map Lab</h1>
+          <p>Learn with verified proofs, drill districts across 5 play modes, track multi-day mastery, and challenge friends.</p>
+        </div>
+        <div class="ukmap-header-actions">
+          <button type="button" class="ukmap-btn" id="openShareBtn">Share &amp; Challenge</button>
+          <button type="button" class="ukmap-btn" id="openAdminBtn">Admin Bank</button>
+          <button type="button" class="ukmap-btn" id="resetViewBtn">Reset View</button>
+          <button type="button" class="ukmap-btn subtle" id="lockMapBtn">Lock Map</button>
+        </div>
+      </header>
+
+      <!-- Play Mode Bar -->
+      <section class="ukmap-mode-bar" aria-label="Play Modes">
+        <div class="ukmap-mode-tabs" id="modeTabs" role="tablist">
+          <button type="button" class="ukmap-mode-tab active" data-mode="learn" role="tab" aria-selected="true">Learn</button>
+          <button type="button" class="ukmap-mode-tab" data-mode="find" role="tab" aria-selected="false">Find It</button>
+          <button type="button" class="ukmap-mode-tab" data-mode="name" role="tab" aria-selected="false">Name It</button>
+          <button type="button" class="ukmap-mode-tab" data-mode="match" role="tab" aria-selected="false">Match</button>
+          <button type="button" class="ukmap-mode-tab" data-mode="timed" role="tab" aria-selected="false">Timed Test (20 Qs)</button>
+        </div>
+        <div class="ukmap-mode-right">
+          <button type="button" class="ukmap-queue-pill" id="revisionQueueBtn">↻ Revision Queue (0)</button>
+        </div>
+      </section>
+
+      <!-- Quick State & Mastery Strip -->
+      <section class="ukmap-stats" aria-label="Uttarakhand & Mastery Summary">
+        <div class="ukmap-stat-card">
+          <div class="ukmap-stat-label">Districts Mastered</div>
+          <div class="ukmap-stat-val" id="statMastered">0 / 13 ★</div>
+        </div>
+        <div class="ukmap-stat-card">
+          <div class="ukmap-stat-label">Geographic Area</div>
+          <div class="ukmap-stat-val">53,483 sq km</div>
+        </div>
+        <div class="ukmap-stat-card">
+          <div class="ukmap-stat-label">Administrative Units</div>
+          <div class="ukmap-stat-val">2 Divisions &middot; 13 Districts</div>
+        </div>
+        <div class="ukmap-stat-card">
+          <div class="ukmap-stat-label">Statehood &amp; Extent</div>
+          <div class="ukmap-stat-val">9 Nov 2000 &middot; 28&deg;44&prime;&ndash;31&deg;28&prime; N</div>
+        </div>
+      </section>
+
+      <!-- Active Play Mode Card (Find It / Name It / Match / Timed Test) -->
+      <section class="ukmap-play-card" id="playCard" aria-live="polite">
+        <div class="ukmap-play-top">
+          <div class="ukmap-play-badges">
+            <span class="ukmap-pill red" id="playModeBadge">Find It</span>
+            <span class="ukmap-pill" id="playProgressBadge">Q 1 / 10 &middot; Score: 0</span>
+            <span class="ukmap-pill timer" id="playTimerBadge" style="display:none;">10:00</span>
+          </div>
+          <div class="ukmap-header-actions">
+            <button type="button" class="ukmap-btn subtle" id="toggleListViewBtn">List View (Accessible)</button>
+            <button type="button" class="ukmap-btn subtle" id="challengeFriendBtn">Challenge a Friend</button>
+            <button type="button" class="ukmap-btn" id="exitPlayBtn">Back to Learn</button>
+          </div>
+        </div>
+
+        <p class="ukmap-play-prompt" id="playPrompt">Tap a place on the map, choose Sure or Guess, then press Confirm.</p>
+
+        <!-- Name-It Multiple Choice Grid -->
+        <div class="ukmap-choice-grid" id="nameChoicesGrid"></div>
+
+        <!-- Match Mode Area -->
+        <div class="ukmap-match-wrap" id="matchWrap">
+          <div style="font-size:13px;color:var(--muted);font-weight:600;">Drag a clue card onto its matching district — or tap a clue card, then tap the district slot (phone-friendly).</div>
+          <div class="ukmap-match-grid">
+            <div class="ukmap-match-col">
+              <h4>Clues (HQs, Peaks, Parks &amp; Dams)</h4>
+              <div id="matchCluesList"></div>
+            </div>
+            <div class="ukmap-match-col">
+              <h4>Target Districts</h4>
+              <div id="matchTargetsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Staged Selection + Sure/Guess + Confirm Row -->
+        <div class="ukmap-confirm-row" id="confirmRow">
+          <span class="ukmap-staged-label" id="stagedSelectionLabel">No place selected yet — tap a pin on the map (or use List View).</span>
+          <div class="ukmap-confirm-controls">
+            <div class="ukmap-conf-group" role="group" aria-label="Confidence">
+              <button type="button" class="ukmap-conf-btn active sure" id="confSureBtn">Sure</button>
+              <button type="button" class="ukmap-conf-btn" id="confGuessBtn">Guess</button>
+            </div>
+            <button type="button" class="ukmap-btn primary" id="confirmAnswerBtn" disabled>Confirm Answer</button>
+            <button type="button" class="ukmap-btn primary" id="nextQuestionBtn" style="display:none;">Next Question &rarr;</button>
+            <button type="button" class="ukmap-btn" id="restartSessionBtn" style="display:none;">Restart</button>
+          </div>
+        </div>
+
+        <!-- Inline Feedback + Proof Strip -->
+        <div class="ukmap-feedback" id="playFeedback">
+          <div class="ukmap-feedback-head" id="playFeedbackHead"></div>
+          <div id="playFeedbackBody"></div>
+          <div class="ukmap-proof-strip" id="playProofStrip"></div>
+        </div>
+      </section>
+
+      <!-- Map Controls & Layers -->
+      <section class="ukmap-controls" aria-label="Map Filters and Layers">
+        <div class="ukmap-toolbar-row">
+          <div class="ukmap-search-wrap">
+            <input type="search" id="mapSearchInput" class="ukmap-search" placeholder="Search district, HQ, peak, prayag, park, or border..." aria-label="Search locations" />
+          </div>
+          <div class="ukmap-map-tools">
+            <div class="ukmap-seg" role="group" aria-label="Color Mode">
+              <button type="button" id="colorCatBtn" class="active">Category Colors</button>
+              <button type="button" id="colorMasteryBtn">Mastery Progress</button>
+            </div>
+            <div class="ukmap-seg" role="group" aria-label="Basemap Style">
+              <button type="button" id="topoLayerBtn" class="active">Topo</button>
+              <button type="button" id="satLayerBtn">Satellite</button>
+            </div>
+            <button type="button" class="ukmap-btn" id="toggleBordersBtn">District Borders: Loading...</button>
+          </div>
+        </div>
+        <div class="ukmap-chips" id="filterChips" role="group" aria-label="Layer Filters">
+          <button type="button" class="ukmap-chip active" data-filter="all">All (27)</button>
+          <button type="button" class="ukmap-chip" data-filter="district">13 Districts</button>
+          <button type="button" class="ukmap-chip" data-filter="garhwal"><span class="ukmap-dot" style="background:#C1121F;"></span>Garhwal (7)</button>
+          <button type="button" class="ukmap-chip" data-filter="kumaon"><span class="ukmap-dot" style="background:#0f766e;"></span>Kumaon (6)</button>
+          <button type="button" class="ukmap-chip" data-filter="peak"><span class="ukmap-dot" style="background:#7c3aed;"></span>Peaks (6)</button>
+          <button type="button" class="ukmap-chip" data-filter="water"><span class="ukmap-dot" style="background:#0284c7;"></span>Prayags &amp; Dam (5)</button>
+          <button type="button" class="ukmap-chip" data-filter="park"><span class="ukmap-dot" style="background:#15803d;"></span>National Parks (3)</button>
+          <button type="button" class="ukmap-chip" data-filter="border">Intl. Borders (5)</button>
+        </div>
+      </section>
+
+      <!-- Main Map + Inspector Workspace -->
+      <section class="ukmap-workspace">
+        <div class="ukmap-canvas-card">
+          <div id="ukMap" role="application" aria-label="Interactive Map of Uttarakhand"></div>
+          <div class="ukmap-list-view" id="accessibleListView" aria-label="Accessible List View for Map Questions">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>Accessible Place Selector</strong>
+              <span style="font-size:12px;color:var(--muted);">Tap any place below to stage your answer, then press Confirm above.</span>
+            </div>
+            <div class="ukmap-accessible-grid" id="accessibleGrid"></div>
+          </div>
+          <div class="ukmap-legend">
+            <div class="ukmap-legend-items" id="legendItems"></div>
+            <span id="visibleCountLabel">Showing 27 of 27 pins</span>
+          </div>
+        </div>
+
+        <aside class="ukmap-panel" aria-label="Location Inspector and Directory">
+          <article class="ukmap-card" id="factCard">
+            <div class="ukmap-card-top">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="ukmap-cat-pill" id="cardCategory" style="background:#C1121F;">Garhwal District</span>
+                <span class="st-badge st-new" id="cardMasteryBadge">○ New</span>
+              </div>
+              <span class="ukmap-coords" id="cardCoords">30.3300&deg; N, 78.0600&deg; E</span>
+            </div>
+            <h2 id="cardTitle">Dehradun</h2>
+            <p class="ukmap-card-sub" id="cardSubtitle">Garhwal Division &middot; HQ: Dehradun</p>
+
+            <div class="ukmap-progress-strip" id="cardProgressStrip">
+              <span id="cardAccuracyText">Accuracy: Not attempted yet</span>
+              <span id="cardSureDaysText">Confident days: 0 / 2</span>
+            </div>
+
+            <div class="ukmap-meta-grid" id="cardMetaGrid"></div>
+
+            <div class="ukmap-missed-box" id="cardMissedBox"></div>
+
+            <div class="ukmap-fact-list" id="cardFacts"></div>
+
+            <div class="ukmap-card-actions">
+              <button type="button" class="ukmap-btn primary" id="practiseDistrictBtn">Practise this district</button>
+              <button type="button" class="ukmap-btn" id="zoomPinBtn">Zoom to Pin</button>
+              <button type="button" class="ukmap-btn" id="reportCardErrorBtn">Report Error</button>
+              <a class="ukmap-btn subtle" href="topics.html">Topic MCQs &rarr;</a>
+            </div>
+          </article>
+
+          <div class="ukmap-card">
+            <div class="ukmap-list-header">
+              <h3>Location Directory</h3>
+              <span class="ukmap-list-count" id="dirCount">27 locations</span>
+            </div>
+            <div class="ukmap-directory" id="directoryList"></div>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="ukmap-footer">
+        <span>Founded &amp; Developed by Ankush Singh Adhikari &copy; 2026&ndash;27 | UKPSC Upper PCS</span>
+        <span>Independent preparation portal &mdash; not an official UKPSC website.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Share & Challenge Modal -->
+  <div class="ukmap-modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="ukmap-modal">
+      <div class="ukmap-modal-head">
+        <h3 id="shareModalTitle">Your Uttarakhand Mastery Card</h3>
+        <button type="button" class="ukmap-btn" id="closeShareModalBtn">Close</button>
+      </div>
+      <div class="share-card-preview">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#C1121F;text-transform:uppercase;">UKPCS Test Mocks &middot; Map Mastery</div>
+            <div style="font-size:20px;font-weight:800;" id="shareHeadline">0 / 13 Districts Mastered</div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--muted);" id="shareAccuracyLine">Overall Accuracy: —</div>
+        </div>
+        <div class="share-district-grid" id="shareDistrictGrid"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="ukmap-btn primary" id="copyShareTextBtn">Copy Mastery Summary</button>
+        <button type="button" class="ukmap-btn" id="copyChallengeLinkBtn">Copy Challenge Link (10 Qs)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Error Modal -->
+  <div class="ukmap-modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="ukmap-modal">
+      <div class="ukmap-modal-head">
+        <h3 id="reportModalTitle">Report Map Fact / Question Error</h3>
+        <button type="button" class="ukmap-btn" id="closeReportModalBtn">Close</button>
+      </div>
+      <form id="reportForm" class="ukmap-form-grid">
+        <div class="ukmap-field full">
+          <label for="reportTargetInput">Location / Question</label>
+          <input type="text" id="reportTargetInput" readonly />
+        </div>
+        <div class="ukmap-field">
+          <label for="reportReasonSelect">Reason</label>
+          <select id="reportReasonSelect">
+            <option value="Wrong coordinates">Wrong coordinates / pin position</option>
+            <option value="Outdated fact">Outdated fact</option>
+            <option value="Disputed source">Disputed / conflicting source</option>
+            <option value="Typo or wording">Typo or wording issue</option>
+          </select>
+        </div>
+        <div class="ukmap-field">
+          <label for="reportSourceInput">Supporting Source (official URL / doc)</label>
+          <input type="text" id="reportSourceInput" placeholder="e.g., Census table or UK govt order" />
+        </div>
+        <div class="ukmap-field full">
+          <label for="reportNoteInput">Details</label>
+          <textarea id="reportNoteInput" rows="3" required placeholder="Explain what needs correction..."></textarea>
+        </div>
+        <div class="ukmap-field full" style="flex-direction:row;justify-content:flex-end;gap:8px;">
+          <button type="button" class="ukmap-btn" id="cancelReportBtn">Cancel</button>
+          <button type="submit" class="ukmap-btn primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Question Bank & Error Queue Modal -->
+  <div class="ukmap-modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="ukmap-modal">
+      <div class="ukmap-modal-head">
+        <h3 id="adminModalTitle">Admin: Map Question Bank &amp; Analytics</h3>
+        <button type="button" class="ukmap-btn" id="closeAdminModalBtn">Close</button>
+      </div>
+      <div class="ukmap-mode-tabs" id="adminTabs">
+        <button type="button" class="ukmap-mode-tab active" data-atab="editor">Add / Edit Question</button>
+        <button type="button" class="ukmap-mode-tab" data-atab="errors" id="adminErrorsTabBtn">Reported Errors (0)</button>
+        <button type="button" class="ukmap-mode-tab" data-atab="missed">Most-Missed Places</button>
+      </div>
+
+      <!-- Tab 1: Question Editor -->
+      <div id="adminEditorPane">
+        <form id="adminQuestionForm" class="ukmap-form-grid">
+          <div class="ukmap-field full">
+            <label for="aqSelect">Edit Existing Question (or keep "New Question")</label>
+            <select id="aqSelect"></select>
+          </div>
+          <div class="ukmap-field full">
+            <label for="aqPrompt">Question Prompt</label>
+            <input type="text" id="aqPrompt" required placeholder="e.g., Locate the largest district of Uttarakhand by area." />
+          </div>
+          <div class="ukmap-field">
+            <label for="aqTarget">Correct Place</label>
+            <select id="aqTarget"></select>
+          </div>
+          <div class="ukmap-field">
+            <label for="aqStatus">Proof Status</label>
+            <select id="aqStatus">
+              <option value="Verified">✓ Verified</option>
+              <option value="Disputed">⚠ Disputed</option>
+              <option value="Outdated">◷ Outdated</option>
+              <option value="Unverified">? Unverified</option>
+            </select>
+          </div>
+          <div class="ukmap-field full">
+            <label for="aqProof">Two-Line Proof Explanation</label>
+            <textarea id="aqProof" rows="2" required placeholder="Concise explanation backed by official source."></textarea>
+          </div>
+          <div class="ukmap-field">
+            <label for="aqSource">Source (Govt Order / Census / Key)</label>
+            <input type="text" id="aqSource" required placeholder="e.g., Uttarakhand State Biodiversity Board" />
+          </div>
+          <div class="ukmap-field">
+            <label for="aqNextReview">Next Review Date</label>
+            <input type="date" id="aqNextReview" value="2027-12-28" />
+          </div>
+          <div class="ukmap-field full" style="flex-direction:row;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="ukmap-btn" id="exportBankBtn">Copy Bank JSON</button>
+            <button type="submit" class="ukmap-btn primary">Save Question</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Reported Errors -->
+      <div id="adminErrorsPane" style="display:none;flex-direction:column;gap:8px;"></div>
+
+      <!-- Tab 3: Most-Missed Places -->
+      <div id="adminMissedPane" style="display:none;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="ukmap-toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="./js/auth-guard.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const TODAY = new Date().toISOString().slice(0, 10);
+      const STORAGE_PROGRESS = "ukpcs_map_progress_v1";
+      const STORAGE_CUSTOM_QS = "ukpcs_map_custom_qs_v1";
+      const STORAGE_REPORTS = "ukpcs_map_reports_v1";
+
+      // 100% Tool-Verified Coordinates & Facts Inventory (27 locations)
+      const LOCATIONS = [
+        // 7 Garhwal Districts
+        {
+          id: "dehradun", name: "Dehradun", category: "district", division: "Garhwal", hq: "Dehradun",
+          lat: 30.33, lng: 78.06, intlBorder: "None", metricLabel: "Status", metricValue: "Winter Capital",
+          rivers: "Yamuna, Tons, Song", peaks: "Mussoorie Ridge", parks: "Rajaji National Park (part)",
+          facts: [
+            { text: "Winter capital of Uttarakhand (Gairsain is the summer capital).", source: "Uttarakhand State Profile (uk.gov.in)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Westernmost district of Uttarakhand, bordering Himachal Pradesh and Uttar Pradesh.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "haridwar", name: "Haridwar", category: "district", division: "Garhwal", hq: "Haridwar",
+          lat: 29.945, lng: 78.163, intlBorder: "None", metricLabel: "Distinction", metricValue: "Most Populous",
+          rivers: "Ganga, Solani", peaks: "Shivalik Foothills", parks: "Rajaji National Park (part)",
+          facts: [
+            { text: "Most populous district of Uttarakhand.", source: "Census of India (Uttarakhand)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Point where the Ganga exits the Himalayan foothills and enters the northern plains.", source: "Uttarakhand Geography Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "tehri-garhwal", name: "Tehri Garhwal", category: "district", division: "Garhwal", hq: "New Tehri",
+          lat: 30.3770, lng: 78.4374, intlBorder: "None", metricLabel: "Area", metricValue: "4,080 km\u00b2",
+          rivers: "Bhagirathi, Bhilangna, Alaknanda", peaks: "Garhwal Lesser Himalayas", parks: "Tehri Reservoir Belt",
+          facts: [
+            { text: "District headquarters is New Tehri; total district area is 4,080 km\u00b2.", source: "District Profile, Tehri Garhwal", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Home to Tehri Dam (260.5 m) on the Bhagirathi River and Devprayag confluence.", source: "THDC / Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "pauri-garhwal", name: "Pauri Garhwal", category: "district", division: "Garhwal", hq: "Pauri",
+          lat: 30.15, lng: 78.78, intlBorder: "None", metricLabel: "Area", metricValue: "5,329 km\u00b2",
+          rivers: "Alaknanda, Nayar, Ramganga", peaks: "Dudhatoli Range", parks: "Jim Corbett National Park (part)",
+          facts: [
+            { text: "Shares boundaries with 7 other Uttarakhand districts (highest in the state) plus Uttar Pradesh.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Area is 5,329 km\u00b2; shares part of Jim Corbett National Park with Nainital.", source: "District Profile, Pauri Garhwal", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "chamoli", name: "Chamoli", category: "district", division: "Garhwal", hq: "Gopeshwar",
+          lat: 30.42, lng: 79.33, intlBorder: "Tibet (China)", metricLabel: "Area", metricValue: "8,030 km\u00b2 (Largest)",
+          rivers: "Alaknanda, Dhauliganga, Nandakini, Pindar", peaks: "Nanda Devi (7,817 m), Kamet (7,756 m), Trisul I (7,120 m)", parks: "Nanda Devi & Valley of Flowers",
+          facts: [
+            { text: "Largest district of Uttarakhand by area (8,030 km\u00b2); HQ is Gopeshwar.", source: "Uttarakhand State Biodiversity Board", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Shares an international border with Tibet (China) and hosts Nanda Devi (7,817 m) and Gairsain.", source: "District Profile, Chamoli", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "rudraprayag-dist", name: "Rudraprayag", category: "district", division: "Garhwal", hq: "Rudraprayag",
+          lat: 30.2878, lng: 78.9786, intlBorder: "None", metricLabel: "Area", metricValue: "1,984 km\u00b2",
+          rivers: "Alaknanda, Mandakini", peaks: "Kedarnath Massif", parks: "Kedarnath Wildlife Sanctuary (part)",
+          facts: [
+            { text: "Area is 1,984 km\u00b2; named after the confluence of Alaknanda and Mandakini rivers.", source: "Uttarakhand Tourism & District Profile", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Home to Kedarnath shrine in the upper Mandakini valley.", source: "Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "uttarkashi", name: "Uttarkashi", category: "district", division: "Garhwal", hq: "Uttarkashi",
+          lat: 30.73, lng: 78.45, intlBorder: "Tibet (China)", metricLabel: "Area", metricValue: "8,016 km\u00b2",
+          rivers: "Bhagirathi, Yamuna, Tons", peaks: "Chaukhamba I (border)", parks: "Gangotri NP (1989), Govind Pashu Vihar (1955)",
+          facts: [
+            { text: "Second-largest district by area (8,016 km\u00b2); borders Tibet (China) and Himachal Pradesh.", source: "District Profile, Uttarkashi", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Contains the sources of Bhagirathi (Gangotri) and Yamuna (Yamunotri).", source: "Uttarakhand Geography Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+
+        // 6 Kumaon Districts
+        {
+          id: "almora", name: "Almora", category: "district", division: "Kumaon", hq: "Almora",
+          lat: 29.5971, lng: 79.6591, intlBorder: "None", metricLabel: "Area", metricValue: "3,082 km\u00b2",
+          rivers: "Kosi, Suyal, Ramganga", peaks: "Kumaon Lesser Himalayas", parks: "Binsar Wildlife Sanctuary",
+          facts: [
+            { text: "Area is 3,082 km\u00b2; founded in 1568 by Chand king Kalyan Chand.", source: "District Profile, Almora", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Situated along a ridge flanked by the Kosi and Suyal rivers.", source: "Uttarakhand Geography Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "nainital", name: "Nainital", category: "district", division: "Kumaon", hq: "Nainital",
+          lat: 29.3919, lng: 79.4542, intlBorder: "None", metricLabel: "Area", metricValue: "3,860 km\u00b2",
+          rivers: "Kosi, Gola, Ramganga", peaks: "Naina Peak", parks: "Jim Corbett National Park (part)",
+          facts: [
+            { text: "Area is 3,860 km\u00b2; known as the Lake District and seat of the Uttarakhand High Court.", source: "District Profile, Nainital", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Shares Jim Corbett National Park (est. 1936) with Pauri Garhwal.", source: "Wildlife Institute / Forest Dept.", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "pithoragarh", name: "Pithoragarh", category: "district", division: "Kumaon", hq: "Pithoragarh",
+          lat: 29.58, lng: 80.22, intlBorder: "Tibet (China) & Nepal", metricLabel: "Area", metricValue: "7,090 km\u00b2",
+          rivers: "Kali (Sharda), Gori Ganga, Dhauliganga (East)", peaks: "Panchchuli II (6,903 m), Nanda Kot (6,861 m)", parks: "Askot Musk Deer Sanctuary",
+          facts: [
+            { text: "Easternmost district (7,090 km\u00b2) and the ONLY Uttarakhand district bordering both Tibet (China) and Nepal.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Location of Lipulekh Pass on the Kailash Mansarovar route.", source: "District Profile, Pithoragarh", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "bageshwar", name: "Bageshwar", category: "district", division: "Kumaon", hq: "Bageshwar",
+          lat: 29.85, lng: 79.77, intlBorder: "None", metricLabel: "Area", metricValue: "2,302 km\u00b2",
+          rivers: "Saryu, Gomti, Pindar", peaks: "Nanda Kot (border)", parks: "Pindari Glacier Valley",
+          facts: [
+            { text: "Carved out of Almora district on 15 September 1997; area is 2,302 km\u00b2.", source: "District Profile, Bageshwar", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Bageshwar town sits at the confluence of the Saryu and Gomti rivers.", source: "Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "champawat", name: "Champawat", category: "district", division: "Kumaon", hq: "Champawat",
+          lat: 29.33, lng: 80.10, intlBorder: "Nepal", metricLabel: "Area", metricValue: "1,765.78 km\u00b2 (Smallest)",
+          rivers: "Kali (Sharda), Lohawati", peaks: "Eastern Kumaon Hills", parks: "Nandhaur Wildlife Sanctuary (part)",
+          facts: [
+            { text: "Smallest district of Uttarakhand by area (1,765.78 km\u00b2).", source: "District Profile, Champawat", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Shares an eastern international border with Nepal along the Kali River.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+        {
+          id: "udham-singh-nagar", name: "Udham Singh Nagar", category: "district", division: "Kumaon", hq: "Rudrapur",
+          lat: 29.0455, lng: 79.3689, intlBorder: "Nepal", metricLabel: "Terrain", metricValue: "Terai Plains",
+          rivers: "Sharda, Kosi, Gola", peaks: "Terai Plains (Flat)", parks: "Terai Agricultural Belt",
+          facts: [
+            { text: "District headquarters is Rudrapur in the Terai plains of Kumaon.", source: "District Profile, Udham Singh Nagar", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+            { text: "Borders both Nepal and Uttar Pradesh.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+          ]
+        },
+
+        // 6 Himalayan Peaks
+        {
+          id: "nanda-devi", name: "Nanda Devi", category: "peak", division: "Chamoli", hq: "Garhwal Himalayas",
+          lat: 30.3758, lng: 79.9708, intlBorder: "None", metricLabel: "Elevation", metricValue: "7,817 m",
+          facts: [{ text: "Highest peak entirely within Uttarakhand at 7,817 m, located in Chamoli district.", source: "Survey of India / Peaks List", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "kamet", name: "Kamet", category: "peak", division: "Chamoli", hq: "Zanskar Range",
+          lat: 30.9200, lng: 79.5917, intlBorder: "Near Tibet (China)", metricLabel: "Elevation", metricValue: "7,756 m",
+          facts: [{ text: "Second-highest peak in Uttarakhand at 7,756 m in Chamoli district.", source: "Survey of India / Peaks List", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "chaukhamba-1", name: "Chaukhamba I", category: "peak", division: "Uttarkashi\u2013Chamoli", hq: "Gangotri Group",
+          lat: 30.7497, lng: 79.2911, intlBorder: "None", metricLabel: "Elevation", metricValue: "7,138 m",
+          facts: [{ text: "Highest peak of the Gangotri Group at 7,138 m on the Uttarkashi\u2013Chamoli border.", source: "Peaks of Uttarakhand Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "trisul-1", name: "Trisul I", category: "peak", division: "Chamoli", hq: "Nanda Devi Rim",
+          lat: 30.3100, lng: 79.7700, intlBorder: "None", metricLabel: "Elevation", metricValue: "7,120 m",
+          facts: [{ text: "Stands at 7,120 m in Chamoli, forming the southwestern rim of the Nanda Devi Sanctuary.", source: "Peaks of Uttarakhand Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "panchchuli-2", name: "Panchchuli II", category: "peak", division: "Pithoragarh", hq: "Kumaon Himalayas",
+          lat: 30.2136, lng: 80.4258, intlBorder: "None", metricLabel: "Elevation", metricValue: "6,903 m",
+          facts: [{ text: "Highest of the five Panchchuli peaks (6,903 m) in Pithoragarh district.", source: "Peaks of Uttarakhand Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "nanda-kot", name: "Nanda Kot", category: "peak", division: "Pithoragarh\u2013Bageshwar", hq: "Kumaon Himalayas",
+          lat: 30.2800, lng: 80.0700, intlBorder: "None", metricLabel: "Elevation", metricValue: "6,861 m",
+          facts: [{ text: "Stands at 6,861 m on the Pithoragarh\u2013Bageshwar border.", source: "Peaks of Uttarakhand Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+
+        // 4 Panch Prayag Confluences & Tehri Dam
+        {
+          id: "vishnuprayag", name: "Vishnuprayag", category: "water", division: "Chamoli", hq: "Panch Prayag #1",
+          lat: 30.5625, lng: 79.5753, intlBorder: "None", metricLabel: "Confluence", metricValue: "Alaknanda + Dhauliganga",
+          facts: [{ text: "First of the Panch Prayags: confluence of Alaknanda and Dhauliganga in Chamoli.", source: "Uttarakhand Tourism (Panch Prayag)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "nandaprayag", name: "Nandaprayag", category: "water", division: "Chamoli", hq: "Panch Prayag #2",
+          lat: 30.3322, lng: 79.3153, intlBorder: "None", metricLabel: "Confluence", metricValue: "Alaknanda + Nandakini",
+          facts: [{ text: "Second of the Panch Prayags: confluence of Alaknanda and Nandakini in Chamoli.", source: "Uttarakhand Tourism (Panch Prayag)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "rudraprayag-confl", name: "Rudraprayag Confluence", category: "water", division: "Rudraprayag", hq: "Panch Prayag #4",
+          lat: 30.2878, lng: 78.9786, intlBorder: "None", metricLabel: "Confluence", metricValue: "Alaknanda + Mandakini",
+          facts: [{ text: "Fourth of the Panch Prayags: confluence of Alaknanda and Mandakini.", source: "Uttarakhand Tourism (Panch Prayag)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "devprayag", name: "Devprayag", category: "water", division: "Tehri Garhwal", hq: "Panch Prayag #5",
+          lat: 30.1453, lng: 78.5978, intlBorder: "None", metricLabel: "Confluence", metricValue: "Alaknanda + Bhagirathi",
+          facts: [{ text: "Fifth Panch Prayag in Tehri Garhwal where Alaknanda and Bhagirathi merge to form the Ganga.", source: "Uttarakhand Tourism (Panch Prayag)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "tehri-dam", name: "Tehri Dam", category: "water", division: "Tehri Garhwal", hq: "Bhagirathi River",
+          lat: 30.3778, lng: 78.4806, intlBorder: "None", metricLabel: "Height", metricValue: "260.5 m (Tallest in India)",
+          facts: [{ text: "Tallest dam in India at 260.5 m, built on the Bhagirathi River in Tehri Garhwal.", source: "THDC India / Central Water Commission", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+
+        // 3 National Parks
+        {
+          id: "jim-corbett", name: "Jim Corbett National Park", category: "park", division: "Nainital & Pauri Garhwal", hq: "Est. 1936",
+          lat: 29.538, lng: 78.869, intlBorder: "None", metricLabel: "Established", metricValue: "1936 (Oldest in India)",
+          facts: [{ text: "Oldest National Park in India (est. 1936), spanning Nainital and Pauri Garhwal.", source: "Uttarakhand Forest Dept.", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "gangotri-np", name: "Gangotri National Park", category: "park", division: "Uttarkashi", hq: "Est. 1989",
+          lat: 30.9426, lng: 79.1549, intlBorder: "Tibet (China)", metricLabel: "Established", metricValue: "1989",
+          facts: [{ text: "Established in 1989 in Uttarkashi district, covering the upper Bhagirathi / Gaumukh basin.", source: "Uttarakhand Forest Dept.", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        },
+        {
+          id: "govind-np", name: "Govind Pashu Vihar", category: "park", division: "Uttarkashi", hq: "Est. 1955",
+          lat: 31.1425, lng: 78.3387, intlBorder: "None", metricLabel: "Established", metricValue: "1955",
+          facts: [{ text: "Established in 1955 in Uttarkashi district (Har-ki-Dun / Tons valley).", source: "Uttarakhand Forest Dept.", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }]
+        }
+      ];
+
+      // 22 Verified Questions for Find It, Name It, Revision Queue, and 20-Q Timed Test
+      const DEFAULT_QUESTIONS = [
+        { id: "q1", prompt: "Locate the largest district of Uttarakhand by area (8,030 km\u00b2).", answerId: "chamoli", districtId: "chamoli", proof: "Chamoli (HQ: Gopeshwar) covers 8,030 km\u00b2, slightly ahead of Uttarkashi (8,016 km\u00b2).", source: "Uttarakhand State Biodiversity Board", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q2", prompt: "Locate Devprayag, where the Alaknanda and Bhagirathi meet to form the Ganga.", answerId: "devprayag", districtId: "tehri-garhwal", proof: "Devprayag in Tehri Garhwal is the fifth and final Panch Prayag confluence.", source: "Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q3", prompt: "Find the highest mountain peak entirely within Uttarakhand (7,817 m).", answerId: "nanda-devi", districtId: "chamoli", proof: "Nanda Devi rises to 7,817 m in Chamoli district.", source: "Survey of India / Peaks List", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q4", prompt: "Locate the only Uttarakhand district bordering both Tibet (China) and Nepal.", answerId: "pithoragarh", districtId: "pithoragarh", proof: "Pithoragarh is the easternmost district and borders both Tibet (China) and Nepal.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q5", prompt: "Find India's oldest National Park, established in 1936.", answerId: "jim-corbett", districtId: "nainital", proof: "Jim Corbett National Park (est. 1936) spans Nainital and Pauri Garhwal.", source: "Uttarakhand Forest Dept.", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q6", prompt: "Locate the smallest district of Uttarakhand by area (1,765.78 km\u00b2).", answerId: "champawat", districtId: "champawat", proof: "Champawat in Kumaon division is the smallest district at 1,765.78 km\u00b2.", source: "District Profile, Champawat", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q7", prompt: "Locate India's tallest dam (260.5 m) on the Bhagirathi River.", answerId: "tehri-dam", districtId: "tehri-garhwal", proof: "Tehri Dam stands 260.5 m tall on the Bhagirathi River in Tehri Garhwal.", source: "THDC India / CWC", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q8", prompt: "Locate the winter capital of Uttarakhand.", answerId: "dehradun", districtId: "dehradun", proof: "Dehradun is the winter capital; Gairsain (Chamoli) is the summer capital.", source: "Uttarakhand State Profile", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q9", prompt: "Locate Uttarakhand's most populous district, where the Ganga enters the plains.", answerId: "haridwar", districtId: "haridwar", proof: "Haridwar is the most populous district in Uttarakhand.", source: "Census of India", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q10", prompt: "Locate the district whose headquarters is New Tehri.", answerId: "tehri-garhwal", districtId: "tehri-garhwal", proof: "New Tehri is the planned headquarters of Tehri Garhwal district (4,080 km\u00b2).", source: "District Profile, Tehri Garhwal", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q11", prompt: "Locate the district that borders 7 other Uttarakhand districts (the highest in the state).", answerId: "pauri-garhwal", districtId: "pauri-garhwal", proof: "Pauri Garhwal (5,329 km\u00b2) touches 7 Uttarakhand districts plus Uttar Pradesh.", source: "Uttarakhand Administrative Map", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q12", prompt: "Locate the district containing both Gangotri and Yamunotri sources (8,016 km\u00b2).", answerId: "uttarkashi", districtId: "uttarkashi", proof: "Uttarkashi is the second-largest district and contains both Gangotri and Yamunotri.", source: "District Profile, Uttarkashi", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q13", prompt: "Locate the historic Kumaon district founded in 1568 by King Kalyan Chand.", answerId: "almora", districtId: "almora", proof: "Almora (3,082 km\u00b2) was founded in 1568 by Chand ruler Kalyan Chand.", source: "District Profile, Almora", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q14", prompt: "Locate the Lake District that hosts the Uttarakhand High Court.", answerId: "nainital", districtId: "nainital", proof: "Nainital (3,860 km\u00b2) is the Lake District and seat of the Uttarakhand High Court.", source: "District Profile, Nainital", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q15", prompt: "Locate the Kumaon district carved out of Almora on 15 September 1997.", answerId: "bageshwar", districtId: "bageshwar", proof: "Bageshwar (2,302 km\u00b2) was carved from Almora on 15 September 1997.", source: "District Profile, Bageshwar", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q16", prompt: "Locate the Terai plains district whose headquarters is Rudrapur.", answerId: "udham-singh-nagar", districtId: "udham-singh-nagar", proof: "Udham Singh Nagar (HQ: Rudrapur) lies in the Terai belt and borders Nepal and UP.", source: "District Profile, Udham Singh Nagar", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q17", prompt: "Locate the district named after the Alaknanda\u2013Mandakini confluence (1,984 km\u00b2).", answerId: "rudraprayag-dist", districtId: "rudraprayag-dist", proof: "Rudraprayag district (1,984 km\u00b2) is home to Kedarnath and the Alaknanda\u2013Mandakini confluence.", source: "District Profile, Rudraprayag", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q18", prompt: "Locate Vishnuprayag, where Alaknanda meets Dhauliganga.", answerId: "vishnuprayag", districtId: "chamoli", proof: "Vishnuprayag in Chamoli is the first Panch Prayag along the Alaknanda.", source: "Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q19", prompt: "Locate Nandaprayag, where Alaknanda meets Nandakini.", answerId: "nandaprayag", districtId: "chamoli", proof: "Nandaprayag in Chamoli is the second Panch Prayag.", source: "Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q20", prompt: "Locate Kamet (7,756 m), Uttarakhand's second-highest peak.", answerId: "kamet", districtId: "chamoli", proof: "Kamet stands at 7,756 m in Chamoli district near the Zanskar Range.", source: "Survey of India / Peaks List", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q21", prompt: "Locate Panchchuli II (6,903 m) in Kumaon.", answerId: "panchchuli-2", districtId: "pithoragarh", proof: "Panchchuli II (6,903 m) is located in Pithoragarh district.", source: "Peaks of Uttarakhand Reference", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" },
+        { id: "q22", prompt: "Locate Gangotri National Park (est. 1989).", answerId: "gangotri-np", districtId: "uttarkashi", proof: "Gangotri National Park (est. 1989) lies in Uttarkashi district.", source: "Uttarakhand Forest Dept.", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }
+      ];
+
+      const MATCH_PAIRS = [
+        { id: "m1", clue: "HQ: Gopeshwar", targetId: "chamoli", targetName: "Chamoli" },
+        { id: "m2", clue: "HQ: New Tehri & Tehri Dam", targetId: "tehri-garhwal", targetName: "Tehri Garhwal" },
+        { id: "m3", clue: "HQ: Rudrapur (Terai)", targetId: "udham-singh-nagar", targetName: "Udham Singh Nagar" },
+        { id: "m4", clue: "Gangotri National Park (1989)", targetId: "uttarkashi", targetName: "Uttarkashi" },
+        { id: "m5", clue: "Panchchuli II (6,903 m)", targetId: "pithoragarh", targetName: "Pithoragarh" },
+        { id: "m6", clue: "Smallest District (1,765.78 km\u00b2)", targetId: "champawat", targetName: "Champawat" }
+      ];
+
+      const DEFAULT_VIEW = { center: [30.08, 79.22], zoom: 8 };
+      const COLOR_MAP = { garhwal: "#C1121F", kumaon: "#0f766e", peak: "#7c3aed", water: "#0284c7", park: "#15803d" };
+      const MASTERY_META = {
+        new: { label: "○ New", color: "#64748b", cls: "st-new", dash: "2 4" },
+        learning: { label: "◐ Learning", color: "#d97706", cls: "st-learning", dash: "6 4" },
+        mastered: { label: "★ Mastered", color: "#15803d", cls: "st-mastered", dash: null },
+        due: { label: "↻ Due", color: "#C1121F", cls: "st-due", dash: "3 3" }
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      const state = {
+        mode: "learn", // learn | find | name | match | timed
+        colorMode: "category", // category | mastery
+        filter: "all",
+        search: "",
+        selectedId: "dehradun",
+        basemap: "topo",
+        showBorders: true,
+        bordersLoaded: false,
+        listView: false,
+        progress: loadJSON(STORAGE_PROGRESS, {}),
+        questions: loadJSON(STORAGE_CUSTOM_QS, null) || DEFAULT_QUESTIONS.slice(),
+        reports: loadJSON(STORAGE_REPORTS, []),
+        // Active session
+        sessionQs: [],
+        sessionIdx: 0,
+        sessionScore: 0,
+        stagedId: null,
+        confidence: "sure",
+        answered: false,
+        timerSec: 600,
+        timerHandle: null,
+        // Match mode
+        matchSelectedClue: null,
+        matchDone: {}
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast(successMsg); } catch (e) { showToast("Copy failed"); }
+        document.body.removeChild(ta);
+      }
+
+      // District Mastery Calculation (Mastered = 2+ correct "Sure" answers on different days)
+      function getRecord(id) {
+        return state.progress[id] || { attempts: 0, correct: 0, wrong: 0, sureCorrectDays: [], lastAttemptDate: null, lastWrong: false, missedFacts: [] };
+      }
+
+      function daysBetween(d1, d2) {
+        if (!d1 || !d2) return 0;
+        return Math.floor((new Date(d2) - new Date(d1)) / 86400000);
+      }
+
+      function getMasteryStatus(id) {
+        const r = getRecord(id);
+        if (!r.attempts) return "new";
+        const uniqueDays = Array.isArray(r.sureCorrectDays) ? r.sureCorrectDays.length : 0;
+        const stale = r.lastAttemptDate && daysBetween(r.lastAttemptDate, TODAY) > 14;
+        if (uniqueDays >= 2) {
+          return stale ? "due" : "mastered";
+        }
+        if (r.lastWrong || stale) return "due";
+        return "learning";
+      }
+
+      function recordAttempt(locId, isCorrect, confidence, promptText) {
+        const r = getRecord(locId);
+        r.attempts += 1;
+        if (isCorrect) {
+          r.correct += 1;
+          r.lastWrong = false;
+          if (confidence === "sure") {
+            if (!Array.isArray(r.sureCorrectDays)) r.sureCorrectDays = [];
+            if (!r.sureCorrectDays.includes(TODAY)) r.sureCorrectDays.push(TODAY);
+          }
+        } else {
+          r.wrong += 1;
+          r.lastWrong = true;
+          if (!Array.isArray(r.missedFacts)) r.missedFacts = [];
+          if (promptText && !r.missedFacts.includes(promptText)) {
+            r.missedFacts.unshift(promptText);
+            if (r.missedFacts.length > 5) r.missedFacts.pop();
+          }
+        }
+        r.lastAttemptDate = TODAY;
+        state.progress[locId] = r;
+        saveJSON(STORAGE_PROGRESS, state.progress);
+        updateMasteryCounters();
+      }
+
+      function updateMasteryCounters() {
+        const districts = LOCATIONS.filter(function (l) { return l.category === "district"; });
+        let mastered = 0;
+        let dueCount = 0;
+        districts.forEach(function (d) {
+          const st = getMasteryStatus(d.id);
+          if (st === "mastered") mastered += 1;
+          if (st === "due") dueCount += 1;
+        });
+        document.getElementById("statMastered").textContent = mastered + " / 13 ★";
+        document.getElementById("revisionQueueBtn").textContent = "↻ Revision Queue (" + dueCount + ")";
+      }
+
+      function getPinColor(loc) {
+        if (state.colorMode === "mastery") {
+          return MASTERY_META[getMasteryStatus(loc.id)].color;
+        }
+        if (loc.category === "district") {
+          return loc.division === "Garhwal" ? COLOR_MAP.garhwal : COLOR_MAP.kumaon;
+        }
+        return COLOR_MAP[loc.category] || "#C1121F";
+      }
+
+      function getCategoryLabel(loc) {
+        if (loc.category === "district") return loc.division + " District";
+        if (loc.category === "peak") return "Himalayan Peak";
+        if (loc.category === "water") return "Prayag / Dam";
+        if (loc.category === "park") return "National Park";
+        return "Location";
+      }
+
+      // Theme Persistence
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.body.classList.toggle("dark-mode", theme === "dark");
+        const dBtn = document.getElementById("desktopThemeBtn");
+        const mBtn = document.getElementById("mobileThemeBtn");
+        if (dBtn) dBtn.textContent = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
+        if (mBtn) mBtn.textContent = theme === "dark" ? "Light" : "Dark";
+        try { localStorage.setItem("ukpcs_theme", theme); } catch (e) {}
+      }
+      (function () {
+        let saved = "light";
+        try { saved = localStorage.getItem("ukpcs_theme") || "light"; } catch (e) {}
+        applyTheme(saved === "dark" ? "dark" : "light");
+      })();
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
+      document.getElementById("desktopThemeBtn").addEventListener("click", toggleTheme);
+      document.getElementById("mobileThemeBtn").addEventListener("click", toggleTheme);
+
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      mobileMenuBtn.addEventListener("click", function () {
+        const open = mobileDrawer.classList.toggle("open");
+        mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      // Leaflet Map with Keyless ArcGIS Tiles
+      const map = L.map("ukMap", { center: DEFAULT_VIEW.center, zoom: DEFAULT_VIEW.zoom, minZoom: 6, maxZoom: 15 });
+      const topoLayer = L.tileLayer(
+        "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+        { attribution: "Tiles &copy; Esri &mdash; World Topographic Map", maxZoom: 15 }
+      ).addTo(map);
+      const satLayer = L.tileLayer(
+        "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { attribution: "Tiles &copy; Esri &mdash; World Imagery", maxZoom: 15 }
+      );
+
+      let geoJsonLayer = null;
+      const toggleBordersBtn = document.getElementById("toggleBordersBtn");
+      async function loadDistrictBoundaries() {
+        try {
+          const res = await fetch("https://raw.githubusercontent.com/shuklaneerajdev/IndiaStateTopojsonFiles/master/Uttarakhand.geojson");
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const geojson = await res.json();
+          geoJsonLayer = L.geoJSON(geojson, {
+            style: function () {
+              return { color: "#C1121F", weight: 1.4, opacity: 0.72, fillColor: "#C1121F", fillOpacity: 0.05 };
+            },
+            onEachFeature: function (feature, layer) {
+              const p = feature && feature.properties ? feature.properties : {};
+              const name = p.DISTRICT || p.district || p.NAME_2 || p.name || "Uttarakhand District";
+              if (state.mode === "learn") {
+                layer.bindTooltip(String(name), { sticky: true, direction: "top" });
+              }
+              layer.on("mouseover", function () { layer.setStyle({ weight: 2.3, fillOpacity: 0.13 }); });
+              layer.on("mouseout", function () { if (geoJsonLayer) geoJsonLayer.resetStyle(layer); });
+            }
+          }).addTo(map);
+          state.bordersLoaded = true;
+          toggleBordersBtn.textContent = "District Borders: On";
+        } catch (err) {
+          state.bordersLoaded = false;
+          state.showBorders = false;
+          toggleBordersBtn.textContent = "District Borders: Unavailable";
+          toggleBordersBtn.disabled = true;
+        }
+      }
+      loadDistrictBoundaries();
+
+      toggleBordersBtn.addEventListener("click", function () {
+        if (!state.bordersLoaded || !geoJsonLayer) return;
+        state.showBorders = !state.showBorders;
+        if (state.showBorders) {
+          geoJsonLayer.addTo(map);
+          toggleBordersBtn.textContent = "District Borders: On";
+        } else {
+          map.removeLayer(geoJsonLayer);
+          toggleBordersBtn.textContent = "District Borders: Off";
+        }
+      });
+
+      const topoBtn = document.getElementById("topoLayerBtn");
+      const satBtn = document.getElementById("satLayerBtn");
+      function setBasemap(mode) {
+        state.basemap = mode;
+        if (mode === "sat") {
+          if (map.hasLayer(topoLayer)) map.removeLayer(topoLayer);
+          satLayer.addTo(map);
+          satBtn.classList.add("active");
+          topoBtn.classList.remove("active");
+        } else {
+          if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+          topoLayer.addTo(map);
+          topoBtn.classList.add("active");
+          satBtn.classList.remove("active");
+        }
+      }
+      topoBtn.addEventListener("click", function () { setBasemap("topo"); });
+      satBtn.addEventListener("click", function () { setBasemap("sat"); });
+
+      // Color Mode Toggle (Category vs Mastery)
+      const colorCatBtn = document.getElementById("colorCatBtn");
+      const colorMasteryBtn = document.getElementById("colorMasteryBtn");
+      function setColorMode(mode) {
+        state.colorMode = mode;
+        colorCatBtn.classList.toggle("active", mode === "category");
+        colorMasteryBtn.classList.toggle("active", mode === "mastery");
+        renderLegend();
+        renderMarkersAndDirectory();
+      }
+      colorCatBtn.addEventListener("click", function () { setColorMode("category"); });
+      colorMasteryBtn.addEventListener("click", function () { setColorMode("mastery"); });
+
+      function renderLegend() {
+        const el = document.getElementById("legendItems");
+        if (state.colorMode === "mastery") {
+          el.innerHTML =
+            '<span class="st-badge st-new">○ New</span>' +
+            '<span class="st-badge st-learning">◐ Learning</span>' +
+            '<span class="st-badge st-mastered">★ Mastered (2 days)</span>' +
+            '<span class="st-badge st-due">↻ Due for Revision</span>';
+        } else {
+          el.innerHTML =
+            '<span class="ukmap-legend-item"><span class="ukmap-dot" style="background:#C1121F;"></span>Garhwal</span>' +
+            '<span class="ukmap-legend-item"><span class="ukmap-dot" style="background:#0f766e;"></span>Kumaon</span>' +
+            '<span class="ukmap-legend-item"><span class="ukmap-dot" style="background:#7c3aed;"></span>Peak</span>' +
+            '<span class="ukmap-legend-item"><span class="ukmap-dot" style="background:#0284c7;"></span>Prayag/Dam</span>' +
+            '<span class="ukmap-legend-item"><span class="ukmap-dot" style="background:#15803d;"></span>Nat. Park</span>';
+        }
+      }
+
+      // Marker & Comparison Overlay Layers
+      const markerGroup = L.layerGroup().addTo(map);
+      const compareGroup = L.layerGroup().addTo(map);
+      const markersById = {};
+
+      function matchesFilter(loc) {
+        if (state.mode !== "learn") return true;
+        if (state.filter === "district" && loc.category !== "district") return false;
+        if (state.filter === "garhwal" && !(loc.category === "district" && loc.division === "Garhwal")) return false;
+        if (state.filter === "kumaon" && !(loc.category === "district" && loc.division === "Kumaon")) return false;
+        if (state.filter === "peak" && loc.category !== "peak") return false;
+        if (state.filter === "water" && loc.category !== "water") return false;
+        if (state.filter === "park" && loc.category !== "park") return false;
+        if (state.filter === "border" && !(loc.category === "district" && loc.intlBorder !== "None")) return false;
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          const hay = [loc.name, loc.division, loc.hq, loc.intlBorder, loc.metricValue, loc.rivers || "", loc.peaks || "", loc.parks || ""].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }
+
+      // Render Fact + Proof Card
+      function renderFactCard(loc) {
+        const color = getPinColor(loc);
+        const catEl = document.getElementById("cardCategory");
+        catEl.textContent = getCategoryLabel(loc);
+        catEl.style.background = color;
+
+        const st = getMasteryStatus(loc.id);
+        const meta = MASTERY_META[st];
+        const mBadge = document.getElementById("cardMasteryBadge");
+        mBadge.className = "st-badge " + meta.cls;
+        mBadge.textContent = meta.label;
+
+        document.getElementById("cardCoords").textContent = loc.lat.toFixed(4) + "\u00b0 N, " + loc.lng.toFixed(4) + "\u00b0 E";
+        document.getElementById("cardTitle").textContent = loc.name;
+        document.getElementById("cardSubtitle").textContent =
+          loc.category === "district"
+            ? loc.division + " Division \u00b7 HQ: " + loc.hq
+            : loc.division + " \u00b7 " + loc.hq;
+
+        const r = getRecord(loc.id);
+        const acc = r.attempts ? Math.round((r.correct / r.attempts) * 100) + "% (" + r.correct + "/" + r.attempts + ")" : "Not attempted yet";
+        const sureDays = Array.isArray(r.sureCorrectDays) ? r.sureCorrectDays.length : 0;
+        document.getElementById("cardAccuracyText").textContent = "Accuracy: " + acc;
+        document.getElementById("cardSureDaysText").textContent = "Confident days: " + Math.min(sureDays, 2) + " / 2";
+
+        const metaGrid = document.getElementById("cardMetaGrid");
+        let metaHTML =
+          '<div class="ukmap-meta-box"><div class="ukmap-meta-k">' + loc.metricLabel + '</div><div class="ukmap-meta-v">' + loc.metricValue + '</div></div>' +
+          '<div class="ukmap-meta-box"><div class="ukmap-meta-k">Intl. Border</div><div class="ukmap-meta-v">' + loc.intlBorder + '</div></div>';
+        if (loc.rivers) {
+          metaHTML += '<div class="ukmap-meta-box"><div class="ukmap-meta-k">Key Rivers</div><div class="ukmap-meta-v">' + loc.rivers + '</div></div>';
+        }
+        if (loc.parks) {
+          metaHTML += '<div class="ukmap-meta-box"><div class="ukmap-meta-k">Parks / Peaks</div><div class="ukmap-meta-v">' + (loc.peaks ? loc.peaks + " \u00b7 " : "") + loc.parks + '</div></div>';
+        }
+        metaGrid.innerHTML = metaHTML;
+
+        const missedBox = document.getElementById("cardMissedBox");
+        if (r.missedFacts && r.missedFacts.length > 0) {
+          missedBox.classList.add("show");
+          missedBox.innerHTML = "<strong>Recently missed:</strong><ul style='margin:4px 0 0;padding-left:16px;'>" +
+            r.missedFacts.map(function (m) { return "<li>" + m + "</li>"; }).join("") + "</ul>";
+        } else {
+          missedBox.classList.remove("show");
+          missedBox.innerHTML = "";
+        }
+
+        const factsEl = document.getElementById("cardFacts");
+        factsEl.innerHTML = "";
+        loc.facts.forEach(function (f, idx) {
+          const item = document.createElement("div");
+          item.className = "ukmap-fact-item";
+          const stCls = f.status.toLowerCase();
+          item.innerHTML =
+            '<div class="ukmap-fact-row">' +
+              '<span>' + f.text + '</span>' +
+              '<button type="button" class="ukmap-proof-btn" data-pidx="' + idx + '">Proof</button>' +
+            '</div>' +
+            '<div class="ukmap-proof-box" id="proofBox_' + idx + '">' +
+              '<span class="proof-status ' + stCls + '">✓ ' + f.status + '</span> ' +
+              '<strong>Source:</strong> ' + f.source + '<br/>' +
+              '<strong>Last checked:</strong> ' + f.lastChecked + ' &middot; <strong>Next review:</strong> ' + f.nextReview +
+            '</div>';
+          item.querySelector(".ukmap-proof-btn").addEventListener("click", function () {
+            item.querySelector(".ukmap-proof-box").classList.toggle("open");
+          });
+          factsEl.appendChild(item);
+        });
+      }
+
+      function selectLocation(id, fly) {
+        const loc = LOCATIONS.find(function (l) { return l.id === id; });
+        if (!loc) return;
+        state.selectedId = loc.id;
+        renderFactCard(loc);
+        updateDirectoryHighlight();
+        updateMarkerStyles();
+        if (fly && markersById[loc.id]) {
+          map.flyTo([loc.lat, loc.lng], 10, { duration: 0.55 });
+          if (state.mode === "learn") markersById[loc.id].openPopup();
+        }
+      }
+
+      function updateMarkerStyles() {
+        Object.keys(markersById).forEach(function (id) {
+          const loc = LOCATIONS.find(function (l) { return l.id === id; });
+          const m = markersById[id];
+          const isStaged = state.mode !== "learn" && id === state.stagedId;
+          const isSelected = state.mode === "learn" && id === state.selectedId;
+          const isNameTarget = state.mode === "name" && state.sessionQs[state.sessionIdx] && state.sessionQs[state.sessionIdx].answerId === id;
+          const st = getMasteryStatus(id);
+          m.setStyle({
+            radius: (isStaged || isNameTarget) ? 12 : (isSelected ? 10 : 7.5),
+            color: (isStaged || isNameTarget) ? "#0f172a" : "#ffffff",
+            weight: (isStaged || isNameTarget) ? 3.5 : (isSelected ? 3 : 2),
+            fillColor: isNameTarget ? "#f59e0b" : getPinColor(loc),
+            fillOpacity: (isStaged || isNameTarget || isSelected) ? 0.96 : 0.86,
+            dashArray: state.colorMode === "mastery" ? MASTERY_META[st].dash : null
+          });
+        });
+      }
+
+      function updateDirectoryHighlight() {
+        document.querySelectorAll(".ukmap-dir-item").forEach(function (btn) {
+          btn.classList.toggle("selected", btn.getAttribute("data-id") === state.selectedId);
+        });
+      }
+
+      function renderMarkersAndDirectory() {
+        markerGroup.clearLayers();
+        Object.keys(markersById).forEach(function (k) { delete markersById[k]; });
+
+        const filtered = LOCATIONS.filter(matchesFilter);
+        const dirEl = document.getElementById("directoryList");
+        const accGrid = document.getElementById("accessibleGrid");
+        dirEl.innerHTML = "";
+        accGrid.innerHTML = "";
+
+        filtered.forEach(function (loc) {
+          const color = getPinColor(loc);
+          const st = getMasteryStatus(loc.id);
+          const meta = MASTERY_META[st];
+
+          const marker = L.circleMarker([loc.lat, loc.lng], {
+            radius: loc.id === state.selectedId ? 10 : 7.5,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: color,
+            fillOpacity: 0.88,
+            dashArray: state.colorMode === "mastery" ? meta.dash : null
+          });
+
+          if (state.mode === "learn") {
+            marker.bindTooltip(loc.name + " (" + meta.label + ")", { direction: "top", offset: [0, -8] });
+            marker.bindPopup("<strong>" + loc.name + "</strong><br/><span style='font-size:12px;color:#475569;'>" + getCategoryLabel(loc) + " &middot; " + loc.metricValue + "</span>");
+          }
+
+          marker.on("click", function () {
+            if (state.mode === "find" || state.mode === "timed") {
+              stageAnswer(loc.id);
+            } else if (state.mode === "learn") {
+              selectLocation(loc.id, false);
+            }
+          });
+
+          marker.addTo(markerGroup);
+          markersById[loc.id] = marker;
+
+          // Directory Row
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ukmap-dir-item" + (loc.id === state.selectedId ? " selected" : "");
+          btn.setAttribute("data-id", loc.id);
+          btn.innerHTML =
+            '<span class="ukmap-dir-left">' +
+              '<span class="ukmap-dot" style="background:' + color + ';"></span>' +
+              '<span><div class="ukmap-dir-name">' + loc.name + '</div><div class="ukmap-dir-sub">' + loc.division + '</div></span>' +
+            '</span>' +
+            '<span class="st-badge ' + meta.cls + '">' + meta.label + '</span>';
+
+          btn.addEventListener("click", function () {
+            if (state.mode === "find" || state.mode === "timed") {
+              stageAnswer(loc.id);
+            } else {
+              selectLocation(loc.id, true);
+            }
+          });
+          dirEl.appendChild(btn);
+
+          // Accessible List View Button
+          const accBtn = document.createElement("button");
+          accBtn.type = "button";
+          accBtn.className = "ukmap-acc-btn" + (loc.id === state.stagedId ? " staged" : "");
+          accBtn.setAttribute("data-acc-id", loc.id);
+          accBtn.innerHTML =
+            '<strong style="font-size:13.5px;">' + loc.name + '</strong>' +
+            '<span style="font-size:11.5px;color:var(--muted);">' + getCategoryLabel(loc) + ' &middot; ' + loc.division + '</span>';
+          accBtn.addEventListener("click", function () {
+            if (state.mode === "find" || state.mode === "timed") {
+              stageAnswer(loc.id);
+            }
+          });
+          accGrid.appendChild(accBtn);
+        });
+
+        document.getElementById("visibleCountLabel").textContent = "Showing " + filtered.length + " of " + LOCATIONS.length + " pins";
+        document.getElementById("dirCount").textContent = filtered.length + (filtered.length === 1 ? " location" : " locations");
+        updateMarkerStyles();
+      }
+
+      // Play Mode Controller
+      const playCard = document.getElementById("playCard");
+      const playModeBadge = document.getElementById("playModeBadge");
+      const playProgressBadge = document.getElementById("playProgressBadge");
+      const playTimerBadge = document.getElementById("playTimerBadge");
+      const playPrompt = document.getElementById("playPrompt");
+      const nameChoicesGrid = document.getElementById("nameChoicesGrid");
+      const matchWrap = document.getElementById("matchWrap");
+      const confirmRow = document.getElementById("confirmRow");
+      const stagedSelectionLabel = document.getElementById("stagedSelectionLabel");
+      const confirmAnswerBtn = document.getElementById("confirmAnswerBtn");
+      const nextQuestionBtn = document.getElementById("nextQuestionBtn");
+      const restartSessionBtn = document.getElementById("restartSessionBtn");
+      const playFeedback = document.getElementById("playFeedback");
+      const playFeedbackHead = document.getElementById("playFeedbackHead");
+      const playFeedbackBody = document.getElementById("playFeedbackBody");
+      const playProofStrip = document.getElementById("playProofStrip");
+
+      function stopTimer() {
+        if (state.timerHandle) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+      }
+
+      function formatClock(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function setConfidence(val) {
+        state.confidence = val;
+        document.getElementById("confSureBtn").className = "ukmap-conf-btn" + (val === "sure" ? " active sure" : "");
+        document.getElementById("confGuessBtn").className = "ukmap-conf-btn" + (val === "guess" ? " active guess" : "");
+      }
+      document.getElementById("confSureBtn").addEventListener("click", function () { setConfidence("sure"); });
+      document.getElementById("confGuessBtn").addEventListener("click", function () { setConfidence("guess"); });
+
+      function stageAnswer(id) {
+        if (state.answered) return;
+        state.stagedId = id;
+        const loc = LOCATIONS.find(function (l) { return l.id === id; });
+        stagedSelectionLabel.textContent = "Selected: " + (loc ? loc.name : id) + " — pick Sure or Guess, then press Confirm.";
+        confirmAnswerBtn.disabled = false;
+        updateMarkerStyles();
+        document.querySelectorAll(".ukmap-acc-btn").forEach(function (b) {
+          b.classList.toggle("staged", b.getAttribute("data-acc-id") === id);
+        });
+        document.querySelectorAll(".ukmap-choice-btn").forEach(function (b) {
+          b.classList.toggle("staged", b.getAttribute("data-choice-id") === id);
+        });
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function setMode(mode, customQuestions) {
+        stopTimer();
+        compareGroup.clearLayers();
+        state.mode = mode;
+        state.stagedId = null;
+        state.answered = false;
+        setConfidence("sure");
+
+        document.querySelectorAll("#modeTabs .ukmap-mode-tab").forEach(function (t) {
+          const active = t.getAttribute("data-mode") === mode;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+
+        if (mode === "learn") {
+          playCard.classList.remove("active");
+          setListView(false);
+          renderMarkersAndDirectory();
+          return;
+        }
+
+        playCard.classList.add("active");
+        playFeedback.className = "ukmap-feedback";
+        nameChoicesGrid.classList.remove("show");
+        matchWrap.classList.remove("show");
+        confirmRow.style.display = "flex";
+        playTimerBadge.style.display = "none";
+        nextQuestionBtn.style.display = "none";
+        restartSessionBtn.style.display = "none";
+
+        if (mode === "match") {
+          playModeBadge.textContent = "Match Mode";
+          playPrompt.textContent = "Match each Uttarakhand HQ, peak, park, or dam to its district.";
+          confirmRow.style.display = "none";
+          matchWrap.classList.add("show");
+          initMatchMode();
+          renderMarkersAndDirectory();
+          return;
+        }
+
+        if (customQuestions && customQuestions.length) {
+          state.sessionQs = customQuestions;
+        } else if (mode === "timed") {
+          state.sessionQs = shuffle(state.questions).slice(0, 20);
+        } else if (mode === "name") {
+          const districts = LOCATIONS.filter(function (l) { return l.category === "district"; });
+          state.sessionQs = shuffle(districts).slice(0, 10).map(function (d) {
+            return {
+              id: "name_" + d.id,
+              prompt: "Which district is highlighted in amber on the map?",
+              answerId: d.id,
+              districtId: d.id,
+              proof: d.name + " (" + d.division + " Division, HQ: " + d.hq + "). " + (d.facts[0] ? d.facts[0].text : ""),
+              source: d.facts[0] ? d.facts[0].source : "Uttarakhand Administrative Map",
+              status: "Verified",
+              lastChecked: "2026-12-27",
+              nextReview: "2027-12-27"
+            };
+          });
+        } else {
+          state.sessionQs = shuffle(state.questions).slice(0, 10);
+        }
+
+        state.sessionIdx = 0;
+        state.sessionScore = 0;
+        playModeBadge.textContent =
+          mode === "timed" ? "Timed Test (20 Qs)" : (mode === "name" ? "Name It" : "Find It");
+
+        if (mode === "timed") {
+          state.timerSec = 600;
+          playTimerBadge.style.display = "inline-flex";
+          playTimerBadge.textContent = formatClock(state.timerSec);
+          state.timerHandle = setInterval(function () {
+            state.timerSec -= 1;
+            playTimerBadge.textContent = formatClock(Math.max(0, state.timerSec));
+            if (state.timerSec <= 0) {
+              stopTimer();
+              finishSession("Time is up!");
+            }
+          }, 1000);
+        }
+
+        renderMarkersAndDirectory();
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        compareGroup.clearLayers();
+        state.stagedId = null;
+        state.answered = false;
+        confirmAnswerBtn.disabled = true;
+        confirmAnswerBtn.style.display = "inline-flex";
+        nextQuestionBtn.style.display = "none";
+        restartSessionBtn.style.display = "none";
+        playFeedback.className = "ukmap-feedback";
+
+        const q = state.sessionQs[state.sessionIdx];
+        playProgressBadge.textContent = "Q " + (state.sessionIdx + 1) + " / " + state.sessionQs.length + " \u00b7 Score: " + state.sessionScore;
+        playPrompt.textContent = q.prompt;
+
+        if (state.mode === "name") {
+          stagedSelectionLabel.textContent = "Choose a district name below, mark Sure or Guess, then press Confirm.";
+          const correctLoc = LOCATIONS.find(function (l) { return l.id === q.answerId; });
+          const distractors = shuffle(LOCATIONS.filter(function (l) { return l.category === "district" && l.id !== q.answerId; })).slice(0, 3);
+          const options = shuffle([correctLoc].concat(distractors));
+          nameChoicesGrid.innerHTML = "";
+          nameChoicesGrid.classList.add("show");
+          options.forEach(function (opt) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ukmap-choice-btn";
+            btn.setAttribute("data-choice-id", opt.id);
+            btn.textContent = opt.name;
+            btn.addEventListener("click", function () { stageAnswer(opt.id); });
+            nameChoicesGrid.appendChild(btn);
+          });
+          if (correctLoc) map.flyTo([correctLoc.lat, correctLoc.lng], 9, { duration: 0.45 });
+        } else {
+          nameChoicesGrid.classList.remove("show");
+          stagedSelectionLabel.textContent = "Tap a pin on the map (or switch to List View), mark Sure or Guess, then Confirm.";
+          map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.4 });
+        }
+        updateMarkerStyles();
+      }
+
+      function confirmCurrentAnswer() {
+        if (state.answered || !state.stagedId) return;
+        state.answered = true;
+        confirmAnswerBtn.style.display = "none";
+
+        const q = state.sessionQs[state.sessionIdx];
+        const chosenLoc = LOCATIONS.find(function (l) { return l.id === state.stagedId; });
+        const correctLoc = LOCATIONS.find(function (l) { return l.id === q.answerId; });
+        const isCorrect = state.stagedId === q.answerId;
+
+        if (isCorrect) state.sessionScore += 1;
+
+        // Track mastery on the target location AND its parent district
+        recordAttempt(q.answerId, isCorrect, state.confidence, q.prompt);
+        if (q.districtId && q.districtId !== q.answerId) {
+          recordAttempt(q.districtId, isCorrect, state.confidence, q.prompt);
+        }
+
+        // Visual comparison on wrong tap: show BOTH chosen (red) and correct (green) + dashed line
+        compareGroup.clearLayers();
+        if (!isCorrect && chosenLoc && correctLoc) {
+          L.polyline([[chosenLoc.lat, chosenLoc.lng], [correctLoc.lat, correctLoc.lng]], {
+            color: "#C1121F", weight: 2.5, dashArray: "6 6"
+          }).addTo(compareGroup);
+          L.circleMarker([chosenLoc.lat, chosenLoc.lng], {
+            radius: 13, color: "#C1121F", weight: 3, fillColor: "#C1121F", fillOpacity: 0.25
+          }).bindTooltip("Your pick: " + chosenLoc.name, { permanent: true, direction: "left" }).addTo(compareGroup);
+          L.circleMarker([correctLoc.lat, correctLoc.lng], {
+            radius: 13, color: "#15803d", weight: 3, fillColor: "#15803d", fillOpacity: 0.28
+          }).bindTooltip("Correct: " + correctLoc.name, { permanent: true, direction: "right" }).addTo(compareGroup);
+          map.fitBounds(L.latLngBounds([[chosenLoc.lat, chosenLoc.lng], [correctLoc.lat, correctLoc.lng]]).pad(0.45));
+        } else if (correctLoc) {
+          L.circleMarker([correctLoc.lat, correctLoc.lng], {
+            radius: 13, color: "#15803d", weight: 3, fillColor: "#15803d", fillOpacity: 0.28
+          }).bindTooltip("Correct: " + correctLoc.name, { permanent: true, direction: "top" }).addTo(compareGroup);
+          map.flyTo([correctLoc.lat, correctLoc.lng], 9, { duration: 0.45 });
+        }
+
+        // Highlight Name-It choices
+        if (state.mode === "name") {
+          document.querySelectorAll(".ukmap-choice-btn").forEach(function (b) {
+            const cid = b.getAttribute("data-choice-id");
+            if (cid === q.answerId) b.classList.add("correct");
+            else if (cid === state.stagedId && !isCorrect) b.classList.add("wrong");
+          });
+        }
+
+        // Update Feedback + Proof Strip
+        playFeedback.className = "ukmap-feedback show " + (isCorrect ? "correct" : "wrong");
+        const confNote = isCorrect && state.confidence === "sure" ? " (Counts toward 2-day mastery!)" : (isCorrect ? " (Marked as Guess — answer Sure on 2 days to master)" : "");
+        playFeedbackHead.textContent = isCorrect
+          ? "✓ Correct — " + (correctLoc ? correctLoc.name : "") + confNote
+          : "✕ You picked " + (chosenLoc ? chosenLoc.name : "") + " · Correct place: " + (correctLoc ? correctLoc.name : "");
+        playFeedbackBody.textContent = q.proof;
+
+        const stCls = (q.status || "Verified").toLowerCase();
+        playProofStrip.innerHTML =
+          '<span class="proof-status ' + stCls + '">✓ ' + (q.status || "Verified") + '</span>' +
+          '<span><strong>Source:</strong> ' + (q.source || "Official Reference") + '</span>' +
+          '<span><strong>Checked:</strong> ' + (q.lastChecked || TODAY) + ' &middot; <strong>Review:</strong> ' + (q.nextReview || "2027-12-27") + '</span>' +
+          '<button type="button" class="ukmap-proof-btn" id="inlineReportBtn">Report Error</button>';
+        document.getElementById("inlineReportBtn").addEventListener("click", function () {
+          openReportModal(q.prompt);
+        });
+
+        playProgressBadge.textContent = "Q " + (state.sessionIdx + 1) + " / " + state.sessionQs.length + " \u00b7 Score: " + state.sessionScore;
+        if (correctLoc) selectLocation(correctLoc.id, false);
+        renderMarkersAndDirectory();
+
+        if (state.sessionIdx < state.sessionQs.length - 1) {
+          nextQuestionBtn.style.display = "inline-flex";
+        } else {
+          finishSession("Session complete!");
+        }
+      }
+
+      function finishSession(prefix) {
+        stopTimer();
+        playPrompt.textContent = prefix + " Final Score: " + state.sessionScore + " / " + state.sessionQs.length + " (" + Math.round((state.sessionScore / Math.max(1, state.sessionQs.length)) * 100) + "%).";
+        confirmAnswerBtn.style.display = "none";
+        nextQuestionBtn.style.display = "none";
+        restartSessionBtn.style.display = "inline-flex";
+      }
+
+      // Match Mode (Drag-and-Drop + Mobile Tap-to-Assign)
+      function initMatchMode() {
+        state.matchSelectedClue = null;
+        state.matchDone = {};
+        renderMatchBoard();
+      }
+
+      function renderMatchBoard() {
+        const cluesEl = document.getElementById("matchCluesList");
+        const targetsEl = document.getElementById("matchTargetsList");
+        cluesEl.innerHTML = "";
+        targetsEl.innerHTML = "";
+
+        const doneCount = Object.keys(state.matchDone).length;
+        playProgressBadge.textContent = "Matched " + doneCount + " / " + MATCH_PAIRS.length;
+
+        MATCH_PAIRS.forEach(function (pair) {
+          const isDone = Boolean(state.matchDone[pair.id]);
+          const card = document.createElement("div");
+          card.className = "ukmap-drag-item" + (state.matchSelectedClue === pair.id ? " selected" : "") + (isDone ? " matched" : "");
+          card.draggable = !isDone;
+          card.innerHTML = "<span>" + pair.clue + "</span><span>" + (isDone ? "✓" : "⋮⋮") + "</span>";
+          if (!isDone) {
+            card.addEventListener("dragstart", function (e) {
+              state.matchSelectedClue = pair.id;
+              e.dataTransfer.setData("text/plain", pair.id);
+            });
+            card.addEventListener("click", function () {
+              state.matchSelectedClue = pair.id;
+              renderMatchBoard();
+            });
+          }
+          cluesEl.appendChild(card);
+        });
+
+        const sortedTargets = MATCH_PAIRS.slice().sort(function (a, b) { return a.targetName.localeCompare(b.targetName); });
+        sortedTargets.forEach(function (pair) {
+          const isDone = Boolean(state.matchDone[pair.id]);
+          const slot = document.createElement("div");
+          slot.className = "ukmap-drop-slot" + (isDone ? " done" : "");
+          slot.innerHTML = "<span>" + pair.targetName + "</span><span style='font-size:12px;color:var(--muted);'>" + (isDone ? "✓ " + pair.clue : "Drop / tap here") + "</span>";
+          if (!isDone) {
+            slot.addEventListener("dragover", function (e) { e.preventDefault(); slot.classList.add("drag-over"); });
+            slot.addEventListener("dragleave", function () { slot.classList.remove("drag-over"); });
+            slot.addEventListener("drop", function (e) {
+              e.preventDefault();
+              slot.classList.remove("drag-over");
+              const cid = e.dataTransfer.getData("text/plain") || state.matchSelectedClue;
+              checkMatchPair(cid, pair);
+            });
+            slot.addEventListener("click", function () {
+              if (state.matchSelectedClue) checkMatchPair(state.matchSelectedClue, pair);
+              else showToast("First tap a clue card on the left.");
+            });
+          }
+          targetsEl.appendChild(slot);
+        });
+      }
+
+      function checkMatchPair(clueId, targetPair) {
+        const cluePair = MATCH_PAIRS.find(function (p) { return p.id === clueId; });
+        if (!cluePair) return;
+        const ok = cluePair.targetId === targetPair.targetId;
+        recordAttempt(targetPair.targetId, ok, "sure", "Match: " + cluePair.clue);
+        if (ok) {
+          state.matchDone[cluePair.id] = true;
+          state.matchSelectedClue = null;
+          selectLocation(targetPair.targetId, true);
+          showToast("Matched: " + cluePair.clue + " → " + targetPair.targetName);
+          renderMatchBoard();
+          renderMarkersAndDirectory();
+        } else {
+          showToast("Not quite — " + cluePair.clue + " does not belong to " + targetPair.targetName + ".");
+        }
+      }
+
+      // Accessible List View Toggle
+      const ukMapEl = document.getElementById("ukMap");
+      const accViewEl = document.getElementById("accessibleListView");
+      const toggleListViewBtn = document.getElementById("toggleListViewBtn");
+      function setListView(on) {
+        state.listView = on;
+        ukMapEl.style.display = on ? "none" : "block";
+        accViewEl.classList.toggle("active", on);
+        toggleListViewBtn.textContent = on ? "Map View" : "List View (Accessible)";
+        if (!on) setTimeout(function () { map.invalidateSize(); }, 50);
+      }
+      toggleListViewBtn.addEventListener("click", function () { setListView(!state.listView); });
+
+      // Mode Tabs & Buttons
+      document.getElementById("modeTabs").addEventListener("click", function (e) {
+        const btn = e.target.closest(".ukmap-mode-tab");
+        if (!btn) return;
+        setMode(btn.getAttribute("data-mode"));
+      });
+      document.getElementById("exitPlayBtn").addEventListener("click", function () { setMode("learn"); });
+      confirmAnswerBtn.addEventListener("click", confirmCurrentAnswer);
+      nextQuestionBtn.addEventListener("click", function () {
+        if (state.sessionIdx < state.sessionQs.length - 1) {
+          state.sessionIdx += 1;
+          renderCurrentQuestion();
+        }
+      });
+      restartSessionBtn.addEventListener("click", function () { setMode(state.mode); });
+
+      // Revision Queue Button
+      document.getElementById("revisionQueueBtn").addEventListener("click", function () {
+        const dueIds = LOCATIONS.filter(function (l) {
+          return l.category === "district" && getMasteryStatus(l.id) === "due";
+        }).map(function (l) { return l.id; });
+        const queueQs = state.questions.filter(function (q) {
+          return dueIds.includes(q.districtId) || dueIds.includes(q.answerId);
+        });
+        if (queueQs.length === 0) {
+          showToast("No overdue districts right now — starting a fresh Find It drill!");
+          setMode("find");
+        } else {
+          setMode("find", queueQs);
+          playModeBadge.textContent = "Revision Queue";
+        }
+      });
+
+      // Practise This District Button
+      document.getElementById("practiseDistrictBtn").addEventListener("click", function () {
+        const loc = LOCATIONS.find(function (l) { return l.id === state.selectedId; });
+        if (!loc) return;
+        const related = state.questions.filter(function (q) {
+          return q.answerId === loc.id || q.districtId === loc.id;
+        });
+        if (related.length === 0) {
+          showToast("No targeted question yet for " + loc.name + " — add one in Admin Bank!");
+          return;
+        }
+        setMode("find", related);
+        playModeBadge.textContent = "Practise: " + loc.name;
+      });
+
+      // Filter Chips & Search
+      const chipsWrap = document.getElementById("filterChips");
+      chipsWrap.addEventListener("click", function (e) {
+        const chip = e.target.closest(".ukmap-chip");
+        if (!chip) return;
+        if (state.mode !== "learn") setMode("learn");
+        state.filter = chip.getAttribute("data-filter") || "all";
+        chipsWrap.querySelectorAll(".ukmap-chip").forEach(function (c) { c.classList.toggle("active", c === chip); });
+        renderMarkersAndDirectory();
+      });
+
+      document.getElementById("mapSearchInput").addEventListener("input", function (e) {
+        state.search = e.target.value || "";
+        renderMarkersAndDirectory();
+      });
+
+      document.getElementById("resetViewBtn").addEventListener("click", function () {
+        map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.45 });
+      });
+
+      document.getElementById("zoomPinBtn").addEventListener("click", function () {
+        const loc = LOCATIONS.find(function (l) { return l.id === state.selectedId; });
+        if (loc) {
+          map.flyTo([loc.lat, loc.lng], 11, { duration: 0.5 });
+          if (markersById[loc.id] && state.mode === "learn") markersById[loc.id].openPopup();
+        }
+      });
+
+      // Share & Challenge Modal
+      const shareModal = document.getElementById("shareModal");
+      function openShareModal() {
+        const districts = LOCATIONS.filter(function (l) { return l.category === "district"; });
+        let mastered = 0, totalAtt = 0, totalCor = 0;
+        const grid = document.getElementById("shareDistrictGrid");
+        grid.innerHTML = "";
+        districts.forEach(function (d) {
+          const st = getMasteryStatus(d.id);
+          const meta = MASTERY_META[st];
+          const r = getRecord(d.id);
+          totalAtt += r.attempts; totalCor += r.correct;
+          if (st === "mastered") mastered += 1;
+          const tile = document.createElement("div");
+          tile.className = "share-tile";
+          tile.style.borderColor = meta.color;
+          tile.innerHTML = "<span>" + d.name + "</span><span style='color:" + meta.color + ";'>" + meta.label.split(" ")[0] + "</span>";
+          grid.appendChild(tile);
+        });
+        document.getElementById("shareHeadline").textContent = mastered + " / 13 Districts Mastered";
+        document.getElementById("shareAccuracyLine").textContent = totalAtt
+          ? "Overall Accuracy: " + Math.round((totalCor / totalAtt) * 100) + "% (" + totalCor + "/" + totalAtt + ")"
+          : "Overall Accuracy: Start a quiz to track!";
+        shareModal.classList.add("open");
+      }
+
+      function buildChallengeURL() {
+        const qIds = (state.sessionQs.length ? state.sessionQs : state.questions.slice(0, 10))
+          .map(function (q) { return q.id; }).slice(0, 10).join(",");
+        const base = window.location.href.split("?")[0];
+        return base + "?challenge=" + encodeURIComponent(qIds);
+      }
+
+      document.getElementById("openShareBtn").addEventListener("click", openShareModal);
+      document.getElementById("closeShareModalBtn").addEventListener("click", function () { shareModal.classList.remove("open"); });
+      document.getElementById("copyShareTextBtn").addEventListener("click", function () {
+        const txt = "UKPCS Map Mastery: " + document.getElementById("shareHeadline").textContent + " | " + document.getElementById("shareAccuracyLine").textContent + " — Try this challenge: " + buildChallengeURL();
+        copyText(txt, "Mastery summary copied!");
+      });
+      document.getElementById("copyChallengeLinkBtn").addEventListener("click", function () {
+        copyText(buildChallengeURL(), "Challenge link copied! Send it to a friend.");
+      });
+      document.getElementById("challengeFriendBtn").addEventListener("click", function () {
+        copyText(buildChallengeURL(), "Challenge link for this exact question set copied!");
+      });
+
+      // Report Error Modal
+      const reportModal = document.getElementById("reportModal");
+      function openReportModal(targetLabel) {
+        document.getElementById("reportTargetInput").value = targetLabel;
+        document.getElementById("reportSourceInput").value = "";
+        document.getElementById("reportNoteInput").value = "";
+        reportModal.classList.add("open");
+      }
+      document.getElementById("reportCardErrorBtn").addEventListener("click", function () {
+        const loc = LOCATIONS.find(function (l) { return l.id === state.selectedId; });
+        openReportModal(loc ? loc.name + " (Fact Card)" : "Map Fact");
+      });
+      document.getElementById("closeReportModalBtn").addEventListener("click", function () { reportModal.classList.remove("open"); });
+      document.getElementById("cancelReportBtn").addEventListener("click", function () { reportModal.classList.remove("open"); });
+      document.getElementById("reportForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        state.reports.unshift({
+          id: "rep_" + Date.now(),
+          target: document.getElementById("reportTargetInput").value,
+          reason: document.getElementById("reportReasonSelect").value,
+          source: document.getElementById("reportSourceInput").value.trim() || "Not provided",
+          note: document.getElementById("reportNoteInput").value.trim(),
+          date: TODAY,
+          status: "Open"
+        });
+        saveJSON(STORAGE_REPORTS, state.reports);
+        reportModal.classList.remove("open");
+        showToast("Error report submitted to Admin queue.");
+      });
+
+      // Admin Question Bank & Analytics Modal
+      const adminModal = document.getElementById("adminModal");
+      function populateAdminEditor() {
+        const qSel = document.getElementById("aqSelect");
+        qSel.innerHTML = '<option value="__new__">+ Add New Question</option>' +
+          state.questions.map(function (q) {
+            return '<option value="' + q.id + '">' + q.id + ': ' + q.prompt.slice(0, 58) + '</option>';
+          }).join("");
+        const tSel = document.getElementById("aqTarget");
+        tSel.innerHTML = LOCATIONS.map(function (l) {
+          return '<option value="' + l.id + '">' + l.name + ' (' + getCategoryLabel(l) + ')</option>';
+        }).join("");
+        document.getElementById("adminErrorsTabBtn").textContent = "Reported Errors (" + state.reports.filter(function (r) { return r.status === "Open"; }).length + ")";
+      }
+
+      document.getElementById("aqSelect").addEventListener("change", function (e) {
+        const id = e.target.value;
+        if (id === "__new__") {
+          document.getElementById("aqPrompt").value = "";
+          document.getElementById("aqProof").value = "";
+          document.getElementById("aqSource").value = "";
+          document.getElementById("aqStatus").value = "Verified";
+          document.getElementById("aqNextReview").value = "2027-12-28";
+          return;
+        }
+        const q = state.questions.find(function (item) { return item.id === id; });
+        if (!q) return;
+        document.getElementById("aqPrompt").value = q.prompt;
+        document.getElementById("aqTarget").value = q.answerId;
+        document.getElementById("aqStatus").value = q.status || "Verified";
+        document.getElementById("aqProof").value = q.proof || "";
+        document.getElementById("aqSource").value = q.source || "";
+        document.getElementById("aqNextReview").value = q.nextReview || "2027-12-28";
+      });
+
+      document.getElementById("adminQuestionForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const selId = document.getElementById("aqSelect").value;
+        const targetId = document.getElementById("aqTarget").value;
+        const loc = LOCATIONS.find(function (l) { return l.id === targetId; });
+        const payload = {
+          id: selId === "__new__" ? "q_" + Date.now() : selId,
+          prompt: document.getElementById("aqPrompt").value.trim(),
+          answerId: targetId,
+          districtId: loc && loc.category === "district" ? loc.id : targetId,
+          proof: document.getElementById("aqProof").value.trim(),
+          source: document.getElementById("aqSource").value.trim(),
+          status: document.getElementById("aqStatus").value,
+          lastChecked: TODAY,
+          nextReview: document.getElementById("aqNextReview").value || "2027-12-28"
+        };
+        const idx = state.questions.findIndex(function (q) { return q.id === payload.id; });
+        if (idx >= 0) state.questions[idx] = payload;
+        else state.questions.unshift(payload);
+        saveJSON(STORAGE_CUSTOM_QS, state.questions);
+        populateAdminEditor();
+        showToast("Question saved to live bank!");
+      });
+
+      document.getElementById("exportBankBtn").addEventListener("click", function () {
+        copyText(JSON.stringify(state.questions, null, 2), "Question bank JSON copied!");
+      });
+
+      function renderAdminErrors() {
+        const pane = document.getElementById("adminErrorsPane");
+        if (!state.reports.length) {
+          pane.innerHTML = '<div style="font-size:13px;color:var(--muted);">No reported errors yet.</div>';
+          return;
+        }
+        pane.innerHTML = "";
+        state.reports.forEach(function (rep) {
+          const card = document.createElement("div");
+          card.className = "ukmap-fact-item";
+          card.innerHTML =
+            '<div style="display:flex;justify-content:space-between;gap:8px;"><strong>' + rep.target + '</strong><span class="proof-status ' + (rep.status === "Open" ? "disputed" : "") + '">' + rep.status + '</span></div>' +
+            '<div style="font-size:12.5px;margin-top:4px;"><strong>' + rep.reason + ':</strong> ' + rep.note + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Source: ' + rep.source + ' &middot; ' + rep.date + '</div>';
+          if (rep.status === "Open") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ukmap-proof-btn";
+            btn.style.marginTop = "6px";
+            btn.textContent = "Mark Resolved";
+            btn.addEventListener("click", function () {
+              rep.status = "Resolved";
+              saveJSON(STORAGE_REPORTS, state.reports);
+              populateAdminEditor();
+              renderAdminErrors();
+            });
+            card.appendChild(btn);
+          }
+          pane.appendChild(card);
+        });
+      }
+
+      function renderAdminMissed() {
+        const pane = document.getElementById("adminMissedPane");
+        const ranked = LOCATIONS.map(function (l) {
+          const r = getRecord(l.id);
+          return { name: l.name, wrong: r.wrong, attempts: r.attempts };
+        }).filter(function (x) { return x.wrong > 0; }).sort(function (a, b) { return b.wrong - a.wrong; });
+
+        if (!ranked.length) {
+          pane.innerHTML = '<div style="font-size:13px;color:var(--muted);">No missed places recorded yet. Complete a few questions to populate analytics.</div>';
+          return;
+        }
+        pane.innerHTML = ranked.map(function (x) {
+          const pct = Math.round((x.wrong / Math.max(1, x.attempts)) * 100);
+          return '<div class="ukmap-fact-item" style="display:flex;justify-content:space-between;align-items:center;"><strong>' + x.name + '</strong><span>' + x.wrong + ' missed / ' + x.attempts + ' attempts (' + pct + '% miss rate)</span></div>';
+        }).join("");
+      }
+
+      document.getElementById("openAdminBtn").addEventListener("click", function () {
+        populateAdminEditor();
+        renderAdminErrors();
+        renderAdminMissed();
+        adminModal.classList.add("open");
+      });
+      document.getElementById("closeAdminModalBtn").addEventListener("click", function () { adminModal.classList.remove("open"); });
+      document.getElementById("adminTabs").addEventListener("click", function (e) {
+        const btn = e.target.closest(".ukmap-mode-tab");
+        if (!btn) return;
+        const tab = btn.getAttribute("data-atab");
+        document.querySelectorAll("#adminTabs .ukmap-mode-tab").forEach(function (t) { t.classList.toggle("active", t === btn); });
+        document.getElementById("adminEditorPane").style.display = tab === "editor" ? "block" : "none";
+        document.getElementById("adminErrorsPane").style.display = tab === "errors" ? "flex" : "none";
+        document.getElementById("adminMissedPane").style.display = tab === "missed" ? "flex" : "none";
+      });
+
+      // Check URL for ?challenge=... friend link on startup
+      function checkChallengeParam() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const ch = params.get("challenge");
+          if (ch) {
+            const ids = ch.split(",");
+            const matched = ids.map(function (id) {
+              return state.questions.find(function (q) { return q.id === id; });
+            }).filter(Boolean);
+            if (matched.length) {
+              showToast("Loaded Friend Challenge (" + matched.length + " questions)!");
+              setMode("find", matched);
+              playModeBadge.textContent = "Friend Challenge";
+            }
+          }
+        } catch (e) {}
+      }
+
+      
+      // === Access Code Unlock Gate (code: mapbyankush12) ===
+      const ACCESS_CODE = "mapbyankush12";
+      const STORAGE_UNLOCK = "ukpcs_map_unlocked_v1";
+      const unlockGate = document.getElementById("unlockGate");
+      const unlockForm = document.getElementById("unlockForm");
+      const unlockCodeInput = document.getElementById("unlockCodeInput");
+      const unlockErrorMsg = document.getElementById("unlockErrorMsg");
+      const toggleCodeVisBtn = document.getElementById("toggleCodeVisBtn");
+
+      function setUnlocked(unlocked) {
+        unlockGate.classList.toggle("unlocked", unlocked);
+        try {
+          if (unlocked) localStorage.setItem(STORAGE_UNLOCK, "1");
+          else localStorage.removeItem(STORAGE_UNLOCK);
+        } catch (e) {}
+        if (unlocked) {
+          setTimeout(function () { map.invalidateSize(); }, 80);
+        }
+      }
+
+      (function initUnlockState() {
+        let ok = false;
+        try { ok = localStorage.getItem(STORAGE_UNLOCK) === "1"; } catch (e) {}
+        setUnlocked(ok);
+      })();
+
+      toggleCodeVisBtn.addEventListener("click", function () {
+        const isPwd = unlockCodeInput.type === "password";
+        unlockCodeInput.type = isPwd ? "text" : "password";
+        toggleCodeVisBtn.textContent = isPwd ? "Hide" : "Show";
+      });
+
+      unlockForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const entered = (unlockCodeInput.value || "").trim();
+        if (entered === ACCESS_CODE) {
+          unlockErrorMsg.classList.remove("show");
+          unlockCodeInput.value = "";
+          setUnlocked(true);
+          showToast("Access granted — welcome to Uttarakhand Map Lab!");
+        } else {
+          unlockErrorMsg.classList.add("show");
+          unlockCodeInput.focus();
+        }
+      });
+
+      document.querySelectorAll("[data-bento-focus]").forEach(function (card) {
+        card.addEventListener("click", function () {
+          unlockCodeInput.focus();
+          showToast("Enter your access code above to unlock.");
+        });
+      });
+
+      document.getElementById("lockMapBtn").addEventListener("click", function () {
+        setUnlocked(false);
+        unlockCodeInput.focus();
+        showToast("Map locked.");
+      });
+
+      // Initial render
+      renderLegend();
+      updateMasteryCounters();
+      renderMarkersAndDirectory();
+      selectLocation("dehradun", false);
+      checkChallengeParam();
+    })();
+  </script>
+</body>
+</html>

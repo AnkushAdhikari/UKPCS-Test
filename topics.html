@@ -371,6 +371,188 @@
     }
     .cbt-submit-btn:hover { filter: brightness(1.06); }
 
+    /* ==================== UTTARAKHAND FACT FILE ==================== */
+    .ff-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.62rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .ff-verified { background: #f0fdf4; color: #166534; border-color: #86efac; }
+    .ff-disputed { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+    .ff-outdated { background: #fef2f2; color: #c1121f; border-color: #fca5a5; }
+    .ff-unverified { background: #f1f5f9; color: #475569; border: 1px dashed #94a3b8; }
+    [data-theme="dark"] .ff-verified { background: rgba(22, 101, 52, 0.25); color: #86efac; border-color: rgba(134, 239, 172, 0.35); }
+    [data-theme="dark"] .ff-disputed { background: rgba(146, 64, 14, 0.25); color: #fcd34d; border-color: rgba(252, 211, 77, 0.35); }
+    [data-theme="dark"] .ff-outdated { background: rgba(193, 18, 31, 0.25); color: #fca5a5; border-color: rgba(252, 165, 165, 0.35); }
+    [data-theme="dark"] .ff-unverified { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); }
+
+    .ff-review-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border, #e2e8f0);
+    }
+    .ff-checked-mini {
+      font-size: 0.74rem;
+      color: var(--muted, #64748b);
+      font-weight: 600;
+      margin-left: 0.35rem;
+    }
+    .ff-btn-sm { padding: 0.36rem 0.72rem; font-size: 0.76rem; }
+
+    .ff-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .ff-modal-backdrop.hidden { display: none !important; }
+    .ff-modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #c1121f;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      padding: 1.25rem 1.4rem;
+    }
+    [data-theme="dark"] .ff-modal {
+      background: #11182c;
+      color: #f1f5f9;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    .ff-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border, #e2e8f0);
+    }
+    .ff-modal-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .ff-close-btn {
+      border: 1px solid var(--border, #cbd5e1);
+      background: transparent;
+      color: inherit;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ff-proof-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .ff-meta-dates { font-size: 0.78rem; color: var(--muted, #64748b); }
+    .ff-q-snippet {
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      background: var(--surface-alt, #f8fafc);
+      border: 1px solid var(--border, #e2e8f0);
+      margin-bottom: 0.65rem;
+    }
+    [data-theme="dark"] .ff-q-snippet { background: #18223d; }
+    .ff-status-explain { font-size: 0.8rem; color: var(--muted, #475569); margin-bottom: 0.85rem; }
+    .ff-field { margin-bottom: 0.85rem; }
+    .ff-field-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted, #64748b);
+      margin-bottom: 0.25rem;
+    }
+    .ff-field-val { font-size: 0.9rem; line-height: 1.55; }
+    .ff-archive-note { font-size: 0.78rem; color: var(--muted, #64748b); margin-top: 0.25rem; }
+    .ff-conflict-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.86rem;
+      color: #78350f;
+      margin-bottom: 0.85rem;
+    }
+    [data-theme="dark"] .ff-conflict-box { background: rgba(146, 64, 14, 0.22); color: #fde68a; }
+    .ff-history-list { margin: 0.25rem 0 0; padding-left: 1.15rem; font-size: 0.82rem; color: var(--muted, #475569); }
+    .ff-proof-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-top: 0.85rem;
+      margin-top: 0.9rem;
+      border-top: 1px solid var(--border, #e2e8f0);
+    }
+    .ff-key-tag { font-family: "JetBrains Mono", monospace; font-size: 0.72rem; color: var(--muted, #64748b); }
+    .ff-form-group { margin-bottom: 0.75rem; }
+    .ff-form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .ff-input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong, #cbd5e1);
+      background: var(--surface-alt, #ffffff);
+      color: inherit;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    [data-theme="dark"] .ff-input { background: #18223d; border-color: rgba(148, 163, 184, 0.28); }
+    .ff-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    .ff-log-item {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border, #e2e8f0);
+      background: var(--surface-alt, #f8fafc);
+      margin-bottom: 0.65rem;
+      font-size: 0.85rem;
+    }
+    [data-theme="dark"] .ff-log-item { background: #18223d; }
+    .ff-log-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+    .ff-log-q { font-weight: 700; margin-bottom: 0.25rem; }
+    .ff-log-meta { font-size: 0.76rem; color: var(--muted, #64748b); margin-top: 0.35rem; }
+    .ff-recalc-note { margin-top: 0.35rem; color: #c1121f; font-weight: 700; }
+    .ff-policy-banner {
+      font-size: 0.8rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: rgba(193, 18, 31, 0.08);
+      border-left: 3px solid #c1121f;
+      margin-bottom: 0.85rem;
+    }
+    .ff-loading, .ff-empty { font-size: 0.86rem; color: var(--muted, #64748b); padding: 0.75rem 0; }
+    @media (max-width: 600px) { .ff-grid-2 { grid-template-columns: 1fr; } }
+
     @media (max-width: 900px) {
       .cbt-body { grid-template-columns: 1fr; }
       .cbt-q-col { border-right: none; border-bottom: 1px solid #cbd5e1; }
@@ -401,6 +583,10 @@
         <a href="books.html" class="side-link">
           <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Book-Wise
+        </a>
+        <a href="map.html" class="side-link">
+          <svg class="nav-svg" aria-hidden="true" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          Map Lab
         </a>
       </nav>
 
@@ -479,6 +665,7 @@
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                   <button type="button" class="cbt-btn" id="clearBtn">Clear Response</button>
                   <button type="button" class="cbt-btn cbt-btn-sky" id="markBtn">Mark for Review &amp; Next</button>
+                  <button type="button" class="cbt-btn" id="ffExamProofBtn" disabled title="Select an answer first to view Proof">▤ Proof</button>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                   <button type="button" class="cbt-btn" id="prevBtn">Previous</button>
@@ -551,7 +738,10 @@
             <button type="button" class="btn btn-outline btn-sm" data-review-filter="correct">Correct</button>
             <button type="button" class="btn btn-outline btn-sm" data-review-filter="skipped">Unattempted</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="backToTopicsBtn">Back to Topics</button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="ffCorrectionLogBtn">Public Correction Log</button>
+            <button type="button" class="btn btn-primary btn-sm" id="backToTopicsBtn">Back to Topics</button>
+          </div>
         </div>
 
         <div id="reviewList"></div>
@@ -568,6 +758,7 @@
 <nav class="mobile-nav" aria-label="Mobile Navigation">
   <a href="index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Home</a>
   <a href="topics.html" class="active"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>Topics</a>
+  <a href="map.html"><svg aria-hidden="true" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>Map</a>
   <a href="books.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Books</a>
   <a href="progress.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Progress</a>
   <a href="leaderboard.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Ranks</a>
@@ -575,6 +766,87 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/Flip.min.js"></script>
 <script src="js/motion.js"></script>
+<!-- ==================== UTTARAKHAND FACT FILE MODALS ==================== -->
+<div id="ffProofModal" class="ff-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ffProofTitle">
+  <div class="ff-modal">
+    <div class="ff-modal-head">
+      <h2 id="ffProofTitle">Uttarakhand Fact File — Proof</h2>
+      <button type="button" id="ffProofCloseBtn" class="ff-close-btn" aria-label="Close proof">&times;</button>
+    </div>
+    <div id="ffProofBody"></div>
+  </div>
+</div>
+
+<div id="ffChallengeModal" class="ff-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ffChallengeTitle">
+  <div class="ff-modal">
+    <div class="ff-modal-head">
+      <h2 id="ffChallengeTitle">⚑ Challenge This Answer</h2>
+      <button type="button" id="ffChallengeCloseBtn" class="ff-close-btn" aria-label="Close challenge form">&times;</button>
+    </div>
+    <p id="ffChallengeQRef" style="font-size:0.84rem;color:var(--muted,#64748b);margin:0 0 0.85rem;"></p>
+    <form id="ffChallengeForm">
+      <div class="ff-form-group">
+        <label for="ffChallengeReason">Reason</label>
+        <select id="ffChallengeReason" class="ff-input" required>
+          <option value="wrong_answer">Answer is incorrect</option>
+          <option value="conflicting_sources">Official sources or answer keys disagree</option>
+          <option value="outdated_fact">Fact was right earlier but has since changed</option>
+          <option value="wording_issue">Wording issue ("first", "largest", "only")</option>
+        </select>
+      </div>
+      <div class="ff-grid-2">
+        <div class="ff-form-group">
+          <label for="ffChallengeSource">Official source (GO / Census / Report / Link)</label>
+          <input type="text" id="ffChallengeSource" class="ff-input" required placeholder="e.g., Census 2011 / UKPSC Key / URL" />
+        </div>
+        <div class="ff-form-group">
+          <label for="ffChallengePage">Page / Table number</label>
+          <input type="text" id="ffChallengePage" class="ff-input" required placeholder="e.g., Page 18 / Table 4" />
+        </div>
+      </div>
+      <div class="ff-grid-2">
+        <div class="ff-form-group">
+          <label for="ffChallengeDistrict">District (Optional — Zila Battle)</label>
+          <select id="ffChallengeDistrict" class="ff-input">
+            <option value="">— Select District —</option>
+          </select>
+        </div>
+        <div class="ff-form-group">
+          <label for="ffChallengeName">Your name (for credit if accepted)</label>
+          <input type="text" id="ffChallengeName" class="ff-input" placeholder="Optional" />
+        </div>
+      </div>
+      <div class="ff-form-group">
+        <label for="ffChallengeNote">What does your source state?</label>
+        <textarea id="ffChallengeNote" class="ff-input" rows="2" required placeholder="Briefly state the verified figure or wording..."></textarea>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:0.45rem;font-size:0.82rem;margin-bottom:0.85rem;cursor:pointer;">
+        <input type="checkbox" id="ffChallengeConsent" checked style="margin-top:3px;" />
+        <span>Credit me by name in the Public Correction Log if my challenge is accepted.</span>
+      </label>
+      <div id="ffChallengeStatus" style="font-size:0.82rem;font-weight:700;min-height:1.1rem;margin-bottom:0.5rem;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" id="ffChallengeCancelBtn" class="cbt-btn">Cancel</button>
+        <button type="submit" id="ffChallengeSubmitBtn" class="cbt-btn cbt-btn-primary">Submit Challenge</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="ffLogModal" class="ff-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ffLogTitle">
+  <div class="ff-modal">
+    <div class="ff-modal-head">
+      <h2 id="ffLogTitle">Public Correction Log — Uttarakhand Fact File</h2>
+      <button type="button" id="ffLogCloseBtn" class="ff-close-btn" aria-label="Close correction log">&times;</button>
+    </div>
+    <div class="ff-policy-banner">
+      <strong>Ranking &amp; Recalculation Policy:</strong> When an accepted challenge changes an answer, affected attempts are flagged for score recalculation and published below. Weekly leaderboard standings lock at Sunday 23:59 IST; corrections approved before lock recalculate weekly ranks immediately.
+    </div>
+    <div id="ffLogList"></div>
+  </div>
+</div>
+
 <script type="module" src="./js/topics.js"></script>
+<script type="module" src="./js/factfile.js"></script>
 </body>
 </html>
