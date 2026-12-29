@@ -260,7 +260,7 @@
       width: 100%;
       height: calc(100vh - 54px);
       overflow: hidden;
-      background: #dce8f8;
+      background: var(--bg);
     }
 
     #ukMap {
@@ -314,6 +314,7 @@
     /* Compact Floating Selected Place Pill (BharatMap Signature) */
     .selected-pill {
       background: var(--surface);
+      max-width: 268px;
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
@@ -1290,21 +1291,21 @@
         <a href="index.html" class="atlas-util-btn hide-on-phone">&larr; Dashboard</a>
       </div>
 
-      <nav class="atlas-nav-pills" id="modeTabs" role="tablist" aria-label="Map Play Modes">
-        <button type="button" class="atlas-tab active" data-mode="learn" role="tab" aria-selected="true">Explore <span class="atlas-mini-badge">Learn</span></button>
-        <button type="button" class="atlas-tab" data-mode="find" role="tab" aria-selected="false">Find It</button>
-        <button type="button" class="atlas-tab" data-mode="name" role="tab" aria-selected="false">Name It</button>
-        <button type="button" class="atlas-tab" data-mode="match" role="tab" aria-selected="false">Match</button>
-        <button type="button" class="atlas-tab" data-mode="timed" role="tab" aria-selected="false">Timed Test <span class="atlas-mini-badge green">20 Qs</span></button>
-        <button type="button" class="atlas-tab" id="revisionQueueBtn">Revision <span class="atlas-mini-badge red" id="revCountBadge">0</span></button>
+      <nav class="atlas-nav-pills" id="modeTabs" aria-label="Map Modes">
+        <a href="map.html" class="atlas-tab active" style="text-decoration:none;">Explore <span class="atlas-mini-badge">Atlas</span></a>
+        <a href="map-quiz.html?mode=find" class="atlas-tab" style="text-decoration:none;">Find It</a>
+        <a href="map-quiz.html?mode=name" class="atlas-tab" style="text-decoration:none;">Name It</a>
+        <a href="map-quiz.html?mode=match" class="atlas-tab" style="text-decoration:none;">Match</a>
+        <a href="map-quiz.html?mode=timed" class="atlas-tab" style="text-decoration:none;">Timed Test <span class="atlas-mini-badge green">20 Qs</span></a>
+        <a href="map-quiz.html?mode=revision" class="atlas-tab" id="revisionQueueBtn" style="text-decoration:none;">Revision <span class="atlas-mini-badge red" id="revCountBadge">0</span></a>
       </nav>
 
       <div class="atlas-util-group">
         <button type="button" class="atlas-util-btn" id="openShareBtn" title="Share Mastery Card & Challenge">Share <span id="topMasteredCount">0/13</span></button>
-        <button type="button" class="atlas-util-btn" id="openAdminBtn" title="Admin Question Bank & Errors">Admin</button>
+        <button type="button" class="atlas-util-btn" id="openAdminBtn" title="Admin Question Bank & Errors" style="display:none;">Admin</button>
         <button type="button" class="atlas-util-btn hide-on-phone" id="fullscreenBtn" title="Toggle Fullscreen">&#x26F6;</button>
         <button type="button" class="atlas-util-btn" id="themeBtn" title="Switch Light / Dark Theme">Theme</button>
-        <button type="button" class="atlas-util-btn" id="lockMapBtn" title="Lock Map Gate">Lock</button>
+        <button type="button" class="atlas-util-btn" id="lockMapBtn" title="Lock Map Gate" style="display:none;">Lock</button>
       </div>
     </header>
 
@@ -1321,8 +1322,8 @@
       <div class="atlas-tl">
         <div class="atlas-tl-row">
           <button type="button" class="float-pill float-circle" id="openSearchDrawerBtn" title="Search & Atlas Index" aria-label="Open search drawer">&#128269;</button>
-          <button type="button" class="float-pill hide-on-phone" id="notesQuickBtn">Proofs &amp; Notes</button>
-          <button type="button" class="float-pill hide-on-phone" id="colorModeBtn">Color: Category</button>
+          
+          
         </div>
 
         <!-- Compact Floating Place Pill -->
@@ -1375,14 +1376,7 @@
 
       <!-- TOP-CENTER BREADCRUMB + FLOATING PLAY DOCK -->
       <div class="atlas-tc">
-        <div class="breadcrumb-pill" id="breadcrumbPill">
-          <span>Uttarakhand</span>
-          <span class="sep">/</span>
-          <span id="crumbDivision">Garhwal</span>
-          <span class="sep">/</span>
-          <strong id="crumbPlace">Dehradun</strong>
-        </div>
-        <div class="thematic-strip" id="thematicStrip" aria-label="17 Thematic Map Layers"></div>
+
 
         <!-- Floating Quiz / Play Mode Dock -->
         <section class="play-dock" id="playDock" aria-live="polite">
@@ -1399,7 +1393,7 @@
             </div>
           </div>
 
-          <p class="play-prompt" id="playPrompt">Tap a place on the map, mark Sure or Guess, then Confirm.</p>
+          <p class="play-prompt" id="playPrompt">Tap a place on the map, then press Confirm.</p>
 
           <div class="choice-grid" id="nameChoicesGrid"></div>
 
@@ -1414,10 +1408,6 @@
           <div class="confirm-strip" id="confirmStrip">
             <span style="font-size:12.5px;font-weight:700;" id="stagedLabel">Tap a pin on the map (or List View) to select.</span>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <div class="conf-group" role="group" aria-label="Confidence">
-                <button type="button" class="conf-btn active sure" id="confSureBtn">Sure</button>
-                <button type="button" class="conf-btn" id="confGuessBtn">Guess</button>
-              </div>
               <button type="button" class="atlas-util-btn primary" id="confirmAnswerBtn" disabled>Confirm</button>
               <button type="button" class="atlas-util-btn primary" id="nextQuestionBtn" style="display:none;">Next &rarr;</button>
               <button type="button" class="atlas-util-btn" id="restartSessionBtn" style="display:none;">Restart</button>
@@ -1449,21 +1439,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <button type="button" class="float-pill" id="legendToggleBtn">Legend</button>
-          <div class="basemap-popover" id="basemapPopover" role="menu" aria-label="Choose Map Type">
-          <div style="font-weight:800;font-size:12px;">Choose Map Style (9)</div>
-          <div class="basemap-grid" id="basemapGrid">
-            <button type="button" class="bm-option" data-bm="topo">Geographical (Topo)</button>
-            <button type="button" class="bm-option" data-bm="sat">Satellite Imagery</button>
-            <button type="button" class="bm-option" data-bm="hybrid">Hybrid (Labels)</button>
-            <button type="button" class="bm-option" data-bm="street">Street / Roads</button>
-            <button type="button" class="bm-option" data-bm="physical">Physical Map</button>
-            <button type="button" class="bm-option active" data-bm="relief">Neutral Relief (No Text)</button>
-            <button type="button" class="bm-option" data-bm="natgeo">NatGeo Atlas</button>
-            <button type="button" class="bm-option" data-bm="light">Light Canvas</button>
-            <button type="button" class="bm-option" data-bm="dark" style="grid-column:1 / -1;">Dark Gray Canvas</button>
-          </div>
-        </div>
-        <button type="button" class="float-pill" id="basemapPillBtn">Neutral Relief (No Text)</button>
+          
         </div>
         <div class="scale-pill">
           <span id="zoomMultLabel">8.0x</span>
@@ -1490,11 +1466,7 @@
         </div>
         <div class="drawer-body">
           <input type="search" class="drawer-search" id="atlasSearchInput" placeholder="Search districts, peaks, prayags, parks..." />
-          <div class="preset-row" id="regionScopeRow" aria-label="Quick Map Scope">
-            <button type="button" class="preset-pill active" data-scope="uk">Uttarakhand</button>
-            <button type="button" class="preset-pill" data-scope="india">All India</button>
-            <button type="button" class="preset-pill" data-scope="world">World Atlas</button>
-          </div>
+          
           <div id="directoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
         <div class="drawer-foot">
@@ -1503,49 +1475,37 @@
         </div>
       </aside>
 
-      <!-- COLLAPSIBLE RIGHT DRAWER: MAP LAYERS -->
+      <!-- COLLAPSIBLE RIGHT DRAWER: MAP LAYERS (1 Feature Per Layer, Distinct Symbology) -->
       <aside class="atlas-drawer-right" id="rightDrawer" aria-label="Map Layers">
         <div class="drawer-head">
           <h3>Map Layers</h3>
           <div style="display:flex;gap:6px;align-items:center;">
-            <button type="button" class="atlas-util-btn" id="resetLayersBtn" style="color:var(--accent);">Reset</button>
+            <button type="button" class="atlas-util-btn" id="resetLayersBtn" style="color:var(--accent);">Clear All</button>
             <button type="button" class="mini-icon-btn" id="closeRightDrawerBtn">&times;</button>
           </div>
         </div>
-        <div class="drawer-body">
-          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);">Quick Presets</div>
-          <div class="preset-row" id="layerPresets">
-            <button type="button" class="preset-pill" data-preset="all">All (27)</button>
-            <button type="button" class="preset-pill" data-preset="political">Political (13)</button>
-            <button type="button" class="preset-pill" data-preset="physical">Physical Peaks</button>
-            <button type="button" class="preset-pill" data-preset="water">Prayags &amp; Dam</button>
-            <button type="button" class="preset-pill" data-preset="ecology">National Parks</button>
-            <button type="button" class="preset-pill" data-preset="borders">Intl. Borders (5)</button>
-          </div>
-
-          <div class="layer-group">
-            <div class="layer-group-head"><span>Administrative &amp; Borders</span><span>Districts</span></div>
-            <div class="layer-group-body">
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#C1121F;margin-right:6px;"></span>Garhwal Division (7)</span><input type="checkbox" data-layer-key="garhwal" /></label>
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#0f766e;margin-right:6px;"></span>Kumaon Division (6)</span><input type="checkbox" data-layer-key="kumaon" /></label>
-              <label class="layer-toggle-row"><span>District Outlines (GeoJSON)</span><input type="checkbox" id="drawerBorderCheck" checked /></label>
-              <label class="layer-toggle-row"><span>Only International Borders (5)</span><input type="checkbox" data-layer-key="onlyBorders" /></label>
-            </div>
-          </div>
-
-          <div class="layer-group">
-            <div class="layer-group-head"><span>Physical &amp; Ecological Layers</span><span>14 Pins</span></div>
-            <div class="layer-group-body">
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#7c3aed;margin-right:6px;"></span>Himalayan Peaks (6)</span><input type="checkbox" data-layer-key="peak" /></label>
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#0284c7;margin-right:6px;"></span>Panch Prayags &amp; Tehri Dam (5)</span><input type="checkbox" data-layer-key="water" /></label>
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#0369a1;margin-right:6px;"></span>Exact River Lines (OSM)</span><input type="checkbox" id="drawerRiverCheck" /></label>
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#15803d;margin-right:6px;"></span>National Parks (3)</span><input type="checkbox" data-layer-key="park" /></label>
-            </div>
-          </div>
+        <div class="drawer-body" style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
+          <label class="layer-toggle-row"><span>&#9635; District Boundaries</span><input type="checkbox" id="drawerBorderCheck" checked /></label>
+          <label class="layer-toggle-row"><span><span class="dot" style="background:#C1121F;margin-right:6px;"></span>Garhwal Districts (7)</span><input type="checkbox" data-layer-key="garhwal" /></label>
+          <label class="layer-toggle-row"><span><span class="dot" style="background:#0f766e;margin-right:6px;"></span>Kumaon Districts (6)</span><input type="checkbox" data-layer-key="kumaon" /></label>
+          <label class="layer-toggle-row"><span><span class="dot" style="background:#d97706;margin-right:6px;"></span>Border Districts (5)</span><input type="checkbox" data-extra-layer="borders" /></label>
+          <label class="layer-toggle-row"><span>&#9650; Himalayan Peaks (6)</span><input type="checkbox" data-layer-key="peak" /></label>
+          <label class="layer-toggle-row"><span>&#8896; Mountain Passes</span><input type="checkbox" data-extra-layer="passes" /></label>
+          <label class="layer-toggle-row"><span>&#8767; Rivers (Full OSM)</span><input type="checkbox" id="drawerRiverCheck" /></label>
+          <label class="layer-toggle-row"><span>&#9678; Lakes (4)</span><input type="checkbox" data-extra-layer="lakes" /></label>
+          <label class="layer-toggle-row"><span>&#128167; Panch Prayags (4)</span><input type="checkbox" data-layer-key="prayag" /></label>
+          <label class="layer-toggle-row"><span>&#9645; Dams (Tehri)</span><input type="checkbox" data-layer-key="dam" /></label>
+          <label class="layer-toggle-row"><span>&#127794; National Parks (3)</span><input type="checkbox" data-layer-key="park" /></label>
+          <label class="layer-toggle-row"><span>&#9992; Airports (2)</span><input type="checkbox" data-extra-layer="airports" /></label>
+          <label class="layer-toggle-row"><span>&#9636; Census 2011</span><input type="checkbox" data-extra-layer="census" /></label>
+          <label class="layer-toggle-row"><span>&#9651; Tribes (5)</span><input type="checkbox" data-extra-layer="tribes" /></label>
+          <label class="layer-toggle-row"><span>&#9961; Heritage &amp; Temples</span><input type="checkbox" data-extra-layer="heritage" /></label>
+          <label class="layer-toggle-row"><span>&#9873; Freedom (1921)</span><input type="checkbox" data-extra-layer="freedom" /></label>
+          <label class="layer-toggle-row"><span>&#9733; GI Products</span><input type="checkbox" data-extra-layer="gi" /></label>
         </div>
         <div class="drawer-foot">
-          <span>UKPCS Upper PCS &middot; Non-official portal</span>
-          <span id="drawerPinCount">27 pins</span>
+          <span>UKPCS Atlas &middot; Non-official</span>
+          <span id="drawerPinCount">0 pins</span>
         </div>
       </aside>
     </div>
@@ -1660,6 +1620,15 @@
     try {
       const { db, auth } = await import("./js/firebase.js");
       const { doc, getDoc, runTransaction, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+
+      const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+      onAuthStateChanged(auth, (user) => {
+        const isOwner = Boolean(user && user.email === "pwlayers@gmail.com");
+        const admBtn = document.getElementById("openAdminBtn");
+        const lckBtn = document.getElementById("lockMapBtn");
+        if (admBtn) admBtn.style.display = isOwner ? "inline-flex" : "none";
+        if (lckBtn) lckBtn.style.display = isOwner ? "inline-flex" : "none";
+      });
 
       window.UKPCS_MAP_KEY_API = {
         async verifyAndClaim(rawCode, deviceId, deviceInfo) {
@@ -1849,8 +1818,17 @@
         if (type === "peak") {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + c + '" stroke="' + c + '" stroke-width="1.6" stroke-linejoin="round"><polygon points="12 3 22 20 2 20"/><polygon points="12 3 15.5 9.5 12 8.2 8.5 9.5" fill="#fff" stroke="none"/></svg>';
         }
-        if (type === "water" || type === "river") {
+        if (type === "water" || type === "prayag" || type === "river") {
           return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + c + '"><path d="M12 2.5C12 2.5 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-7-12.5-7-12.5z"/></svg>';
+        }
+        if (type === "lake") {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.1" stroke-linecap="round"><ellipse cx="12" cy="11" rx="8.5" ry="5" fill="' + c + '" fill-opacity="0.22"/><path d="M5 17c2-1 4-1 7 0s5 1 7 0"/></svg>';
+        }
+        if (type === "border") {
+          return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + c + '"><path d="M12 2 4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/></svg>';
+        }
+        if (type === "gi") {
+          return '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + c + '"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3"/></svg>';
         }
         if (type === "dam") {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linecap="round"><path d="M3 7h18M4 7l3 10h10l3-10M2 19c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/></svg>';
@@ -1942,7 +1920,7 @@
       const state = {
         mode: "learn",
         colorMode: "category",
-        layers: { garhwal: false, kumaon: false, peak: false, water: false, park: false, onlyBorders: false },
+        layers: { garhwal: false, kumaon: false, peak: false, prayag: false, dam: false, park: false }, extraLayers: { borders: false, passes: false, lakes: false, airports: false, census: false, tribes: false, heritage: false, freedom: false, gi: false },
         search: "",
         selectedId: null,
         basemap: "relief",
@@ -2038,6 +2016,8 @@
       function getPinColor(loc) {
         if (state.colorMode === "mastery") return MASTERY_META[getMasteryStatus(loc.id)].color;
         if (loc.category === "district") return loc.division === "Garhwal" ? COLOR_MAP.garhwal : COLOR_MAP.kumaon;
+        if (loc.id === "tehri-dam") return "#4338ca";
+        if (loc.category === "water") return "#0891b2";
         return COLOR_MAP[loc.category] || "#C1121F";
       }
       function getCategoryLabel(loc) {
@@ -2052,6 +2032,8 @@
       function applyTheme(t) {
         document.documentElement.setAttribute("data-theme", t);
         document.body.classList.toggle("dark-mode", t === "dark");
+        if (window._ukMaskLayer) window._ukMaskLayer.setStyle({ fillColor: t === "dark" ? "#070b17" : "#eef2ff", strokeColor: t === "dark" ? "#cbd5e1" : "#0f172a" });
+        if (typeof geoJsonLayer !== "undefined" && geoJsonLayer) geoJsonLayer.setStyle({ color: t === "dark" ? "#cbd5e1" : "#0f172a" });
         try { localStorage.setItem("ukpcs_theme", t); } catch (e) {}
       }
       (function () {
@@ -2065,58 +2047,143 @@
       });
 
       // Leaflet Full-Viewport Map (zoomControl disabled — using BharatMap vertical toolbar on bottom-right)
-      const map = L.map("ukMap", { center: DEFAULT_VIEW.center, zoom: DEFAULT_VIEW.zoom, minZoom: 2, maxZoom: 15, zoomControl: false });
-      const BASEMAPS = {
-        topo: {
-          label: "Geographical (Topo)",
-          layers: [L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri World Topo", maxZoom: 15 })]
+      const UK_BOUNDS = L.latLngBounds([[26.8, 75.5], [33.2, 83.2]]);
+      const map = L.map("ukMap", {
+        center: DEFAULT_VIEW.center,
+        zoom: 7.5,
+        minZoom: 5,
+        maxZoom: 14,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        wheelPxPerZoomLevel: 90,
+        maxBounds: UK_BOUNDS,
+        maxBoundsViscosity: 0.55,
+        zoomControl: false
+      });
+      // Dedicated mask pane above tiles (200) and below overlays/markers (400+)
+      map.createPane("ukRiverPane");
+      map.getPane("ukRiverPane").style.zIndex = 320;
+      map.createPane("ukMaskPane");
+      map.getPane("ukMaskPane").style.zIndex = 350;
+      map.getPane("ukMaskPane").style.pointerEvents = "none";
+      map.createPane("ukBorderPane");
+      map.getPane("ukBorderPane").style.zIndex = 420;
+      // Locked exclusively to Natural Shaded Relief
+      const reliefTiles = L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Esri World Shaded Relief",
+        maxNativeZoom: 13,
+        maxZoom: 14
+      }).addTo(map);
+      // Exact HTML5 Canvas destination-out mask: shows ONLY Uttarakhand GeoJSON (nothing outside) at all zoom levels
+      const UK_FALLBACK_POLY = [[
+        [31.46,78.15],[31.43,78.80],[31.22,79.15],[31.02,79.48],[30.86,79.90],[30.65,80.22],
+        [30.35,80.68],[30.23,81.03],[29.85,80.82],[29.55,80.42],[29.15,80.24],[28.88,80.08],
+        [28.74,79.95],[28.85,79.45],[29.02,79.05],[29.22,78.75],[29.58,78.52],[29.75,78.18],
+        [29.95,77.78],[30.32,77.58],[30.65,77.72],[31.05,77.82],[31.46,78.15]
+      ]];
+      function extractGeoRings(geojson) {
+        const rings = [];
+        (geojson && geojson.features || []).forEach(function (feat) {
+          const g = feat && feat.geometry;
+          if (!g) return;
+          if (g.type === "Polygon" && g.coordinates && g.coordinates[0]) {
+            rings.push(g.coordinates[0].map(function (c) { return [c[1], c[0]]; }));
+          } else if (g.type === "MultiPolygon" && g.coordinates) {
+            g.coordinates.forEach(function (poly) {
+              if (poly && poly[0]) rings.push(poly[0].map(function (c) { return [c[1], c[0]]; }));
+            });
+          }
+        });
+        return rings;
+      }
+      const UKMaskLayer = L.Layer.extend({
+        initialize: function (rings) {
+          this._rings = rings && rings.length ? rings : UK_FALLBACK_POLY;
+          this._fillColor = document.documentElement.getAttribute("data-theme") === "dark" ? "#070b17" : "#eef2ff";
         },
-        sat: {
-          label: "Satellite Imagery",
-          layers: [L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri World Imagery", maxZoom: 15 })]
+        setRings: function (rings) {
+          if (rings && rings.length) this._rings = rings;
+          this._draw();
         },
-        hybrid: {
-          label: "Hybrid (Labels)",
-          layers: [
-            L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Imagery", maxZoom: 15 }),
-            L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Labels", maxZoom: 15 })
-          ]
+        setStyle: function (opts) {
+          if (opts && opts.fillColor) this._fillColor = opts.fillColor;
+          if (opts && opts.strokeColor) this._strokeColor = opts.strokeColor;
+          this._draw();
         },
-        street: {
-          label: "Street / Roads",
-          layers: [L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri World Street", maxZoom: 15 })]
+        onAdd: function (m) {
+          this._map = m;
+          const pane = m.getPane("ukMaskPane");
+          this._canvas = document.createElement("canvas");
+          this._canvas.style.position = "absolute";
+          this._canvas.style.top = "0";
+          this._canvas.style.left = "0";
+          this._canvas.style.pointerEvents = "none";
+          pane.appendChild(this._canvas);
+          m.on("move zoom viewreset resize zoomend moveend", this._draw, this);
+          this._draw();
         },
-        physical: {
-          label: "Physical Map",
-          layers: [L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Physical", maxZoom: 8 })]
+        onRemove: function (m) {
+          m.off("move zoom viewreset resize zoomend moveend", this._draw, this);
+          if (this._canvas && this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
         },
-        relief: {
-          label: "Neutral Relief (No Text)",
-          layers: [L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Relief", maxZoom: 13 })]
-        },
-        natgeo: {
-          label: "NatGeo Atlas",
-          layers: [L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/NatGeo_World_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri NatGeo", maxZoom: 12 })]
-        },
-        light: {
-          label: "Light Canvas",
-          layers: [
-            L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Light Gray", maxZoom: 15 }),
-            L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Ref", maxZoom: 15 })
-          ]
-        },
-        dark: {
-          label: "Dark Gray Canvas",
-          layers: [
-            L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Dark Gray", maxZoom: 15 }),
-            L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { attribution: "Esri Ref", maxZoom: 15 })
-          ]
+        _draw: function () {
+          if (!this._map || !this._canvas) return;
+          const size = this._map.getSize();
+          if (!size.x || !size.y) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const topLeft = this._map.containerPointToLayerPoint([0, 0]);
+          L.DomUtil.setPosition(this._canvas, topLeft);
+          this._canvas.style.width = size.x + "px";
+          this._canvas.style.height = size.y + "px";
+          if (this._canvas.width !== Math.round(size.x * dpr) || this._canvas.height !== Math.round(size.y * dpr)) {
+            this._canvas.width = Math.round(size.x * dpr);
+            this._canvas.height = Math.round(size.y * dpr);
+          }
+          const ctx = this._canvas.getContext("2d");
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.globalCompositeOperation = "source-over";
+          ctx.clearRect(0, 0, size.x, size.y);
+          ctx.fillStyle = this._fillColor;
+          ctx.fillRect(0, 0, size.x, size.y);
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.fillStyle = "#000";
+          for (let i = 0; i < this._rings.length; i++) {
+            const ring = this._rings[i];
+            if (!ring || ring.length < 3) continue;
+            ctx.beginPath();
+            for (let j = 0; j < ring.length; j++) {
+              const pt = this._map.latLngToContainerPoint(ring[j]);
+              if (j === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.globalCompositeOperation = "source-over";
+          // Draw crisp Uttarakhand boundary outline so borders are always clearly visible
+          ctx.strokeStyle = this._strokeColor || (document.documentElement.getAttribute("data-theme") === "dark" ? "#cbd5e1" : "#0f172a");
+          ctx.lineWidth = 2.0;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          for (let i = 0; i < this._rings.length; i++) {
+            const ring = this._rings[i];
+            if (!ring || ring.length < 3) continue;
+            ctx.beginPath();
+            for (let j = 0; j < ring.length; j++) {
+              const pt = this._map.latLngToContainerPoint(ring[j]);
+              if (j === 0) ctx.moveTo(pt.x, pt.y);
+              else ctx.lineTo(pt.x, pt.y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
         }
-      };
-      let activeBasemapKey = "relief";
-      BASEMAPS.relief.layers.forEach(function (l) { l.addTo(map); });
+      });
 
-      function updateScaleIndicator() {
+      window._ukMaskLayer = new UKMaskLayer(UK_FALLBACK_POLY).addTo(map);
+      function switchBasemap() {}
+
+            function updateScaleIndicator() {
         const z = map.getZoom();
         document.getElementById("zoomMultLabel").textContent = z.toFixed(1) + "x";
         const km = z >= 11 ? "5 km" : (z >= 9 ? "15 km" : (z >= 8 ? "25 km" : "60 km"));
@@ -2127,17 +2194,67 @@
       updateScaleIndicator();
 
       // GeoJSON District Boundaries
-      let geoJsonLayer = null;
+      var geoJsonLayer = null;
       const drawerBorderCheck = document.getElementById("drawerBorderCheck");
       const quickBorderBtn = document.getElementById("quickBorderBtn");
 
+
+      const UK_GEOJSON_URLS = [
+        "https://cdn.jsdelivr.net/gh/shuklaneerajdev/IndiaStateTopojsonFiles@master/Uttarakhand.geojson",
+        "https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@main/geojson/states/uttarakhand.geojson",
+        "https://raw.githubusercontent.com/shuklaneerajdev/IndiaStateTopojsonFiles/master/Uttarakhand.geojson"
+      ];
+      async function fetchUttarakhandGeoJSON() {
+        try {
+          const cached = localStorage.getItem("ukpcs_uk_geojson_v1");
+          if (cached && cached.length > 5000) {
+            const parsed = JSON.parse(cached);
+            if (parsed && (parsed.features || parsed.geometries || parsed.geometry)) return parsed;
+          }
+        } catch (e) {}
+        for (let i = 0; i < UK_GEOJSON_URLS.length; i++) {
+          try {
+            const res = await fetch(UK_GEOJSON_URLS[i]);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && (data.features || data.geometries || data.geometry)) {
+              try { localStorage.setItem("ukpcs_uk_geojson_v1", JSON.stringify(data)); } catch (e) {}
+              return data;
+            }
+          } catch (e) {}
+        }
+        throw new Error("All GeoJSON mirrors failed");
+      }
+      function extractRingsFromGeoLayer(gLayer) {
+        const rings = [];
+        function collect(arr) {
+          if (!Array.isArray(arr) || !arr.length) return;
+          if (arr[0] && typeof arr[0].lat === "number" && typeof arr[0].lng === "number") {
+            rings.push(arr.map(function (ll) { return [ll.lat, ll.lng]; }));
+          } else if (Array.isArray(arr[0])) {
+            // For Polygon with holes, arr[0] is outer ring; for MultiPolygon, recurse into each polygon
+            if (arr[0][0] && typeof arr[0][0].lat === "number") {
+              rings.push(arr[0].map(function (ll) { return [ll.lat, ll.lng]; }));
+            } else {
+              arr.forEach(collect);
+            }
+          }
+        }
+        if (gLayer && gLayer.eachLayer) {
+          gLayer.eachLayer(function (ly) {
+            if (ly && ly.getLatLngs) collect(ly.getLatLngs());
+          });
+        }
+        return rings;
+      }
+
       async function loadDistrictBoundaries() {
         try {
-          const res = await fetch("https://raw.githubusercontent.com/shuklaneerajdev/IndiaStateTopojsonFiles/master/Uttarakhand.geojson");
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const geojson = await res.json();
+          const geojson = await fetchUttarakhandGeoJSON();
+          const isDarkNow = document.documentElement.getAttribute("data-theme") === "dark";
           geoJsonLayer = L.geoJSON(geojson, {
-            style: function () { return { color: "#64748b", weight: 1.2, opacity: 0.6, fillColor: "#94a3b8", fillOpacity: 0.05 }; },
+            pane: "ukBorderPane",
+            style: function () { return { color: isDarkNow ? "#cbd5e1" : "#0f172a", weight: 1.8, opacity: 0.92, fillColor: "#5b63f6", fillOpacity: 0.03 }; },
             onEachFeature: function (f, layer) {
               const name = getGeoFeatureName(f) || "Uttarakhand District";
               const fnorm = normalizeDistName(name);
@@ -2160,6 +2277,22 @@
             }
           }).addTo(map);
           state.bordersLoaded = true;
+
+          // Update Canvas mask with exact Uttarakhand GeoJSON district polygons
+          try {
+            const layerRings = extractRingsFromGeoLayer(geoJsonLayer);
+            const rings = layerRings.length ? layerRings : extractGeoRings(geojson);
+            if (rings.length && window._ukMaskLayer) {
+              window._ukMaskLayer.setRings(rings);
+            }
+            geoJsonLayer.bringToFront();
+            const ukBounds = geoJsonLayer.getBounds();
+            if (ukBounds && ukBounds.isValid()) {
+              map.fitBounds(ukBounds.pad(0.12));
+              map.setMaxBounds(ukBounds.pad(1.1));
+            }
+          } catch (maskErr) {}
+
           highlightDistrictPolygon(state.selectedId);
         } catch (err) {
           state.bordersLoaded = false;
@@ -2219,12 +2352,13 @@
           const hay = [loc.name, loc.division, loc.hq, loc.intlBorder, loc.metricValue, loc.rivers || "", loc.parks || ""].join(" ").toLowerCase();
           return hay.includes(q);
         }
-        if (state.layers.onlyBorders && !(loc.category === "district" && loc.intlBorder !== "None")) return false;
+        
         if (loc.category === "district") {
           if (loc.division === "Garhwal" && !state.layers.garhwal) return false;
           if (loc.division === "Kumaon" && !state.layers.kumaon) return false;
         } else if (loc.category === "peak" && !state.layers.peak) return false;
-        else if (loc.category === "water" && !state.layers.water) return false;
+        else if (loc.id === "tehri-dam" && !state.layers.dam) return false;
+        else if (loc.category === "water" && loc.id !== "tehri-dam" && !state.layers.prayag) return false;
         else if (loc.category === "park" && !state.layers.park) return false;
 
         if (state.search.trim()) {
@@ -2236,8 +2370,10 @@
       }
 
       function updateActiveLayerCount() {
-        const count = ["garhwal", "kumaon", "peak", "water", "park"].filter(function (k) { return state.layers[k]; }).length;
-        document.getElementById("activeLayerCount").textContent = String(count);
+        const c1 = Object.keys(state.layers).filter(function (k) { return state.layers[k]; }).length;
+        const c2 = Object.keys(state.extraLayers).filter(function (k) { return state.extraLayers[k]; }).length;
+        const c3 = (drawerRiverCheck && drawerRiverCheck.checked) ? 1 : 0;
+        document.getElementById("activeLayerCount").textContent = String(c1 + c2 + c3);
       }
 
       // Floating Selected Pill & Expanded Fact Card
@@ -2248,8 +2384,8 @@
         document.getElementById("pillName").textContent = loc.name;
         document.getElementById("pillMeta").textContent = "(HQ: " + loc.hq + " \u00b7 " + loc.metricValue + ")";
 
-        document.getElementById("crumbDivision").textContent = loc.division;
-        document.getElementById("crumbPlace").textContent = loc.name;
+        if (document.getElementById("crumbDivision")) document.getElementById("crumbDivision").textContent = loc.division;
+        if (document.getElementById("crumbPlace")) document.getElementById("crumbPlace").textContent = loc.name;
 
         const st = getMasteryStatus(loc.id);
         const meta = MASTERY_META[st];
@@ -2424,10 +2560,7 @@
         floatingInfoCard.classList.toggle("open");
       });
       document.getElementById("collapseInfoCardBtn").addEventListener("click", function () { floatingInfoCard.classList.remove("open"); });
-      document.getElementById("notesQuickBtn").addEventListener("click", function () {
-        floatingInfoCard.classList.add("open");
-        rightDrawer.classList.remove("open");
-      });
+
 
       // Color Mode Toggle & Legend
       function renderLegend() {
@@ -2449,57 +2582,37 @@
             '<div class="legend-row"><span class="dot" style="background:#15803d;"></span><span>National Park (3)</span></div>';
         }
       }
-      document.getElementById("colorModeBtn").addEventListener("click", function () {
-        state.colorMode = state.colorMode === "category" ? "mastery" : "category";
-        this.textContent = state.colorMode === "mastery" ? "Color: Mastery" : "Color: Category";
-        this.classList.toggle("active", state.colorMode === "mastery");
-        renderLegend();
-        renderMarkersAndDirectory();
-      });
+
       document.getElementById("legendToggleBtn").addEventListener("click", function () {
         legendPopover.classList.toggle("open");
         this.classList.toggle("active", legendPopover.classList.contains("open"));
       });
 
       // Basemap Pill & Zoom Controls
-      const basemapPopover = document.getElementById("basemapPopover");
-      const basemapPillBtn = document.getElementById("basemapPillBtn");
-      basemapPillBtn.addEventListener("click", function () {
-        const open = basemapPopover.classList.toggle("open");
-        if (open) legendPopover.classList.remove("open");
-      });
-      function switchBasemap(key) {
-        if (!BASEMAPS[key] || key === activeBasemapKey) {
-          basemapPopover.classList.remove("open");
-          return;
+      document.getElementById("zoomInBtn").addEventListener("click", function () { map.zoomIn(0.75); });
+      document.getElementById("zoomOutBtn").addEventListener("click", function () { map.zoomOut(0.75); });
+      document.getElementById("resetViewBtn").addEventListener("click", function () {
+        if (geoJsonLayer && geoJsonLayer.getBounds && geoJsonLayer.getBounds().isValid()) {
+          map.fitBounds(geoJsonLayer.getBounds().pad(0.12), { animate: true });
+        } else {
+          map.flyTo(DEFAULT_VIEW.center, 7.5, { duration: 0.45 });
         }
-        BASEMAPS[activeBasemapKey].layers.forEach(function (l) { if (map.hasLayer(l)) map.removeLayer(l); });
-        activeBasemapKey = key;
-        state.basemap = key;
-        BASEMAPS[key].layers.forEach(function (l) { l.addTo(map); });
-        basemapPillBtn.textContent = BASEMAPS[key].label;
-        document.querySelectorAll("#basemapGrid .bm-option").forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-bm") === key);
-        });
-        basemapPopover.classList.remove("open");
-        showToast("Switched map style to " + BASEMAPS[key].label);
+      });
+      function syncZoomBtnState() {
+        const z = map.getZoom();
+        const zi = document.getElementById("zoomInBtn");
+        const zo = document.getElementById("zoomOutBtn");
+        if (zi) zi.style.opacity = z >= map.getMaxZoom() ? "0.45" : "1";
+        if (zo) zo.style.opacity = z <= map.getMinZoom() ? "0.45" : "1";
       }
-      document.getElementById("basemapGrid").addEventListener("click", function (e) {
-        const btn = e.target.closest("[data-bm]");
-        if (btn) switchBasemap(btn.getAttribute("data-bm"));
+      map.on("zoomend", syncZoomBtnState);
+      syncZoomBtnState();
+      document.addEventListener("keydown", function (e) {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable)) return;
+        if (e.key === "+" || e.key === "=") { map.zoomIn(0.75); }
+        else if (e.key === "-" || e.key === "_") { map.zoomOut(0.75); }
+        else if (e.key === "0") { document.getElementById("resetViewBtn").click(); }
       });
-      document.getElementById("regionScopeRow").addEventListener("click", function (e) {
-        const btn = e.target.closest("[data-scope]");
-        if (!btn) return;
-        const sc = btn.getAttribute("data-scope");
-        document.querySelectorAll("#regionScopeRow .preset-pill").forEach(function (b) { b.classList.toggle("active", b === btn); });
-        if (sc === "uk") { map.flyTo(DEFAULT_VIEW.center, 8, { duration: 0.6 }); document.getElementById("crumbDivision").textContent = "Garhwal"; }
-        else if (sc === "india") { map.flyTo([22.5, 79.0], 5, { duration: 0.6 }); document.getElementById("crumbDivision").textContent = "India"; }
-        else if (sc === "world") { map.flyTo([20.0, 10.0], 2, { duration: 0.6 }); document.getElementById("crumbDivision").textContent = "World"; }
-      });
-      document.getElementById("zoomInBtn").addEventListener("click", function () { map.zoomIn(); });
-      document.getElementById("zoomOutBtn").addEventListener("click", function () { map.zoomOut(); });
-      document.getElementById("resetViewBtn").addEventListener("click", function () { map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.45 }); });
       document.getElementById("fullscreenBtn").addEventListener("click", function () {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
         else document.exitFullscreen && document.exitFullscreen();
@@ -2517,29 +2630,16 @@
           renderMarkersAndDirectory();
         });
       });
-      document.getElementById("layerPresets").addEventListener("click", function (e) {
-        const btn = e.target.closest("[data-preset]");
-        if (!btn) return;
-        const p = btn.getAttribute("data-preset");
-        document.querySelectorAll("#layerPresets .preset-pill").forEach(function (x) { x.classList.toggle("active", x === btn); });
-        state.layers = {
-          garhwal: p === "all" || p === "political" || p === "borders",
-          kumaon: p === "all" || p === "political" || p === "borders",
-          peak: p === "all" || p === "physical",
-          water: p === "all" || p === "water",
-          park: p === "all" || p === "ecology",
-          onlyBorders: p === "borders"
-        };
-        syncLayerInputs();
-        renderMarkersAndDirectory();
-      });
       document.getElementById("resetLayersBtn").addEventListener("click", function () {
-        state.layers = { garhwal: false, kumaon: false, peak: false, water: false, park: false, onlyBorders: false };
+        Object.keys(state.layers).forEach(function (k) { state.layers[k] = false; });
+        Object.keys(state.extraLayers).forEach(function (k) { state.extraLayers[k] = false; });
+        document.querySelectorAll("[data-extra-layer]").forEach(function (el) { el.checked = false; });
         state.selectedId = null;
         floatingInfoCard.classList.remove("open");
         syncLayerInputs();
         setBordersVisible(true);
         setRiverLinesVisible(false);
+        renderAllExtraLayers();
         highlightDistrictPolygon(null);
         renderMarkersAndDirectory();
       });
@@ -2575,11 +2675,7 @@
 
       function setConfidence(v) {
         state.confidence = v;
-        document.getElementById("confSureBtn").className = "conf-btn" + (v === "sure" ? " active sure" : "");
-        document.getElementById("confGuessBtn").className = "conf-btn" + (v === "guess" ? " active guess" : "");
       }
-      document.getElementById("confSureBtn").addEventListener("click", function () { setConfidence("sure"); });
-      document.getElementById("confGuessBtn").addEventListener("click", function () { setConfidence("guess"); });
 
       function setListView(on) {
         state.listView = on;
@@ -2683,7 +2779,7 @@
         playPrompt.textContent = q.prompt;
 
         if (state.mode === "name") {
-          stagedLabel.textContent = "Pick the district name, mark Sure or Guess, then Confirm.";
+          stagedLabel.textContent = "Pick the district name, then press Confirm.";
           const correctLoc = LOCATIONS.find(function (l) { return l.id === q.answerId; });
           const opts = shuffle([correctLoc].concat(shuffle(LOCATIONS.filter(function (l) { return l.category === "district" && l.id !== q.answerId; })).slice(0, 3)));
           nameChoicesGrid.innerHTML = ""; nameChoicesGrid.classList.add("show");
@@ -2696,7 +2792,7 @@
           if (correctLoc) map.flyTo([correctLoc.lat, correctLoc.lng], 9, { duration: 0.4 });
         } else {
           nameChoicesGrid.classList.remove("show");
-          stagedLabel.textContent = "Tap a pin on the map (or List View), mark Sure or Guess, then Confirm.";
+          stagedLabel.textContent = "Tap a pin on the map (or List View), then press Confirm.";
           map.flyTo(DEFAULT_VIEW.center, DEFAULT_VIEW.zoom, { duration: 0.35 });
         }
         updateMarkerStyles();
@@ -2813,11 +2909,8 @@
       });
 
       document.getElementById("practiseDistrictBtn").addEventListener("click", function () {
-        const loc = LOCATIONS.find(function (l) { return l.id === state.selectedId; });
-        if (!loc) return;
-        const rel = state.questions.filter(function (q) { return q.answerId === loc.id || q.districtId === loc.id; });
-        if (!rel.length) { showToast("No targeted question yet for " + loc.name); return; }
-        setMode("find", rel); playModeBadge.textContent = "Practise: " + loc.name;
+        if (!state.selectedId) return;
+        window.location.href = "map-quiz.html?district=" + encodeURIComponent(state.selectedId);
       });
 
       // Share & Challenge Modal
@@ -3148,102 +3241,95 @@
       const RIVER_LINES_GROUP = L.layerGroup();
       const drawerRiverCheck = document.getElementById("drawerRiverCheck");
 
-      // Major Uttarakhand River Systems (connecting verified source, confluence, dam & district coordinates)
-      const UK_RIVERS = [
-        { name: "Alaknanda River", color: "#0284c7", weight: 3.5, pts: [[30.7497, 79.2911], [30.5625, 79.5753], [30.42, 79.33], [30.3322, 79.3153], [30.2878, 78.9786], [30.1453, 78.5978]], note: "Origin: Satopanth/Chaukhamba flank -> Vishnuprayag -> Nandaprayag -> Rudraprayag -> Devprayag." },
-        { name: "Bhagirathi River", color: "#0369a1", weight: 3.5, pts: [[30.9426, 79.1549], [30.73, 78.45], [30.3778, 78.4806], [30.1453, 78.5978]], note: "Origin: Gangotri Glacier -> Uttarkashi -> Tehri Dam -> Devprayag." },
-        { name: "Ganga River", color: "#1d4ed8", weight: 4.8, pts: [[30.1453, 78.5978], [29.945, 78.163]], note: "Formed at Devprayag (Alaknanda + Bhagirathi) -> enters plains at Haridwar." },
-        { name: "Dhauliganga", color: "#38bdf8", weight: 2.5, dash: "5 4", pts: [[30.92, 79.5917], [30.5625, 79.5753]], note: "Joins Alaknanda at Vishnuprayag (Chamoli)." },
-        { name: "Kali (Sharda) River", color: "#0d9488", weight: 3.3, pts: [[30.2328, 81.0286], [29.58, 80.22], [29.33, 80.10]], note: "Eastern border river along Pithoragarh & Champawat near Nepal." },
-        { name: "Saryu River", color: "#14b8a6", weight: 2.4, dash: "5 4", pts: [[29.85, 79.77], [29.5971, 79.6591], [29.33, 80.10]], note: "Flows through Bageshwar (Saryu-Gomti confluence) toward the Kali system." },
-        { name: "Ramganga (West)", color: "#0ea5e9", weight: 2.6, pts: [[30.42, 79.33], [30.15, 78.78], [29.538, 78.869]], note: "Passes through Pauri Garhwal & Jim Corbett National Park." }
-      ];
-
+      // Exact Unsimplified OSM Uttarakhand River Systems (multi-mirror Overpass + cache, clipped inside Uttarakhand)
       let exactRiversLoaded = false;
       let exactRiversLoading = false;
+      const RIVER_CACHE_KEY = "ukpcs_osm_rivers_v2";
 
-      function drawRiverFallback() {
+      function renderExactRiverElements(els) {
         RIVER_LINES_GROUP.clearLayers();
-        UK_RIVERS.forEach(function (rv) {
-          const line = L.polyline(rv.pts, {
-            color: rv.color,
-            weight: rv.weight,
-            opacity: 0.9,
-            smoothFactor: 1.5,
-            dashArray: rv.dash || null
+        const labeledNames = new Set();
+        els.forEach(function (el) {
+          if (!Array.isArray(el.geometry) || el.geometry.length < 2) return;
+          const name = (el.tags && el.tags.name) ? el.tags.name : "River";
+          const pts = el.geometry.map(function (g) { return [g.lat, g.lon]; });
+          const isMain = /ganga|ganges|alaknanda|bhagirathi|yamuna|sharda|kali/i.test(name);
+          const col = /ganga|ganges/i.test(name) ? "#1d4ed8"
+            : /alaknanda|bhagirathi/i.test(name) ? "#0284c7"
+            : /yamuna|tons/i.test(name) ? "#2563eb"
+            : /kali|sharda|saryu|gomti|gori/i.test(name) ? "#0d9488"
+            : "#0ea5e9";
+
+          const line = L.polyline(pts, {
+            pane: "ukRiverPane",
+            color: col,
+            weight: isMain ? 3.0 : 2.0,
+            opacity: 0.94,
+            smoothFactor: 0.35
           });
-          line.bindTooltip("<strong>" + rv.name + "</strong><br/>" + rv.note, { sticky: true });
+          line.bindTooltip("<strong>" + name + "</strong><br/>Full OpenStreetMap river geometry", { sticky: true });
           line.addTo(RIVER_LINES_GROUP);
-          const mid = rv.pts[Math.floor(rv.pts.length / 2)];
-          L.marker(mid, {
-            interactive: false,
-            icon: L.divIcon({
-              className: "",
-              html: '<span class="uk-river-label">' + rv.name + '</span>',
-              iconSize: [0, 0],
-              iconAnchor: [0, 0]
-            })
-          }).addTo(RIVER_LINES_GROUP);
+
+          const key = name.toLowerCase();
+          if (!labeledNames.has(key) && pts.length >= 6) {
+            labeledNames.add(key);
+            const mid = pts[Math.floor(pts.length / 2)];
+            L.marker(mid, {
+              interactive: false,
+              icon: L.divIcon({
+                className: "",
+                html: '<span class="uk-river-label">' + name + '</span>',
+                iconSize: [0, 0],
+                iconAnchor: [0, 0]
+              })
+            }).addTo(RIVER_LINES_GROUP);
+          }
         });
       }
 
       async function loadExactRiverLines() {
         if (exactRiversLoaded || exactRiversLoading) return;
         exactRiversLoading = true;
-        showToast("Loading exact river geometry from OpenStreetMap...");
-        const q = '[out:json][timeout:25];(way["waterway"="river"]["name"~"Alaknanda|Bhagirathi|Ganga|Ganges|Yamuna|Tons|Mandakini|Dhauliganga|Nandakini|Pindar|Sharda|Kali|Saryu|Gomti|Ramganga|Kosi|Bhilangna",i](28.70,77.55,31.48,81.05););out geom;';
+        // Try local cache first for instant unsimplified rivers
         try {
-          const res = await fetch("https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q));
-          if (!res.ok) throw new Error("Overpass HTTP " + res.status);
-          const data = await res.json();
-          const els = Array.isArray(data.elements) ? data.elements : [];
-          if (!els.length) throw new Error("No river ways returned");
+          const cached = JSON.parse(localStorage.getItem(RIVER_CACHE_KEY) || "null");
+          if (cached && Array.isArray(cached.elements) && cached.elements.length > 20 && (Date.now() - (cached.ts || 0)) < 7 * 86400000) {
+            renderExactRiverElements(cached.elements);
+            exactRiversLoaded = true;
+            exactRiversLoading = false;
+            showToast("Loaded full river geometry (" + cached.elements.length + " OSM segments).");
+            return;
+          }
+        } catch (e) {}
 
-          RIVER_LINES_GROUP.clearLayers();
-          const labeledNames = new Set();
-          els.forEach(function (el) {
-            if (!Array.isArray(el.geometry) || el.geometry.length < 2) return;
-            const name = (el.tags && el.tags.name) ? el.tags.name : "River";
-            const pts = el.geometry.map(function (g) { return [g.lat, g.lon]; });
-            const isMain = /ganga|ganges|alaknanda|bhagirathi|yamuna|sharda|kali/i.test(name);
-            const col = /ganga|ganges/i.test(name) ? "#1d4ed8"
-              : /alaknanda|bhagirathi/i.test(name) ? "#0284c7"
-              : /yamuna|tons/i.test(name) ? "#2563eb"
-              : /kali|sharda|saryu|gomti/i.test(name) ? "#0d9488"
-              : "#0ea5e9";
-
-            const line = L.polyline(pts, {
-              color: col,
-              weight: isMain ? 3.2 : 2.1,
-              opacity: 0.92,
-              smoothFactor: 1.0
+        showToast("Fetching full river geometry from OpenStreetMap...");
+        const q = '[out:json][timeout:30];(way["waterway"="river"]["name"~"Alaknanda|Bhagirathi|Ganga|Ganges|Yamuna|Tons|Mandakini|Dhauliganga|Nandakini|Pindar|Sharda|Kali|Saryu|Gomti|Ramganga|Kosi|Bhilangna|Gori|Song|Asan|Gaula",i](28.70,77.55,31.48,81.05););out geom;';
+        const mirrors = [
+          "https://overpass-api.de/api/interpreter",
+          "https://overpass.kumi.systems/api/interpreter",
+          "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+        ];
+        for (let i = 0; i < mirrors.length; i++) {
+          try {
+            const res = await fetch(mirrors[i], {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+              body: "data=" + encodeURIComponent(q)
             });
-            line.bindTooltip("<strong>" + name + "</strong><br/>Exact OSM waterway geometry", { sticky: true });
-            line.addTo(RIVER_LINES_GROUP);
-
-            const key = name.toLowerCase();
-            if (!labeledNames.has(key) && pts.length >= 6) {
-              labeledNames.add(key);
-              const mid = pts[Math.floor(pts.length / 2)];
-              L.marker(mid, {
-                interactive: false,
-                icon: L.divIcon({
-                  className: "",
-                  html: '<span class="uk-river-label">' + name + '</span>',
-                  iconSize: [0, 0],
-                  iconAnchor: [0, 0]
-                })
-              }).addTo(RIVER_LINES_GROUP);
-            }
-          });
-          exactRiversLoaded = true;
-          exactRiversLoading = false;
-          showToast("Exact river shapes loaded (" + els.length + " river segments)!");
-        } catch (err) {
-          exactRiversLoading = false;
-          drawRiverFallback();
-          showToast("Live river server busy — showing simplified river paths.");
+            if (!res.ok) continue;
+            const data = await res.json();
+            const els = Array.isArray(data.elements) ? data.elements : [];
+            if (!els.length) continue;
+            renderExactRiverElements(els);
+            try { localStorage.setItem(RIVER_CACHE_KEY, JSON.stringify({ ts: Date.now(), elements: els })); } catch (e) {}
+            exactRiversLoaded = true;
+            exactRiversLoading = false;
+            showToast("Full unsimplified rivers loaded (" + els.length + " OSM segments)!");
+            return;
+          } catch (e) {}
         }
+        exactRiversLoading = false;
+        showToast("OpenStreetMap river servers are temporarily busy. Toggle Rivers again to retry.");
       }
 
       function setRiverLinesVisible(on) {
@@ -3304,39 +3390,84 @@
         }
       }
 
-      const thematicStrip = document.getElementById("thematicStrip");
-      const thematicCard = document.getElementById("thematicCard");
-      const thematicCardTitle = document.getElementById("thematicCardTitle");
-      const thematicCardBody = document.getElementById("thematicCardBody");
-
-      THEMATIC_TOPICS.forEach(function (t) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "topic-pill";
-        b.textContent = t.label;
-        b.setAttribute("data-tid", t.id);
-        b.addEventListener("click", function () {
-          document.querySelectorAll("#thematicStrip .topic-pill").forEach(function (x) { x.classList.toggle("active", x === b); });
-          thematicCardTitle.textContent = t.title;
-          thematicCardBody.innerHTML = t.html;
-          thematicCard.classList.add("open");
-          floatingInfoCard.classList.remove("open");
-          if (t.basemap && typeof switchBasemap === "function") switchBasemap(t.basemap);
-          if (t.layers) { state.layers = Object.assign({}, t.layers); syncLayerInputs(); renderMarkersAndDirectory(); }
-          renderExtraPins(t.id);
-          setRiverLinesVisible(t.id === "t4" || t.id === "t5");
-          map.flyTo(DEFAULT_VIEW.center, 8, { duration: 0.45 });
-        });
-        thematicStrip.appendChild(b);
-      });
-
-      document.getElementById("closeThematicCardBtn").addEventListener("click", function () {
-        thematicCard.classList.remove("open");
+      // Render every individually toggled extra layer with its own distinct SVG symbol & color
+      function renderAllExtraLayers() {
         EXTRA_LAYER_MARKERS.clearLayers();
-        document.querySelectorAll("#thematicStrip .topic-pill").forEach(function (x) { x.classList.remove("active"); });
+        const ex = state.extraLayers;
+
+        if (ex.borders) {
+          LOCATIONS.filter(function (l) { return l.category === "district" && l.intlBorder !== "None"; }).forEach(function (d) {
+            addSymPin(d.lat, d.lng, "border", "#d97706", d.name + " (" + d.intlBorder + ")");
+          });
+        }
+        if (ex.passes) {
+          addSymPin(30.2328, 81.0286, "pass", "#ea580c", "Lipulekh Pass (5,110–5,334 m)");
+        }
+        if (ex.lakes) {
+          addSymPin(29.3864, 79.4589, "lake", "#2563eb", "Naini Lake");
+          addSymPin(29.3417, 79.5500, "lake", "#2563eb", "Bhimtal Lake (1,370 m)");
+          addSymPin(29.3483, 79.5317, "lake", "#2563eb", "Sattal (7 Lakes)");
+          addSymPin(29.3219, 79.5833, "lake", "#2563eb", "Naukuchiatal (Deepest)");
+        }
+        if (ex.airports) {
+          addSymPin(30.1897, 78.1803, "airport", "#1d4ed8", "Jolly Grant Airport (DED)");
+          addSymPin(29.0322, 79.4742, "airport", "#1d4ed8", "Pantnagar Airport (PGH)");
+        }
+        if (ex.census) {
+          Object.keys(CENSUS_2011).forEach(function (id) {
+            const loc = LOCATIONS.find(function (l) { return l.id === id; });
+            if (!loc) return;
+            const c = CENSUS_2011[id];
+            L.marker([loc.lat, loc.lng], {
+              icon: L.divIcon({
+                className: "",
+                html: "<div style='background:rgba(15,23,42,0.90);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;border:1px solid #fff;'>" + loc.name + ": " + c.lit + " | SR " + c.sr + "</div>",
+                iconSize: [120, 20],
+                iconAnchor: [60, 10]
+              })
+            }).addTo(EXTRA_LAYER_MARKERS);
+          });
+        }
+        if (ex.tribes) {
+          addSymPin(29.0455, 79.3689, "tribe", "#b45309", "Tharu & Buksa (US Nagar)");
+          addSymPin(30.33, 78.06, "tribe", "#b45309", "Jaunsari (Dehradun)");
+          addSymPin(30.42, 79.33, "tribe", "#b45309", "Bhotia (Chamoli)");
+          addSymPin(29.58, 80.22, "tribe", "#b45309", "Bhotia & Raji PVTG (Pithoragarh)");
+        }
+        if (ex.heritage) {
+          addSymPin(29.85, 79.77, "heritage", "#a16207", "Baijnath & Bagnath Temples");
+          addSymPin(29.33, 80.10, "heritage", "#a16207", "Banasur Ka Kila");
+          addSymPin(29.945, 78.163, "heritage", "#a16207", "Har Ki Pauri");
+        }
+        if (ex.freedom) {
+          addSymPin(29.85, 79.77, "freedom", "#be123c", "Coolie-Begar 1921 (Bageshwar)");
+          addSymPin(29.5971, 79.6591, "freedom", "#be123c", "Shakti / Almora Akhbar");
+        }
+        if (ex.gi) {
+          addSymPin(29.58, 80.22, "gi", "#059669", "Munsyari Razma & Bhotia Dann");
+          addSymPin(29.5971, 79.6591, "gi", "#059669", "Almora Lakhori Mirchi & Tamta");
+          addSymPin(29.3919, 79.4542, "gi", "#059669", "Nainital Mombatti & Aipan");
+          addSymPin(30.42, 79.33, "gi", "#059669", "Chamoli Wooden Ramman Mask");
+        }
+        updateActiveLayerCount();
+      }
+
+      document.querySelectorAll("[data-extra-layer]").forEach(function (inp) {
+        inp.addEventListener("change", function () {
+          state.extraLayers[inp.getAttribute("data-extra-layer")] = inp.checked;
+          renderAllExtraLayers();
+        });
       });
 
-      
+      if (drawerRiverCheck) {
+        drawerRiverCheck.addEventListener("change", function () { updateActiveLayerCount(); });
+      }
+      if (document.getElementById("closeThematicCardBtn")) {
+        document.getElementById("closeThematicCardBtn").addEventListener("click", function () {
+          document.getElementById("thematicCard").classList.remove("open");
+        });
+      }
+
       window.addEventListener("resize", function () { map.invalidateSize(); });
       window.addEventListener("orientationchange", function () { setTimeout(function () { map.invalidateSize(); }, 200); });
 
@@ -3346,7 +3477,7 @@
       renderMarkersAndDirectory();
       document.getElementById("pillName").textContent = "Select a district";
       document.getElementById("pillMeta").textContent = "(Open Layers to show pins)";
-      document.getElementById("crumbPlace").textContent = "Overview";
+      
     })();
   </script>
 </body>
