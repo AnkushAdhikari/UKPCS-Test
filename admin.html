@@ -605,6 +605,43 @@
         </div>
       </section>
 
+
+      <!-- ==================== MAP ATLAS 1-DEVICE ACCESS KEYS ==================== -->
+      <section class="adm-card" style="margin-top:1.25rem;" id="mapKeysSection">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <h2 style="margin:0;font-size:1.08rem;">Map Atlas Access Keys (1-Device Lock)</h2>
+            <p style="margin:0.2rem 0 0;font-size:0.8rem;color:var(--muted);">Each key locks automatically to the first device that uses it. Create unlimited keys, reset a device, or delete any key to revoke access.</p>
+          </div>
+          <button type="button" id="mkRefreshBtn" class="adm-btn">Refresh Keys</button>
+        </div>
+
+        <form id="mkCreateForm" style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;margin-bottom:0.9rem;">
+          <input type="text" id="mkCodeInput" class="ff-ctrl" placeholder="Key code (e.g. UKMAP-7A3F-9K2B)" style="flex:1 1 200px;max-width:250px;" required />
+          <button type="button" id="mkGenBtn" class="adm-btn">Generate Random</button>
+          <input type="text" id="mkLabelInput" class="ff-ctrl" placeholder="Student name / note (optional)" style="flex:1 1 200px;max-width:260px;" />
+          <button type="submit" id="mkCreateBtn" class="adm-btn adm-btn-primary">+ Create Key</button>
+          <span id="mkStatusMsg" style="font-size:0.8rem;font-weight:700;"></span>
+        </form>
+
+        <div style="overflow-x:auto;max-height:380px;overflow-y:auto;">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th>Key Code</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Bound Device</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="mkTableBody">
+              <tr><td colspan="5" style="color:var(--muted);">Loading map keys...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </main>
 
     <footer class="adm-footer">
@@ -863,6 +900,7 @@
           gateEl.classList.add("hidden");
           shellEl.classList.remove("hidden");
           loadDashboardData();
+          loadMapKeys();
         }
       });
     });
@@ -884,6 +922,7 @@
         gateEl.classList.add("hidden");
         shellEl.classList.remove("hidden");
         await loadDashboardData();
+        loadMapKeys();
       } catch (err) {
         gateErr.textContent = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password"
           ? "Invalid owner passkey."
@@ -1200,6 +1239,111 @@
         document.getElementById("ffAnalyticsLine").textContent = "Moderation error: " + err.message;
       }
     }
+  
+    /* ==================== MAP ATLAS 1-DEVICE ACCESS KEYS MANAGER ==================== */
+    function generateRandomMapKey() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const seg = () => Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      return `UKMAP-${seg()}-${seg()}`;
+    }
+
+    async function loadMapKeys() {
+      const tbody = document.getElementById("mkTableBody");
+      if (!tbody || !fb?.db || !fsSdk) return;
+      tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Loading keys...</td></tr>`;
+      try {
+        const snap = await fsSdk.getDocs(fsSdk.collection(fb.db, "map_keys"));
+        const rows = [];
+        snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">No map keys created yet. Use "+ Create Key" above.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.map((k) => {
+          const bound = Boolean(k.deviceId);
+          const statusPill = bound
+            ? `<span class="adm-pill adm-pill-hid">Bound (1 Device)</span>`
+            : `<span class="adm-pill adm-pill-pub">Available</span>`;
+          const devInfo = bound
+            ? `${esc(k.deviceInfo || "Device")} · <code style="font-size:0.72rem;">${esc(String(k.deviceId).slice(0, 8))}</code>`
+            : `<span style="color:var(--muted);">Not claimed yet</span>`;
+          return `
+            <tr>
+              <td><code style="font-weight:800;font-size:0.84rem;">${esc(k.code || k.id)}</code></td>
+              <td>${esc(k.label || "--")}</td>
+              <td>${statusPill}</td>
+              <td>${devInfo}</td>
+              <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                <button type="button" class="adm-btn" data-mk-copy="${esc(k.code || k.id)}">Copy</button>
+                ${bound ? `<button type="button" class="adm-btn" data-mk-reset="${esc(k.id)}">Reset Device</button>` : ""}
+                <button type="button" class="adm-btn" style="color:#dc2626;" data-mk-del="${esc(k.id)}">Delete</button>
+              </td>
+            </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll("[data-mk-copy]").forEach((b) => {
+          b.onclick = () => {
+            navigator.clipboard?.writeText(b.dataset.mkCopy).catch(() => {});
+            const m = document.getElementById("mkStatusMsg");
+            m.style.color = "#15803d";
+            m.textContent = `Copied ${b.dataset.mkCopy}`;
+          };
+        });
+        tbody.querySelectorAll("[data-mk-reset]").forEach((b) => {
+          b.onclick = async () => {
+            await fsSdk.updateDoc(fsSdk.doc(fb.db, "map_keys", b.dataset.mkReset), {
+              deviceId: null, deviceInfo: null, claimedByUid: null, claimedAt: null
+            });
+            loadMapKeys();
+          };
+        });
+        tbody.querySelectorAll("[data-mk-del]").forEach((b) => {
+          b.onclick = async () => {
+            await fsSdk.deleteDoc(fsSdk.doc(fb.db, "map_keys", b.dataset.mkDel));
+            loadMapKeys();
+          };
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Error: ${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    document.getElementById("mkGenBtn").onclick = () => {
+      document.getElementById("mkCodeInput").value = generateRandomMapKey();
+    };
+    document.getElementById("mkRefreshBtn").onclick = loadMapKeys;
+    document.getElementById("mkCreateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = document.getElementById("mkCodeInput").value.trim();
+      const label = document.getElementById("mkLabelInput").value.trim();
+      const msg = document.getElementById("mkStatusMsg");
+      if (!raw) return;
+      const docId = raw.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      if (docId.length < 4) { msg.style.color = "#dc2626"; msg.textContent = "Key must be at least 4 letters/numbers."; return; }
+      try {
+        await fsSdk.setDoc(fsSdk.doc(fb.db, "map_keys", docId), {
+          code: raw,
+          label: label || "",
+          active: true,
+          deviceId: null,
+          deviceInfo: null,
+          claimedByUid: null,
+          claimedAt: null,
+          createdAt: fsSdk.serverTimestamp(),
+        });
+        document.getElementById("mkCodeInput").value = "";
+        document.getElementById("mkLabelInput").value = "";
+        msg.style.color = "#15803d";
+        msg.textContent = `Created key: ${raw}`;
+        await loadMapKeys();
+      } catch (err) {
+        msg.style.color = "#dc2626";
+        msg.textContent = err.message;
+      }
+    });
+
   </script>
 </body>
 </html>
