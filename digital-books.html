@@ -710,7 +710,8 @@
 <div id="readerModal" class="reader-modal hidden" role="dialog" aria-modal="true" aria-label="Full Screen PDF Reader">
   <!-- Minimal Floating Corner Controls -->
   <div class="fs-float-controls">
-    <span class="fs-page-badge" id="fsPageBadge">1 / 1</span>
+    <span class="fs-page-badge" id="fsPageBadge" title="Click to jump to page" style="cursor:pointer;">1 / 1</span>
+    <button type="button" class="fs-pill-btn" id="nativeModePill" title="Fast browser native PDF view">Fast View</button>
     <button type="button" class="fs-pill-btn" id="zoomOutBtn" title="Zoom Out">-</button>
     <button type="button" class="fs-pill-btn" id="zoomInBtn" title="Zoom In">+</button>
     <button type="button" class="fs-pill-btn is-exit" id="readerCloseBtn" aria-label="Close full screen">
@@ -720,7 +721,8 @@
 
   <div id="pdfLoader" class="pdf-loader hidden">
     <div class="pdf-spinner" aria-hidden="true"></div>
-    <span>Opening HD PDF...</span>
+    <span id="pdfLoaderText">Opening PDF...</span>
+    <button type="button" id="switchNativeBtn" class="fs-pill-btn" style="margin-top:6px;border:1px solid rgba(15,23,42,0.18);background:#f8fafc;color:#0f172a;padding:0 14px;">Switch to Instant Native View</button>
   </div>
 
   <!-- Full-Screen Single-Page Stage -->
@@ -1476,7 +1478,7 @@
     const cssScale = Math.max(0.5, (targetW / baseVp.width) * reader.zoom);
 
     // Render at 2x–3x Retina pixel density for razor-sharp PDF text
-    const pixelRatio = Math.min(3, Math.max(window.devicePixelRatio || 1, 2));
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
     const cssVp = pdfPage.getViewport({ scale: cssScale });
     const renderVp = pdfPage.getViewport({ scale: cssScale * pixelRatio });
 
@@ -1530,11 +1532,24 @@
     normalWrap.innerHTML = "";
     document.getElementById("fsPageBadge").textContent = `1 / ${reader.totalPages}`;
 
+    const frag = document.createDocumentFragment();
     const cards = [];
     for (let p = 1; p <= reader.totalPages; p++) {
       const card = document.createElement("div");
       card.className = "normal-page-card";
       card.dataset.pnum = String(p);
+      card.style.minHeight = "620px";
+      card.style.width = "min(920px, calc(100vw - 24px))";
+      card.innerHTML = `<div style="font-size:12px;font-weight:700;color:#64748b;">Page ${p}</div>`;
+      frag.appendChild(card);
+      cards.push(card);
+    }
+    normalWrap.appendChild(frag);
+
+    async function ensureRendered(card) {
+      if (!card || card.dataset.rendered === "1") return;
+      card.dataset.rendered = "1";
+      const pNum = Number(card.dataset.pnum);
       card.innerHTML = `
         <div class="page-box">
           <canvas class="page-canvas"></canvas>
@@ -1542,14 +1557,8 @@
           <canvas class="fx-canvas"></canvas>
         </div>
       `;
-      normalWrap.appendChild(card);
-      cards.push(card);
-    }
-
-    async function ensureRendered(card) {
-      if (!card || card.dataset.rendered === "1") return;
-      card.dataset.rendered = "1";
-      const pNum = Number(card.dataset.pnum);
+      card.style.minHeight = "";
+      card.style.width = "";
       const pc = card.querySelector(".page-canvas");
       const ic = card.querySelector(".ink-canvas");
       const fc = card.querySelector(".fx-canvas");
@@ -1557,11 +1566,12 @@
       await renderPdfPageHiDPI(pNum, pc, ic, fc);
     }
 
-    // Render Page 1 immediately (await) so content appears right away, then pre-render Page 2
+    // Render ONLY Page 1 immediately, hide loader right away, then pre-render Page 2 in background
     if (cards[0]) await ensureRendered(cards[0]);
-    if (cards[1]) ensureRendered(cards[1]);
+    document.getElementById("pdfLoader").classList.add("hidden");
+    if (cards[1]) setTimeout(() => ensureRendered(cards[1]), 120);
 
-    // Observe all pages with viewport root (reliable across fullscreen transitions & mobile)
+    // Observe pages with tight 350px margin so browser only decodes nearby pages
     reader.lazyObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
@@ -1571,7 +1581,7 @@
         document.getElementById("fsPageBadge").textContent = `${pNum} / ${reader.totalPages}`;
         ensureRendered(card);
       });
-    }, { root: null, rootMargin: "900px 0px" });
+    }, { root: null, rootMargin: "350px 0px" });
 
     cards.forEach(c => reader.lazyObserver.observe(c));
   }
@@ -1607,18 +1617,38 @@
       modal.requestFullscreen().catch(() => {});
     }
 
+    if (!window._ukpcsPdfCache) window._ukpcsPdfCache = new Map();
+    const loaderTxt = document.getElementById("pdfLoaderText");
+    if (loaderTxt) loaderTxt.textContent = "Opening PDF...";
+
     const ready = await waitForPdfJs();
     if (ready) {
       try {
         window.pdfjsLib.GlobalWorkerOptions.workerSrc =
           "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-        reader.pdfDoc = await window.pdfjsLib.getDocument({
-          url: book.pdfUrl,
-          cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
-          cMapPacked: true,
-          disableAutoFetch: true,
-          rangeChunkSize: 65536
-        }).promise;
+        if (window._ukpcsPdfCache.has(book.pdfUrl)) {
+          reader.pdfDoc = window._ukpcsPdfCache.get(book.pdfUrl);
+        } else {
+          const loadingTask = window.pdfjsLib.getDocument({
+            url: book.pdfUrl,
+            cMapUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",
+            cMapPacked: true,
+            disableAutoFetch: true,
+            disableStream: false,
+            rangeChunkSize: 131072
+          });
+          loadingTask.onProgress = (prog) => {
+            if (!loaderTxt) return;
+            if (prog.total > 0) {
+              const pct = Math.min(99, Math.round((prog.loaded / prog.total) * 100));
+              loaderTxt.textContent = `Loading PDF... ${pct}% (${(prog.loaded / 1048576).toFixed(1)} MB)`;
+            } else if (prog.loaded > 0) {
+              loaderTxt.textContent = `Streaming PDF... ${(prog.loaded / 1048576).toFixed(1)} MB`;
+            }
+          };
+          reader.pdfDoc = await loadingTask.promise;
+          window._ukpcsPdfCache.set(book.pdfUrl, reader.pdfDoc);
+        }
         reader.totalPages = reader.pdfDoc.numPages;
       } catch (err) {
         const msg = String(err?.message || err || "");
@@ -1849,6 +1879,22 @@
   };
 
   document.getElementById("readerCloseBtn").onclick = closeReader;
+  function enableNativeFastView() {
+    if (!reader.book) return;
+    reader.useIframeFallback = !reader.useIframeFallback;
+    document.getElementById("pdfLoader").classList.add("hidden");
+    const pill = document.getElementById("nativeModePill");
+    if (pill) pill.textContent = reader.useIframeFallback ? "Draw View" : "Fast View";
+    renderCurrentView();
+  }
+  document.getElementById("switchNativeBtn").onclick = () => {
+    reader.useIframeFallback = true;
+    document.getElementById("pdfLoader").classList.add("hidden");
+    const pill = document.getElementById("nativeModePill");
+    if (pill) pill.textContent = "Draw View";
+    renderCurrentView();
+  };
+  document.getElementById("nativeModePill").onclick = enableNativeFastView;
   document.getElementById("zoomOutBtn").onclick = () => { reader.zoom = Math.max(0.7, Number((reader.zoom - 0.15).toFixed(2))); renderCurrentView(); };
   document.getElementById("zoomInBtn").onclick = () => { reader.zoom = Math.min(2.0, Number((reader.zoom + 0.15).toFixed(2))); renderCurrentView(); };
 

@@ -86,7 +86,7 @@
       <div class="topbar">
         <div>
           <div class="welcome-small">UKPSC Upper PCS &bull; GS Paper I</div>
-          <div class="welcome-name" id="welcomeUser">Hey, Ankush Adhikari</div>
+          <div class="welcome-name" id="welcomeUser">Hey, Aspirant</div>
         </div>
         <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
           <div class="exam-pill" id="countdownPill">
@@ -213,6 +213,7 @@
 
 <script type="module">
   import { loadManifest } from "./js/data.js";
+  import { waitForAuth } from "./js/cloud.js";
   import { getHistory, getMockBests, getUsedQuestionIds } from "./js/storage.js";
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
@@ -242,11 +243,40 @@
     requestAnimationFrame(step);
   }
 
-  const user = JSON.parse(localStorage.getItem("ukpcs_user_v1") || "null");
-  if (user?.name) {
-    document.getElementById("welcomeUser").textContent = `Hey, ${user.name}`;
-    document.getElementById("navUser").textContent = user.name;
+  function applyUserGreeting(name) {
+    const clean = (name || "").trim();
+    if (!clean) return;
+    document.getElementById("welcomeUser").textContent = `Hey, ${clean}`;
+    document.getElementById("navUser").textContent = clean;
   }
+
+  const cachedUser = JSON.parse(localStorage.getItem("ukpcs_user_v1") || "null");
+  if (cachedUser?.displayName || cachedUser?.name) {
+    applyUserGreeting(cachedUser.displayName || cachedUser.name);
+  }
+
+  waitForAuth().then((authUser) => {
+    if (!authUser) {
+      document.getElementById("welcomeUser").textContent = "Hey, Aspirant";
+      document.getElementById("navUser").textContent = "Sign In";
+      return;
+    }
+    const local = JSON.parse(localStorage.getItem("ukpcs_user_v1") || "null");
+    const sameUid = local && local.uid === authUser.uid;
+    const liveName = (sameUid && (local.displayName || local.name))
+      || authUser.displayName
+      || (authUser.email ? authUser.email.split("@")[0] : "Aspirant");
+    applyUserGreeting(liveName);
+    try {
+      localStorage.setItem("ukpcs_user_v1", JSON.stringify({
+        ...(sameUid ? local : {}),
+        uid: authUser.uid,
+        name: liveName,
+        displayName: liveName,
+        email: authUser.email || ""
+      }));
+    } catch {}
+  }).catch(() => {});
   const daysLeft = Math.max(0, Math.ceil((new Date("2027-07-04T09:30:00+05:30") - new Date()) / 86400000));
   document.querySelector("#countdownPill span").textContent = `${daysLeft} days to Prelims`;
 
