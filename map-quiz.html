@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Uttarakhand Map Quiz &amp; Timed Test | UKPCS Test Mocks</title>
-  <meta name="description" content="Practice Uttarakhand geography for UKPCS with interactive map quizzes, 50 verified questions on districts, rivers, passes, lakes, and parks, plus a timed mock test with mistake review." />
+  <meta name="description" content="Practice Uttarakhand geography for UKPCS with interactive map quizzes, more than 1,000 questions on districts, rivers, passes, lakes, glaciers, parks, history and temples, plus a timed mock test with mistake review." />
   <link rel="icon" type="image/png" href="./logo.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Uttarakhand Map Quiz &amp; Timed Test | UKPCS Test Mocks" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <style>
     :root {
       --bg: #eef2ff;
@@ -184,7 +184,7 @@
     .mq-progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.22s ease; }
 
     /* Clickable Numbered Question Palette (accessible 36px+ / 44px touch targets) */
-    .mq-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mq-palette { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; max-height: 122px; overflow-y: auto; }
     .mq-pal-dot {
       min-width: 36px; height: 36px; border-radius: var(--r-sm); font-family: inherit;
       font-size: 12px; font-weight: 800; cursor: pointer;
@@ -273,11 +273,14 @@
     }
     .mq-zoom button:hover { background: var(--surface-2); }
 
-    /* Map Pins with 44x44px Thumb-Friendly Hitbox */
+    /* Map pins: 34px touch area, kept 34px apart by spreadPins */
     .uk-pin-hit {
-      width: 44px; height: 44px; transform: translate(-22px, -22px);
+      width: 34px; height: 34px; border-radius: 50%; transform: translate(-17px, -17px);
       display: flex; align-items: center; justify-content: center; position: relative;
     }
+    .uk-pin-lead { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+    .uk-pin-lead line { stroke: #0f172a; stroke-width: 1.5; }
+    .uk-pin-lead circle { fill: #0f172a; stroke: #fff; stroke-width: 1; }
     .uk-sym-badge {
       width: 22px; height: 22px; border-radius: 50%; background: #fff;
       border: 2.5px solid var(--sym-color, #5b63f6);
@@ -286,12 +289,6 @@
     }
     .uk-pin-hit.staged .uk-sym-badge { transform: scale(1.26); border-color: #5b63f6; box-shadow: 0 0 0 5px rgba(91, 99, 246, 0.28); }
     .uk-pin-hit.name-target .uk-sym-badge { transform: scale(1.3); border-color: #f59e0b; box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.35); }
-    .uk-sym-label {
-      position: absolute; left: 36px; top: 50%; transform: translateY(-50%);
-      background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border-radius: 6px; white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.75);
-      pointer-events: none;
-    }
 
     /* Report Error Modal */
     .mq-modal-bg {
@@ -319,7 +316,6 @@
     .mq-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 900px) {
-      * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
       .mq-split { flex-direction: column; }
       .mq-left { width: 100%; flex: 0 0 50%; height: 50%; border-right: 0; border-bottom: 1px solid var(--border); }
       .mq-left-body { padding: 12px 14px 14px; }
@@ -331,9 +327,141 @@
       .mq-review-summary { grid-template-columns: repeat(2, 1fr); }
       .mq-back span { display: none; }
     }
+    @media (max-width: 760px) {
+      /* the mode tabs had no room left beside the buttons, so they get their own row */
+      .mq-topbar { height: auto; flex: 0 0 auto; flex-wrap: wrap; padding: 6px 12px; }
+      .mq-utils { margin-left: auto; }
+      .mq-tabs-wrap { order: 3; flex: 1 0 100%; justify-content: flex-start; }
+      .mq-split { height: auto; min-height: 0; }
+    }
+
+    /* ---------- Glass design ---------- */
+    :root {
+      --glass: rgba(255, 255, 255, 0.60); --glass-in: rgba(255, 255, 255, 0.58); --glass-line: rgba(255, 255, 255, 0.9); --edge: rgba(51, 65, 85, 0.14);
+      --surface-2: rgba(255, 255, 255, 0.62); --border: rgba(30, 41, 59, 0.15); --muted: #3b4663; --primary: #4f46e5; --error: #b91c1c;
+      --sky: linear-gradient(175deg, #f3f5f8 0%, #e6e9ee 55%, #d5dae2 100%);
+      --r1: #b3bcca; --r2: #929daf; --r3: #738095; --glass-shadow: 0 18px 44px rgba(30, 41, 59, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --go: linear-gradient(120deg, #4f46e5, #5b50ec);
+    }
+    html[data-theme="dark"], body.dark-mode {
+      --glass: rgba(30, 35, 45, 0.62); --glass-in: rgba(255, 255, 255, 0.07); --glass-line: rgba(255, 255, 255, 0.20); --edge: rgba(255, 255, 255, 0.16);
+      --surface-2: rgba(255, 255, 255, 0.08); --border: rgba(199, 210, 254, 0.20); --muted: #b9c3de; --primary: #a5b4fc; --error: #fca5a5;
+      --sky: linear-gradient(175deg, #0b0d12 0%, #14181f 55%, #1d222b 100%);
+      --r1: #2b313c; --r2: #20252e; --r3: #161a21; --glass-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .gl-scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--sky); pointer-events: none; }
+    .gl-scene svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 46%; }
+    .gl-scene .r1 { fill: var(--r1); opacity: 0.55; } .gl-scene .r2 { fill: var(--r2); opacity: 0.6; } .gl-scene .r3 { fill: var(--r3); opacity: 0.75; } .gl-scene .snow { fill: #fff; opacity: 0.85; }
+    .gl-orb { position: absolute; border-radius: 50%; }
+    .gl-orb.a { width: 46vmax; height: 46vmax; left: -12vmax; top: -16vmax; background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent 68%); }
+    .gl-orb.b { width: 38vmax; height: 38vmax; left: 30%; top: 24%; background: radial-gradient(circle, rgba(148, 163, 184, 0.28), transparent 68%); }
+    .gl-orb.c { width: 40vmax; height: 40vmax; right: -10vmax; top: -10vmax; background: radial-gradient(circle, rgba(255, 255, 255, 0.8), transparent 68%); }
+    html[data-theme="dark"] .gl-orb { opacity: 0.09; }
+    html[data-theme="dark"] .gl-scene .snow { opacity: 0.22; }
+    .mq-lock-gate { background: transparent; }
+    .mq-shell { position: relative; z-index: 1; padding: 12px; gap: 12px; }
+    .mq-topbar, .mq-left, .mq-right, .mq-lock-card, .mq-modal {
+      background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: blur(20px) saturate(120%); backdrop-filter: blur(20px) saturate(120%);
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --glass: rgba(255, 255, 255, 0.90); } html[data-theme="dark"], body.dark-mode { --glass: rgba(24, 28, 37, 0.95); } }
+    @media (prefers-reduced-transparency: reduce) { :root { --glass: #f7f8fa; } html[data-theme="dark"], body.dark-mode { --glass: #181c25; } }
+    .mq-topbar { border-radius: 20px; height: 60px; flex-basis: 60px; }
+    .mq-split { height: auto; min-height: 0; gap: 12px; }
+    .mq-left, .mq-right { flex: 1 1 0; width: auto; border-radius: 26px; overflow: hidden; }
+    .mq-right { background: rgba(255, 255, 255, 0.26); }
+    html[data-theme="dark"] .mq-right { background: rgba(30, 35, 45, 0.40); }
+    #quizMap, .leaflet-container { background: transparent !important; }
+    .mq-modal, .mq-lock-card { border-radius: 24px; background: var(--glass); }
+    .mq-modal { background: rgba(255, 255, 255, 0.92); } html[data-theme="dark"] .mq-modal { background: rgba(26, 31, 40, 0.96); }
+    .mq-tab { border-radius: 14px; } .mq-tab svg, .mq-chip svg { flex: none; }
+    .mq-tab.active { color: #fff; background: var(--go); border-color: transparent; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28); }
+    .mq-badge.green { background: #047857; }
+    .mq-btn, .mq-back, .mq-logo-pill { border-radius: 14px; background: var(--surface-2); border-color: var(--glass-line); }
+    .mq-btn { transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .mq-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .mq-btn.primary { background: var(--go); color: #fff; border-color: rgba(255, 255, 255, 0.35); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+    .mq-btn.primary:disabled { opacity: 1; background: var(--surface-2); color: var(--muted); box-shadow: none; }
+    .mq-btn:focus-visible, .mq-chip:focus-visible, .mq-tab:focus-visible, .mq-choice-btn:focus-visible, .mq-pal-dot:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .mq-footer { background: var(--glass-in); border-top-color: var(--glass-line); }
+    .mq-zoom { background: var(--glass); border-color: var(--glass-line); border-radius: 18px; }
+    .mq-zoom button { border-radius: 14px; }
+
+    .mq-chip, .mq-btn:not(.primary), .mq-back, .mq-logo-pill, .mq-pill, .mq-pal-dot, .gl-ask, .gl-rank, .mq-stat-box, .mq-weak-box, .mq-choice-btn, .mq-drag, .mq-drop { border-color: var(--edge); }
+
+    /* setup screen */
+    .gl-hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .mq-start h1 { font-size: 30px; line-height: 1.12; letter-spacing: -0.02em; }
+    .gl-ring { flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(#4f46e5 calc(var(--p) * 1%), var(--border) 0); -webkit-mask: none; position: relative; }
+    .gl-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fbfaff; } html[data-theme="dark"] .gl-ring::before { background: #232834; }
+    .gl-ring span { position: relative; font: 800 17px/1.05 "Plus Jakarta Sans", sans-serif; } .gl-ring small { display: block; font: 600 10.5px/1.3 "Inter", sans-serif; color: var(--muted); }
+    .mq-field-label { text-transform: none; letter-spacing: 0; font-size: 13.5px; }
+    #mqTopicChips { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 9px; }
+    .mq-chip { background: var(--glass-in); border-color: var(--edge); border-radius: 14px; }
+    #mqTopicChips .mq-chip { display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 2px 10px; text-align: left; padding: 9px 11px; min-height: 60px; border-radius: 18px; transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    #mqTopicChips .mq-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(30, 41, 59, 0.15); }
+    .gl-ico { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--c) 72%, #fff), var(--c)); box-shadow: 0 5px 12px color-mix(in srgb, var(--c) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+    .gl-t { min-width: 0; font-size: 13px; line-height: 1.22; } .gl-t small { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .gl-bar { display: block; height: 4px; margin-top: 4px; border-radius: 9px; background: var(--border); overflow: hidden; } .gl-bar i { display: block; height: 100%; border-radius: 9px; background: var(--c); }
+    .mq-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--text); box-shadow: 0 0 0 1px var(--primary); }
+    #mqCountChips .active, #mqTimeChips .active { background: var(--go); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25); }
+
+    /* the climb: the bar fills a mountain trail as you answer */
+    .mq-progress-track { height: 40px; flex: none; border: 0; border-radius: 0; background: rgba(79, 70, 229, 0.20); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V34L30 30 52 33 84 24 104 28 140 17 160 22 196 13 214 19 246 11 266 17 300 7 318 13 346 3 366 9 386 1 400 6V40Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V34L30 30 52 33 84 24 104 28 140 17 160 22 196 13 214 19 246 11 266 17 300 7 318 13 346 3 366 9 386 1 400 6V40Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat; }
+    html[data-theme="dark"] .mq-progress-track { background: rgba(165, 180, 252, 0.26); }
+    .mq-progress-fill { background: linear-gradient(90deg, #818cf8, #4f46e5); transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .mq-pill { background: var(--glass-in); border-color: var(--edge); }
+    .gl-streak { display: none; color: #9a3412; background: rgba(255, 237, 213, 0.85); } .gl-streak.on { display: inline-flex; }
+    .mq-pal-dot { border-radius: 12px; background: var(--glass-in); border-color: var(--edge); }
+    .mq-pal-dot.done { background: #4f46e5; border-color: #4f46e5; } .mq-pal-dot.ok { background: #047857; border-color: #047857; } .mq-pal-dot.bad { background: #b91c1c; border-color: #b91c1c; }
+    .mq-pal-dot.current { box-shadow: 0 0 0 3px var(--primary-soft); }
+    .gl-ask { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border-radius: 20px; background: var(--glass-in); border: 1px solid var(--edge); }
+    .gl-ask .gl-ico { flex: none; width: 46px; height: 46px; border-radius: 15px; } .gl-ask .gl-ico:empty { display: none; }
+    .mq-prompt { margin: 0; align-self: center; font-size: 21px; text-wrap: pretty; }
+    .mq-choice-btn, .mq-drag, .mq-drop { background: var(--glass-in); border-color: var(--edge); border-radius: 16px; }
+    .mq-choice-btn.correct { color: #065f46; background: rgba(16, 185, 129, 0.24); } html[data-theme="dark"] .mq-choice-btn.correct { color: #a7f3d0; }
+    .mq-choice-btn:disabled { opacity: 1; }
+    .mq-feedback { border-radius: 20px; animation: glUp 0.35s ease both; } .mq-feedback.correct { background: rgba(167, 243, 208, 0.55); } .mq-feedback.wrong { background: rgba(254, 205, 211, 0.60); }
+    html[data-theme="dark"] .mq-feedback.correct { background: rgba(16, 185, 129, 0.20); } html[data-theme="dark"] .mq-feedback.wrong { background: rgba(244, 63, 94, 0.20); }
+    .mq-proof-bar a { color: var(--primary); }
+    .mq-stat-box, .mq-weak-box, .mq-mistake-card { border-radius: 18px; background: var(--glass-in); border-color: var(--edge); }
+    .mq-review-summary { --success: #047857; } html[data-theme="dark"] .mq-review-summary { --success: #6ee7b7; }
+    .gl-rank { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 22px; background: var(--glass-in); border: 1px solid var(--edge); }
+    .gl-rank b { display: block; font: 800 22px/1.2 "Plus Jakarta Sans", sans-serif; } .gl-rank em { font-style: normal; font-size: 13.5px; color: var(--muted); }
+    @keyframes glUp { from { transform: translateY(10px); opacity: 0; } }
+
+    /* map */
+    .uk-pin-lead { z-index: 0 !important; } .uk-pin-lead + div { z-index: 1; }
+    .leaflet-ukBorderPane-pane { filter: drop-shadow(0 12px 14px rgba(30, 41, 59, 0.28)); }
+    .uk-sym-badge { width: 28px; height: 28px; color: #fff; border: 2px solid #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--sym-color) 70%, #fff), var(--sym-color)); box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35); }
+    .uk-pin-hit { cursor: pointer; } .uk-pin-hit:hover .uk-sym-badge { transform: scale(1.12); }
+    .uk-pin-hit.staged .uk-sym-badge { border-color: #fff; background: var(--go); }
+    .uk-pin-hit.name-target .uk-sym-badge { border-color: #f59e0b; border-width: 3px; }
+    .leaflet-tooltip { border: 0; border-radius: 12px; font: 700 12.5px "Inter", sans-serif; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25); }
+    .leaflet-control-attribution { background: rgba(255, 255, 255, 0.7) !important; border-radius: 10px 0 0 0; }
+    .leaflet-tile-pane { transition: opacity 0.2s ease; }
+    @media (max-width: 900px) {
+      .mq-shell { padding: 8px; gap: 8px; } .mq-split { gap: 8px; }
+      .mq-topbar, .mq-left, .mq-right { -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%); border-radius: 20px; }
+      .mq-left { border: 1px solid var(--glass-line); }
+      .mq-left.setup { flex: 1 1 auto; } .mq-split { position: relative; } .mq-left.setup + .mq-right { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; visibility: hidden; }
+      .mq-active { gap: 9px; } .mq-progress-track { height: 24px; } .gl-ask { padding: 10px 12px; gap: 10px; } .gl-ask .gl-ico { width: 38px; height: 38px; }
+      .mq-palette { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mq-pal-dot { flex: none; }
+      .mq-footer { flex-wrap: nowrap; padding: 8px 12px; } #mqStagedLabel { font-size: 12px !important; }
+      .mq-logo-img { max-width: 120px; } .mq-meta-row .mq-btn, .mq-meta-row .mq-pill { font-size: 11.5px; padding-left: 9px; padding-right: 9px; } .mq-meta-row > div { gap: 5px !important; }
+      .gl-go { position: sticky; bottom: 0; z-index: 3; }
+      .mq-start h1 { font-size: 24px; } .gl-ring { width: 72px; height: 72px; } #mqTopicChips { grid-template-columns: 1fr 1fr; } .mq-zoom { right: 8px; bottom: 22px; }
+    }
+    @media (max-width: 760px) { .mq-topbar { height: auto; flex-basis: auto; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
+  <!-- Himalayan scene behind the glass panels -->
+  <div class="gl-scene" aria-hidden="true">
+    <i class="gl-orb a"></i><i class="gl-orb b"></i><i class="gl-orb c"></i>
+    <svg viewBox="0 0 1200 200" preserveAspectRatio="none"><path class="r1" d="M0 200L0 120 70 92 120 104 190 58 228 76 300 20 344 62 392 48 452 96 520 70 580 98 660 34 704 68 742 54 820 102 900 64 958 90 1030 42 1088 84 1140 70 1200 104 1200 200Z"/><path class="snow" d="M300 20L322 42 312 40 302 52 292 38 280 40ZM660 34L682 54 670 50 660 62 650 50 640 53ZM1030 42L1052 60 1040 58 1030 68 1020 57 1009 59ZM190 58L207 68 198 67 189 74 181 66 174 69Z"/><path class="r2" d="M0 200L0 150 90 122 170 144 260 100 330 136 420 112 500 150 600 118 690 148 790 108 880 146 980 116 1070 148 1140 124 1200 142 1200 200Z"/><path class="r3" d="M0 200L0 178 130 160 260 180 400 156 540 182 680 162 840 184 980 160 1100 178 1200 166 1200 200Z"/></svg>
+  </div>
   <!-- Strict Access Verification Gate -->
   <div class="mq-lock-gate" id="mqLockGate" role="dialog" aria-modal="true" aria-labelledby="mqLockTitle">
     <div class="mq-lock-card">
@@ -372,7 +500,7 @@
 
     <main class="mq-split">
       <!-- LEFT HALF: Start Screen / Active Question / Results + Pinned Bottom Footer -->
-      <section class="mq-left" aria-label="Question Panel">
+      <section class="mq-left setup" aria-label="Question Panel">
         <div class="mq-left-body">
           <!-- START / SETUP SCREEN -->
           <div class="mq-start show" id="mqStartScreen">
@@ -387,15 +515,18 @@
               </div>
             </div>
 
-            <div>
+            <div class="gl-hero">
+              <div>
               <h1 id="mqStartHeading">Configure Your Map Practice</h1>
-              <p id="mqStartDesc">Choose a topic, question count, and time limit. The timer starts only when you click Start.</p>
+              <p id="mqStartDesc" style="margin-top:6px;">Choose a topic, question count, and time limit. The timer starts only when you click Start.</p>
+              </div>
+              <div class="gl-ring" id="mqTriedRing" style="--p:0"><span></span></div>
             </div>
 
             <div class="mq-field-group" id="mqTopicGroup">
               <span class="mq-field-label">Topic</span>
               <div class="mq-chip-grid" id="mqTopicChips">
-                <button type="button" class="mq-chip active" data-topic="All">All Topics (50)</button>
+                <button type="button" class="mq-chip active" data-topic="All">All Topics</button>
                 <button type="button" class="mq-chip" data-topic="Districts">Districts</button>
                 <button type="button" class="mq-chip" data-topic="Rivers & Prayags">Rivers &amp; Prayags</button>
                 <button type="button" class="mq-chip" data-topic="Passes">Passes</button>
@@ -410,7 +541,9 @@
               <div class="mq-chip-grid" id="mqCountChips">
                 <button type="button" class="mq-chip active" data-count="10">10 Questions</button>
                 <button type="button" class="mq-chip" data-count="20">20 Questions</button>
-                <button type="button" class="mq-chip" data-count="50">All Matching</button>
+                <button type="button" class="mq-chip" data-count="50">50 Questions</button>
+                <button type="button" class="mq-chip" data-count="100">100 Questions</button>
+                <button type="button" class="mq-chip" data-count="9999">All in This Topic</button>
               </div>
             </div>
 
@@ -420,10 +553,13 @@
                 <button type="button" class="mq-chip" data-time="300">5 Min</button>
                 <button type="button" class="mq-chip active" data-time="600">10 Min</button>
                 <button type="button" class="mq-chip" data-time="900">15 Min</button>
+                <button type="button" class="mq-chip" data-time="1800">30 Min</button>
+                <button type="button" class="mq-chip" data-time="3600">60 Min</button>
+                <button type="button" class="mq-chip" data-time="7200">120 Min</button>
               </div>
             </div>
 
-            <div>
+            <div class="gl-go">
               <button type="button" class="mq-btn primary" id="mqStartGoBtn" style="width:100%;font-size:14.5px;">Start Practice &rarr;</button>
             </div>
             <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -438,6 +574,7 @@
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="mq-pill" id="mqProgressPill">Question 1 of 10</span>
                 <span class="mq-pill" id="mqScorePill">Score: 0</span>
+                <span class="mq-pill gl-streak" id="mqStreak"></span>
                 <span class="mq-pill timer" id="mqTimerPill" aria-live="off" style="display:none;">10:00</span>
               </div>
               <div style="display:flex;gap:6px;">
@@ -450,7 +587,7 @@
 
             <div class="mq-palette" id="mqPalette" role="navigation" aria-label="Jump to question"></div>
 
-            <h1 class="mq-prompt" id="mqPrompt">Loading...</h1>
+            <div class="gl-ask"><span class="gl-ico" id="mqAskIcon" aria-hidden="true"></span><h1 class="mq-prompt" id="mqPrompt">Loading...</h1></div>
 
             <div class="mq-choices" id="mqChoicesGrid"></div>
 
@@ -542,8 +679,9 @@
 
   <div class="mq-toast" id="mqToast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="./js/map-data.js"></script>
+  <script src="./js/quiz-bank.js"></script>
   <script type="module" src="./js/auth-guard.js"></script>
   <script type="module">
     const OWNER_EMAIL = "pwlayers@gmail.com";
@@ -591,12 +729,13 @@
 
       window.UKPCS_MAP_BACKEND = {
         async getIdToken() { return auth.currentUser ? await auth.currentUser.getIdToken() : ""; },
+        getUid() { return auth.currentUser ? auth.currentUser.uid : ""; },
         async loadCustomQuestions() {
           const snap = await getDocs(collection(db, "map_questions"));
           const list = [];
           snap.forEach((d) => {
             const data = d.data();
-            if (data && data.prompt && data.answerId) list.push(Object.assign({ id: d.id }, data));
+            if (data && data.prompt && data.answerId && data.status !== "draft") list.push(Object.assign({ id: d.id }, data));
           });
           return list;
         },
@@ -636,6 +775,10 @@
           try { localStorage.removeItem(STORAGE_KEY_ID); } catch (e) {}
           denyAccess("Access Key Revoked or Bound Elsewhere", "Your key is no longer valid on this device. Please unlock again with a valid key.");
         } catch (err) {
+          if (err.code === "permission-denied") {
+            denyAccess("Access Key In Use", "This key belongs to another account. Sign in with that account, or unlock with your own key on the Explore Map page.");
+            return;
+          }
           denyAccess("Verification Failed", "Could not verify your Map Atlas access key. Please check your connection and try again.");
         }
       });
@@ -652,9 +795,27 @@
 
       const LOCATIONS = DATA.LOCATIONS;
       const ALL_MATCH_PAIRS = DATA.MATCH_PAIRS;
+      // Real places used only as wrong options, so a dam or airport question has more than one or two choices
+      const EXTRA_OPTIONS = [
+        ["dm-dhauliganga", "Dhauliganga Dam", "dam", "Pithoragarh", "pithoragarh", 29.98, 80.57],
+        ["dm-lakhwar", "Lakhwar Dam Project", "dam", "Dehradun", "dehradun", 30.52, 77.95],
+        ["dm-jamrani", "Jamrani Dam Project", "dam", "Nainital", "nainital", 29.27, 79.6],
+        ["dm-maneri", "Maneri Bhali Project", "dam", "Uttarkashi", "uttarkashi", 30.74, 78.53],
+        ["tr-nainisaini", "Naini Saini Airport", "airport", "Pithoragarh", "pithoragarh", 29.593, 80.238],
+        ["tr-gauchar", "Gauchar Airstrip", "airport", "Chamoli", "chamoli", 30.2846, 79.1618],
+        ["tr-chinyalisaur", "Chinyalisaur Airstrip", "airport", "Uttarkashi", "uttarkashi", 30.5828, 78.3236],
+        ["lk-deoria", "Deoria Tal", "lake", "Rudraprayag", "rudraprayag", 30.522, 79.128],
+        ["lk-dodital", "Dodital", "lake", "Uttarkashi", "uttarkashi", 30.896, 78.526]
+      ].map(a => ({ id: a[0], name: a[1], category: a[2], division: a[3], districtId: a[4], lat: a[5], lng: a[6] }));
+      const CORE_PLACES = LOCATIONS.concat(EXTRA_OPTIONS);
+      const ALL_PLACES = CORE_PLACES.concat(DATA.QUIZ_PLACES || []);
+      function placeById(id) { return ALL_PLACES.find(l => l.id === id) || null; }
       const STORAGE_PROGRESS = "ukpcs_map_progress_v1";
       const STORAGE_ACTIVE_SESSION = "ukpcs_active_quiz_v1";
-      const TODAY = new Date().toISOString().slice(0, 10);
+      const STORAGE_ACTIVE_BATCH = "ukpcs_active_batch_v1";
+      // Local calendar day (toISOString is UTC, which is still "yesterday" in India before 5:30 am)
+      function localDay() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+      function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
       function loadJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
       function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -675,6 +836,7 @@
       const state = {
         mode: "find",
         setupTopic: "All",
+        nameTopic: "All",
         setupCount: 10,
         setupTime: 600,
         questions: DATA.QUESTIONS.slice(),
@@ -691,6 +853,9 @@
         initialTimeSec: 600,
         startedAtMs: 0,
         timerHandle: null,
+        deadlineMs: 0,
+        serverTestId: null,
+        pendingSubmit: null,
         matchPairs: [],
         matchClue: null,
         matchDone: {},
@@ -701,12 +866,25 @@
 
       var geoLayer = null;
 
+      // Symbols for topics and places (same drawings as the main map)
+      const GL_ICONS = {"all": "<path d=\"M2 21h20V6l-5 0v4h-5v4H7v3H2z\" fill=\"currentColor\"/>", "district": "<path d=\"M4 5l6-2 5 3 6-1-1 9-4 7-7-2-6 1 2-8z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M10 3l1 8-6 2M11 11l5 10M11 11l9 1\"/>", "river": "<path d=\"M5 3c0 6 7 5 7 11M19 3c0 6-7 5-7 11v7\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"13\" r=\"2.4\" fill=\"currentColor\"/>", "prayag": "<path d=\"M5 3c0 6 7 5 7 11M19 3c0 6-7 5-7 11v7\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"13\" r=\"2.4\" fill=\"currentColor\"/>", "pass": "<path d=\"M1 20L7 6l5 9 5-9 6 14z\" fill=\"currentColor\"/><path d=\"M12 21v-4\" stroke=\"#fff\"/>", "lake": "<ellipse cx=\"12\" cy=\"13\" rx=\"10\" ry=\"6.5\" fill=\"currentColor\"/><path d=\"M7 12c2-1.5 3 1.5 5 0s3 1.5 5 0\" stroke=\"#fff\" stroke-width=\"1.6\"/>", "park": "<ellipse cx=\"12\" cy=\"16.5\" rx=\"5\" ry=\"4.2\" fill=\"currentColor\"/><circle cx=\"5\" cy=\"11\" r=\"2\" fill=\"currentColor\"/><circle cx=\"9.5\" cy=\"6\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"14.5\" cy=\"6\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"19\" cy=\"11\" r=\"2\" fill=\"currentColor\"/>", "reserve": "<path d=\"M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z\" fill=\"currentColor\"/><path d=\"M8 12l3 3 5-6\" stroke=\"#fff\"/>", "peak": "<path d=\"M12 3l10 18H2z\" fill=\"currentColor\"/><path d=\"M12 3l4 7.5-2.3-1L12 11.5 10.3 9.5 8 10.5z\" fill=\"#fff\" stroke=\"none\"/>", "airport": "<path d=\"M12 2c1 0 1.6 1.5 1.6 3v4L22 14v2l-8.4-2.5V18l2.4 2v1.5L12 20.5 8 21.5V20l2.4-2v-4.5L2 16v-2l8.4-5V5C10.4 3.5 11 2 12 2z\" fill=\"currentColor\" stroke=\"none\"/>", "glacier": "<path d=\"M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 3 3-3M9 20l3-3 3 3\"/>", "dam": "<path d=\"M7 4h5l5 16H7z\" fill=\"currentColor\"/><path d=\"M1 8h4M1 13h4M1 18h4M19 19h4\"/>", "polity": "<path d=\"M3 21h18M4 10h16M12 3l9 6H3zM6 10v8M10 10v8M14 10v8M18 10v8M4 18h16\"/>", "history": "<path d=\"M5 22V3\" /><path d=\"M5 3l15 5-15 6z\" fill=\"currentColor\"/>", "temple": "<path d=\"M12 2v3M8 11c0-4 4-6 4-6s4 2 4 6zM5 11h14v3H5zM6 14v7h12v-7\" fill=\"currentColor\"/><path d=\"M12 21v-4\" stroke=\"#fff\"/>"};
+      const GL_TOPICS = { "All": ["all", "#4f46e5"], "Districts": ["district", "#7c3aed"], "Rivers & Prayags": ["river", "#0891b2"], "Confluences": ["prayag", "#0891b2"], "Passes": ["pass", "#c2410c"], "Lakes": ["lake", "#0369a1"], "National Parks": ["park", "#15803d"], "Parks & Reserves": ["park", "#15803d"], "Peaks & Airports": ["peak", "#6d28d9"], "Peaks": ["peak", "#6d28d9"], "Glaciers": ["glacier", "#0e7490"], "Economy & Polity": ["polity", "#1e40af"], "Dams & Airports": ["dam", "#4338ca"], "History & Movements": ["history", "#be123c"], "Temples & Fairs": ["temple", "#b45309"] };
+      function glIcon(k, size) { return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (GL_ICONS[k] || GL_ICONS.all) + "</svg>"; }
+      const glTopic = t => GL_TOPICS[t] || GL_TOPICS.All;
+      const STORAGE_TRIED = "ukpcs_quiz_tried";
+      const tried_ = new Set(loadJSON(STORAGE_TRIED, []));
+      const wasTried = id => tried_.has(id);
+      function markTried(id) { tried_.add(id); try { localStorage.setItem(STORAGE_TRIED, JSON.stringify([...tried_])); } catch (e) {} }
+      // Soft glass tints: neighbours differ, and the colour itself carries no hint
+      const TINTS = { uttarkashi: "#60a5fa", dehradun: "#f472b6", haridwar: "#fbbf24", "tehri-garhwal": "#a78bfa", rudraprayag: "#fb923c", chamoli: "#34d399", "pauri-garhwal": "#22d3ee", pithoragarh: "#818cf8", bageshwar: "#f9a8d4", almora: "#facc15", nainital: "#a78bfa", champawat: "#2dd4bf", "udham-singh-nagar": "#fb7185" };
+      function districtOf(layer) { const p = (layer.feature || layer).properties || {}; return DATA.resolveDistrictId(p.Dist_Name || p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || ""); }
+      function baseStyle(id) { const dk = document.documentElement.getAttribute("data-theme") === "dark"; return { color: dk ? "#e0e7ff" : "#334155", weight: 1.6, opacity: 0.9, fillColor: TINTS[id] || "#818cf8", fillOpacity: dk ? 0.34 : 0.42 }; }
+
       // Theme sync
       function applyTheme(t) {
         document.documentElement.setAttribute("data-theme", t);
         document.body.classList.toggle("dark-mode", t === "dark");
-        if (window._mqMask) window._mqMask.setStyle({ fillColor: t === "dark" ? "#070b17" : "#eef2ff", strokeColor: t === "dark" ? "#cbd5e1" : "#0f172a" });
-        if (geoLayer) geoLayer.setStyle({ color: t === "dark" ? "#cbd5e1" : "#0f172a" });
+        if (geoLayer) geoLayer.eachLayer(l => l.setStyle(baseStyle(districtOf(l))));
         try { localStorage.setItem("ukpcs_theme", t); } catch (e) {}
       }
       applyTheme((() => { try { return localStorage.getItem("ukpcs_theme") === "dark" ? "dark" : "light"; } catch (e) { return "light"; } })());
@@ -719,21 +897,24 @@
       function getStatus(id) {
         const r = getRec(id);
         if (!r.attempts) return "new";
-        if ((r.masteredDays || r.sureCorrectDays || []).length >= 2) return "mastered";
-        if (r.lastWrong) return "due";
+        // Same rules as map.html, including "due again after 14 days"
+        const days = new Set([].concat(r.masteredDays || [], r.sureCorrectDays || [])).size;
+        const stale = r.lastAttemptDate && Math.floor((new Date(localDay()) - new Date(r.lastAttemptDate)) / 86400000) > 14;
+        if (days >= 2) return stale ? "due" : "mastered";
+        if (r.lastWrong || stale) return "due";
         return "learning";
       }
       function recordAttempt(id, ok, promptText) {
-        const r = getRec(id); r.attempts += 1;
+        const r = getRec(id), today = localDay(); r.attempts += 1;
         if (ok) {
           r.correct += 1; r.lastWrong = false;
           const days = r.masteredDays || r.sureCorrectDays || [];
-          if (!days.includes(TODAY)) r.masteredDays = days.concat(TODAY);
+          if (!days.includes(today)) r.masteredDays = days.concat(today);
         } else {
           r.wrong += 1; r.lastWrong = true;
           r.missedFacts = [promptText].concat((r.missedFacts || []).filter(x => x !== promptText)).slice(0, 5);
         }
-        r.lastAttemptDate = TODAY;
+        r.lastAttemptDate = today;
         state.progress[id] = r;
         saveJSON(STORAGE_PROGRESS, state.progress);
         renderTopicChips();
@@ -747,6 +928,12 @@
       // Persist active quiz session so a refresh or phone call never wipes progress
       function persistActiveSession() {
         if (state.finished || !state.sessionQs.length || state.mode === "match") return;
+        if (state.serverTestId) {
+          const answers = {};
+          state.sessionQs.forEach((q, i) => { if (state.userAnswers[i]) answers[q.id] = state.userAnswers[i]; });
+          saveJSON(STORAGE_ACTIVE_BATCH, { testId: state.serverTestId, uid: currentUid(), answers, idx: state.idx, deadlineMs: state.deadlineMs });
+          return;
+        }
         saveJSON(STORAGE_ACTIVE_SESSION, {
           mode: state.mode,
           qIds: state.sessionQs.map(q => q.id),
@@ -759,6 +946,28 @@
           startedAtMs: state.startedAtMs,
           savedAt: Date.now()
         });
+      }
+      function currentUid() { return window.UKPCS_MAP_BACKEND ? window.UKPCS_MAP_BACKEND.getUid() : ""; }
+      function batchTestRunning() { return Boolean(state.serverTestId) && !state.finished; }
+      const NAME_KINDS = { district: ["Districts", "district"], peak: ["Peaks", "peak"], pass: ["Passes", "pass"], lake: ["Lakes", "lake"], glacier: ["Glaciers", "glacier"], park: ["Parks & Reserves", "protected area"], reserve: ["Parks & Reserves", "protected area"], prayag: ["Confluences", "confluence"], dam: ["Dams & Airports", "dam"], airport: ["Dams & Airports", "airport or airstrip"] };
+      function sameNameKind(a, b) { return NAME_KINDS[a.category][1] === NAME_KINDS[b.category][1]; }
+      function nameQuestion(d) {
+        const isDistrict = d.category === "district", word = NAME_KINDS[d.category][1];
+        return {
+          id: "name_" + d.id, topic: NAME_KINDS[d.category][0],
+          prompt: isDistrict ? "Which district is highlighted in amber on the map?" : "Which " + word + " does the amber pin mark?",
+          answerId: d.id, districtId: isDistrict ? d.id : d.districtId,
+          proof: isDistrict ? d.name + " (" + d.division + " Division, HQ: " + d.hq + ")." : d.name + " (" + d.division + ").",
+          source: isDistrict ? "Uttarakhand Administrative Map" : "Map layers", status: "Verified"
+        };
+      }
+      function namePool() { return ALL_PLACES.filter(l => NAME_KINDS[l.category] && (state.nameTopic === "All" || NAME_KINDS[l.category][0] === state.nameTopic)); }
+      function questionById(id) {
+        if (String(id).startsWith("name_")) {
+          const d = ALL_PLACES.find(l => "name_" + l.id === id);
+          return d ? nameQuestion(d) : null;
+        }
+        return state.questions.find(q => q.id === id) || null;
       }
       function clearSavedSession() { removeStorage(STORAGE_ACTIVE_SESSION); }
 
@@ -778,49 +987,67 @@
       L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Esri Shaded Relief", maxNativeZoom: 13, maxZoom: 14
       }).addTo(map);
-      window._mqMask = DATA.createUKMaskLayer(L, DATA.UK_FALLBACK_POLY).addTo(map);
+      // The relief picture is cut to the shape of the state, so the scene shows through around it
+      const tilePane = map.getPane("tilePane");
+      tilePane.style.opacity = "0";
+      function clipRelief() {
+        if (!geoLayer) return;
+        let d = "";
+        geoLayer.eachLayer(l => {
+          const g = l.feature.geometry, polys = g.type === "Polygon" ? [g.coordinates] : (g.type === "MultiPolygon" ? g.coordinates : []);
+          polys.forEach(p => {
+            let last = "", part = "";
+            p[0].forEach(c => { const q = map.latLngToLayerPoint([c[1], c[0]]), t = Math.round(q.x) + " " + Math.round(q.y); if (t !== last) { part += (part ? "L" : "M") + t; last = t; } });
+            d += part + "Z";
+          });
+        });
+        tilePane.style.clipPath = 'path("' + d + '")';
+        tilePane.style.opacity = "0.75";
+      }
+      map.on("zoomstart", () => { tilePane.style.opacity = "0"; });
+      map.on("zoomend viewreset", clipRelief);
 
       const markerGroup = L.layerGroup().addTo(map);
       const compareGroup = L.layerGroup().addTo(map);
 
       function highlightPoly(locId, col) {
         if (!geoLayer) return;
-        const loc = LOCATIONS.find(l => l.id === locId);
+        const loc = placeById(locId);
         const targetDistId = loc ? (loc.category === "district" ? loc.id : (loc.districtId || DATA.resolveDistrictId(loc.division))) : null;
-        const dk = document.documentElement.getAttribute("data-theme") === "dark";
         geoLayer.eachLayer(layer => {
           const p = (layer.feature && layer.feature.properties) || {};
-          const fDistId = DATA.resolveDistrictId(p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || "");
+          const fDistId = DATA.resolveDistrictId(p.Dist_Name || p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || "");
           if (targetDistId && fDistId && fDistId === targetDistId) {
-            layer.setStyle({ color: col || "#5b63f6", weight: 3, opacity: 1, fillColor: col || "#5b63f6", fillOpacity: 0.28 });
+            layer.setStyle({ color: col || "#5b63f6", weight: 3, opacity: 1, fillColor: col || "#5b63f6", fillOpacity: 0.62 });
             if (layer.bringToFront) layer.bringToFront();
           } else {
-            layer.setStyle({ color: dk ? "#cbd5e1" : "#0f172a", weight: 1.8, opacity: 0.92, fillColor: "#5b63f6", fillOpacity: 0.03 });
+            layer.setStyle(baseStyle(fDistId));
           }
         });
       }
 
       DATA.fetchUttarakhandGeoJSON()
         .then(geojson => {
-          const isDarkQ = document.documentElement.getAttribute("data-theme") === "dark";
           geoLayer = L.geoJSON(geojson, {
             pane: "ukBorderPane",
-            style: () => ({ color: isDarkQ ? "#cbd5e1" : "#0f172a", weight: 1.8, opacity: 0.92, fillColor: "#5b63f6", fillOpacity: 0.03 }),
+            style: f => baseStyle(districtOf(f)),
             onEachFeature: (f, layer) => {
               const p = f.properties || {};
-              const dId = DATA.resolveDistrictId(p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || "");
+              const dId = DATA.resolveDistrictId(p.Dist_Name || p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || "");
               layer.on("click", () => {
                 if (dId && !state.finished && (state.mode === "find" || state.mode === "timed" || state.mode === "revision")) {
-                  stageAnswer(dId);
+                  const q = state.sessionQs[state.idx];
+                  if (!q) return;
+                  if (optionsFor(q).some(l => l.id === dId)) stageAnswer(dId);
+                  else if (state.mode === "timed" || !state.answered) showToast("This question asks for " + (kindWords(q) || "a place") + ". Tap one of the pins.");
                 }
               });
             }
           }).addTo(map);
-          const layerRings = DATA.extractRingsFromGeoLayer(geoLayer);
-          const rings = layerRings.length ? layerRings : DATA.extractGeoRings(geojson);
-          if (rings.length && window._mqMask) window._mqMask.setRings(rings);
+          renderPins();
+          clipRelief();
           const b = geoLayer.getBounds();
-          if (b && b.isValid()) { map.fitBounds(b.pad(0.10)); map.setMaxBounds(b.pad(1.1)); }
+          if (b && b.isValid()) { map.fitBounds(b.pad(0.05), { paddingBottomRight: [60, 0] }); map.setMaxBounds(b.pad(1.1)); }
         }).catch(() => {});
 
       function pinColor(cat) {
@@ -829,41 +1056,114 @@
         if (cat === "pass") return "#ea580c";
         if (cat === "lake") return "#0284c7";
         if (cat === "dam") return "#4338ca";
-        if (cat === "park") return "#15803d";
+        if (cat === "park" || cat === "reserve") return "#15803d";
+        if (cat === "glacier") return "#0369a1";
         if (cat === "airport") return "#1d4ed8";
         return "#5b63f6";
       }
 
+      // What the question asks for: "district", "lake", "pass"... or null when it cannot be known.
+      // A batch test hides its answers, so there it comes from the server, or from the same question in the bank.
+      function questionKind(q) {
+        if (!q) return null;
+        if (q.kind) return q.kind;
+        const bank = q.answerId ? q : state.questions.find(b => b.prompt === q.prompt);
+        const place = bank && placeById(bank.answerId);
+        return place ? place.category : null;
+      }
+      function optionsFor(q) {
+        const kind = questionKind(q);
+        const bank = q && (q.options || q.answerId) ? q : state.questions.find(b => q && b.prompt === q.prompt);
+        if (bank && bank.options) {
+          const own = bank.options.map(placeById).filter(Boolean);
+          if (own.length > 1 && (!bank.answerId || own.some(l => l.id === bank.answerId))) return own;
+        }
+        // Not in the bank (a teacher's own batch question): every known place of that type, so none is missing
+        const list = kind ? (bank ? CORE_PLACES : ALL_PLACES).filter(l => l.category === kind || (bank && l.id === bank.answerId)) : [];
+        const answer = bank && placeById(bank.answerId);
+        if (answer && !list.includes(answer)) list.push(answer);
+        return list.length > 1 ? list : LOCATIONS; // never hide a place unless the type is certain
+      }
+      // Pins that would cover each other stand in a row, in their true west-east (or north-south) order,
+      // and a line leads from each one back to its exact position
+      const PIN_GAP = 34;
+      function spreadPins(places) {
+        const at = places.map(l => { const p = map.latLngToLayerPoint([l.lat, l.lng]); return [p.x, p.y]; });
+        const pos = at.map(p => p.slice());
+        let groups = places.map((_, i) => [i]);
+        for (;;) {
+          let hit = null;
+          for (let a = 0; a < groups.length && !hit; a++) for (let b = a + 1; b < groups.length && !hit; b++) {
+            if (groups[a].some(i => groups[b].some(j => Math.hypot(pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]) < PIN_GAP))) hit = [a, b];
+          }
+          if (!hit) break;
+          const g = groups[hit[0]].concat(groups[hit[1]]);
+          groups = groups.filter((_, k) => k !== hit[0] && k !== hit[1]).concat([g]);
+          const span = k => Math.max(...g.map(i => at[i][k])) - Math.min(...g.map(i => at[i][k]));
+          const mean = k => g.reduce((t, i) => t + at[i][k], 0) / g.length;
+          const k = span(0) >= span(1) ? 0 : 1, o = 1 - k;
+          g.sort((i, j) => at[i][k] - at[j][k]);
+          g.forEach((i, n) => { pos[i][k] = mean(k) + (n - (g.length - 1) / 2) * (PIN_GAP + 1); pos[i][o] = g.length > 2 ? mean(o) : at[i][o]; });
+        }
+        return pos.map((p, i) => [Math.round(p[0] - at[i][0]), Math.round(p[1] - at[i][1])]);
+      }
+      function questionPins() {
+        if (state.mode === "match") return state.matchPairs.filter(p => state.matchDone[p.id]).map(p => placeById(p.locId)).filter(Boolean);
+        const q = state.sessionQs[state.idx];
+        if (!q || state.finished) return [];
+        // Districts are tapped on their own area. Pins stand in for them only if the borders did not load.
+        const list = state.mode === "name" ? [placeById(q.answerId)].filter(Boolean) : optionsFor(q);
+        return geoLayer ? list.filter(l => l.category !== "district") : list;
+      }
       function renderPins() {
         markerGroup.clearLayers();
-        LOCATIONS.forEach(loc => {
-          const isStg = loc.id === state.stagedId;
-          const isTarget = state.mode === "name" && state.sessionQs[state.idx] && state.sessionQs[state.idx].answerId === loc.id;
-          const col = pinColor(loc.category);
-          const cls = "uk-pin-hit" + (isStg ? " staged" : "") + (isTarget ? " name-target" : "");
-          const showLabel = state.answered && state.mode !== "timed" && isStg;
-          const lbl = showLabel ? '<span class="uk-sym-label">' + loc.name + '</span>' : '';
+        const places = questionPins(), moves = spreadPins(places);
+        places.forEach((loc, i) => {
+          const isStg = loc.id === state.stagedId, isTarget = state.mode === "name";
+          const col = pinColor(loc.category), dx = moves[i][0], dy = moves[i][1];
+          const lead = Math.hypot(dx, dy) > 5
+            ? '<svg class="uk-pin-lead" width="1" height="1"><line x1="0" y1="0" x2="' + dx + '" y2="' + dy + '"/><circle r="2.5"/></svg>' : "";
           const m = L.marker([loc.lat, loc.lng], {
+            zIndexOffset: isStg ? 1000 : 0,
             icon: L.divIcon({
               className: "",
-              html: '<div class="' + cls + '" style="--sym-color:' + col + ';"><span class="uk-sym-badge"><span style="width:8px;height:8px;border-radius:50%;background:' + col + ';display:block;"></span></span>' + lbl + '</div>',
+              html: lead + '<div style="position:absolute;left:' + dx + 'px;top:' + dy + 'px;width:0;height:0;"><div class="uk-pin-hit' + (isStg ? " staged" : "") + (isTarget ? " name-target" : "") + '" data-place="' + loc.id + '" style="--sym-color:' + col + ';"><span class="uk-sym-badge">' + glIcon(loc.category, 15) + '</span></div></div>',
               iconSize: [0, 0], iconAnchor: [0, 0]
             })
           });
           m.on("click", () => {
-            if (!state.finished && (state.mode === "find" || state.mode === "timed" || state.mode === "revision")) {
-              stageAnswer(loc.id);
-            }
+            if (!state.finished && (state.mode === "find" || state.mode === "timed" || state.mode === "revision")) stageAnswer(loc.id);
           });
           m.addTo(markerGroup);
         });
       }
+      map.on("zoomend", renderPins);
+      const KIND_WORDS = { district: "a district", lake: "a lake", pass: "a pass", peak: "a peak", prayag: "a confluence", dam: "a dam", park: "a national park", airport: "an airport", glacier: "a glacier", reserve: "a protected area" };
+      function kindWords(q) { return optionsFor(q).some(l => l.category === "reserve") ? KIND_WORDS.reserve : KIND_WORDS[questionKind(q)]; }
+      function pickHint() {
+        const kind = questionKind(state.sessionQs[state.idx]);
+        if (state.listView) return "Pick from the list, then press Confirm Answer.";
+        if (!kind || !KIND_WORDS[kind]) return "Tap a district or pin on the map, then press Confirm Answer.";
+        return kind === "district" ? "Tap a district on the map, then press Confirm Answer." : "This asks for " + kindWords(state.sessionQs[state.idx]) + ". Tap one of the pins, then press Confirm Answer.";
+      }
+
+      // On phones the setup screen uses the full height; the map comes back with the first question
+      new MutationObserver(() => {
+        const setup = document.getElementById("mqStartScreen").classList.contains("show"), left = document.querySelector(".mq-left");
+        if (left.classList.contains("setup") === setup) return;
+        left.classList.toggle("setup", setup);
+        map.invalidateSize({ animate: false });
+        if (!setup && geoLayer) { map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: [60, 0], animate: false }); renderPins(); }
+      }).observe(document.getElementById("mqStartScreen"), { attributes: true, attributeFilter: ["class"] });
 
       function stopTimer() { if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; } }
 
       // Show Start Screen before starting quiz/timer
       function openStartScreen(mode) {
+        if (batchTestRunning() || state.pendingSubmit) { showToast("Finish and submit your batch test first."); return; }
+        persistActiveSession(); // keep the exact time left if a practice session is open
         stopTimer();
+        state.sessionQs = [];
         compareGroup.clearLayers();
         state.mode = mode;
         document.querySelectorAll("#mqModeTabs [data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
@@ -880,11 +1180,12 @@
         const isTimed = mode === "timed";
         const isName = mode === "name";
         const isRev = mode === "revision";
-        document.getElementById("mqTopicGroup").style.display = (isName || isRev) ? "none" : "flex";
+        document.getElementById("mqTopicGroup").style.display = isRev ? "none" : "flex";
+        renderTopicChips();
         document.getElementById("mqTimeGroup").style.display = isTimed ? "flex" : "none";
         document.getElementById("mqStartHeading").textContent = isTimed
-          ? "Timed Map Test Setup"
-          : (isName ? "Name It Setup" : (isRev ? "Revision Queue Setup" : "Find It Practice Setup"));
+          ? "Race the clock"
+          : (isName ? "Name what you see" : (isRev ? "Climb back to your mistakes" : "Find it on the map"));
         document.getElementById("mqStartDesc").textContent = isTimed
           ? "Answers stay hidden until you submit or time runs out, followed by a full mistake & weak-topic review."
           : "Pick a topic and question count, then start when you're ready.";
@@ -933,23 +1234,30 @@
           };
           el.appendChild(btn);
         });
+        const here = el.querySelector(".current");
+        if (here) el.scrollTop = here.offsetTop - el.offsetTop - 42;
       }
 
       function updateProgressBar() {
         const total = Math.max(1, state.sessionQs.length);
         const doneCount = state.mode === "timed"
           ? state.userAnswers.filter(Boolean).length
-          : state.results.filter(r => r !== undefined).length;
+          : state.results.filter(r => typeof r === "boolean").length;
         const pct = Math.round((doneCount / total) * 100);
         document.getElementById("mqProgressFill").style.width = pct + "%";
         document.getElementById("mqProgressPill").textContent = "Question " + (state.idx + 1) + " of " + total;
+        const cur = state.sessionQs[state.idx], g = glTopic(cur && cur.topic), ask = document.getElementById("mqAskIcon");
+        ask.innerHTML = cur ? glIcon(g[0], 25) : ""; ask.style.setProperty("--c", g[1]);
+        let run = 0;
+        if (state.mode !== "timed") for (let i = state.idx; i >= 0 && (state.results[i] === true || (i === state.idx && typeof state.results[i] !== "boolean")); i--) if (state.results[i]) run++;
+        const st = document.getElementById("mqStreak"); st.classList.toggle("on", run > 1 && !state.finished); st.textContent = run + " in a row";
         document.getElementById("mqScorePill").textContent = state.mode === "timed" && !state.finished
           ? (doneCount + " / " + total + " answered")
           : ("Score: " + state.score);
       }
 
       function stageAnswer(id) {
-        if (state.finished || (state.mode !== "timed" && state.answered)) return;
+        if (!state.sessionQs.length || state.finished || (state.mode !== "timed" && state.answered)) return;
         state.stagedId = id;
         if (state.mode === "name" || state.listView) {
           document.getElementById("mqStagedLabel").textContent = "Option selected — press Confirm Answer.";
@@ -966,7 +1274,7 @@
         const grid = document.getElementById("mqChoicesGrid");
         grid.innerHTML = "";
         grid.classList.add("show");
-        LOCATIONS.forEach(loc => {
+        optionsFor(state.sessionQs[state.idx]).slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(loc => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "mq-choice-btn" + (loc.id === state.stagedId ? " staged" : "");
@@ -978,11 +1286,22 @@
         });
       }
 
+      // Next goes to the next unanswered question, wrapping round, or to the results
+      function nextUngraded() {
+        const n = state.sessionQs.length;
+        for (let k = 1; k <= n; k++) { const i = (state.idx + k) % n; if (state.results[i] === undefined || state.results[i] === null) return i; }
+        return -1;
+      }
+      function syncNextBtn(graded) {
+        const b = document.getElementById("mqNextBtn");
+        b.style.display = graded ? "inline-flex" : "none";
+        b.textContent = nextUngraded() < 0 ? "View Results →" : "Next Question →";
+      }
       function renderQuestion() {
         compareGroup.clearLayers();
         const q = state.sessionQs[state.idx];
         const prevPick = state.userAnswers[state.idx] || null;
-        const alreadyGraded = state.mode !== "timed" && state.results[state.idx] !== undefined;
+        const alreadyGraded = state.mode !== "timed" && typeof state.results[state.idx] === "boolean";
 
         state.stagedId = prevPick;
         state.answered = alreadyGraded;
@@ -991,7 +1310,7 @@
         document.getElementById("mqFooterBar").style.display = "flex";
         document.getElementById("mqConfirmBtn").style.display = alreadyGraded ? "none" : "inline-flex";
         document.getElementById("mqConfirmBtn").disabled = !state.stagedId;
-        document.getElementById("mqNextBtn").style.display = alreadyGraded && state.idx < state.sessionQs.length - 1 ? "inline-flex" : "none";
+        syncNextBtn(alreadyGraded);
         document.getElementById("mqSubmitTimedBtn").style.display = state.mode === "timed" ? "inline-flex" : "none";
         document.getElementById("mqFeedback").className = "mq-feedback";
 
@@ -1001,10 +1320,10 @@
 
         const grid = document.getElementById("mqChoicesGrid");
         if (state.mode === "name") {
-          document.getElementById("mqStagedLabel").textContent = prevPick ? "Option selected — press Confirm Answer." : "Pick the highlighted district's name, then press Confirm Answer.";
-          const cLoc = LOCATIONS.find(l => l.id === q.answerId);
+          document.getElementById("mqStagedLabel").textContent = prevPick ? "Option selected — press Confirm Answer." : "Pick the right name, then press Confirm Answer.";
+          const cLoc = placeById(q.answerId);
           if (!q._opts) {
-            q._opts = shuffle([cLoc].concat(shuffle(LOCATIONS.filter(l => l.category === "district" && l.id !== q.answerId)).slice(0, 3)));
+            q._opts = shuffle([cLoc].concat(shuffle(ALL_PLACES.filter(l => l.id !== q.answerId && sameNameKind(l, cLoc) && (l.category === "district" || Math.hypot(l.lat - cLoc.lat, l.lng - cLoc.lng) > 0.08))).slice(0, 3)));
           }
           grid.innerHTML = ""; grid.classList.add("show");
           q._opts.forEach(o => {
@@ -1016,12 +1335,12 @@
           highlightPoly(q.answerId, "#f59e0b");
           if (cLoc) map.flyTo([cLoc.lat, cLoc.lng], 8.5, { duration: 0.4 });
         } else if (state.listView) {
-          document.getElementById("mqStagedLabel").textContent = prevPick ? "Option selected — press Confirm Answer." : "Pick a location from the list, then press Confirm Answer.";
+          document.getElementById("mqStagedLabel").textContent = prevPick ? "Option selected — press Confirm Answer." : pickHint();
           renderListChoices();
           highlightPoly(prevPick, prevPick ? "#5b63f6" : null);
         } else {
           grid.classList.remove("show");
-          document.getElementById("mqStagedLabel").textContent = prevPick ? "Location selected — press Confirm Answer." : "Tap a district or pin on the map, then press Confirm Answer.";
+          document.getElementById("mqStagedLabel").textContent = prevPick ? "Location selected — press Confirm Answer." : pickHint();
           highlightPoly(prevPick, prevPick ? "#5b63f6" : null);
         }
 
@@ -1033,8 +1352,8 @@
 
       function showComparisonOnMap(chosenId, correctId) {
         compareGroup.clearLayers();
-        const chosen = LOCATIONS.find(l => l.id === chosenId);
-        const correct = LOCATIONS.find(l => l.id === correctId);
+        const chosen = placeById(chosenId);
+        const correct = placeById(correctId);
         if (chosen && correct && chosen.id !== correct.id) {
           L.polyline([[chosen.lat, chosen.lng], [correct.lat, correct.lng]], { color: "#C1121F", weight: 2.5, dashArray: "6 6" }).addTo(compareGroup);
           L.circleMarker([chosen.lat, chosen.lng], { radius: 12, color: "#C1121F", weight: 3, fillColor: "#C1121F", fillOpacity: 0.25 }).bindTooltip("Your pick: " + chosen.name, { permanent: true, direction: "left" }).addTo(compareGroup);
@@ -1049,8 +1368,8 @@
       }
 
       function showGradedFeedback(q, pickedId, ok) {
-        const chosen = LOCATIONS.find(l => l.id === pickedId);
-        const correct = LOCATIONS.find(l => l.id === q.answerId);
+        const chosen = placeById(pickedId);
+        const correct = placeById(q.answerId);
         showComparisonOnMap(pickedId, q.answerId);
         if (state.mode === "name" || state.listView) {
           document.querySelectorAll(".mq-choice-btn").forEach(b => {
@@ -1066,17 +1385,63 @@
           : "✕ You picked " + (chosen ? chosen.name : "") + " · Correct: " + (correct ? correct.name : "");
         document.getElementById("mqFeedbackBody").textContent = q.proof || "";
         document.getElementById("mqProofMeta").innerHTML =
-          "<span><strong>Topic:</strong> " + (q.topic || "Uttarakhand") + "</span>" +
-          "<span><strong>Source:</strong> " + (q.source || "Official Reference") + "</span>";
+          "<span><strong>Topic:</strong> " + esc(q.topic || "Uttarakhand") + "</span>" +
+          "<span><strong>Source:</strong> " + (/^https:\/\//.test(q.sourceUrl || "") ? '<a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(q.source) + "</a>" : esc(q.source || "Official Reference")) + "</span>";
         document.getElementById("mqReportBtn").onclick = () => openReportModal(q.id + ": " + q.prompt);
+      }
+
+      // Answers are kept, on screen and in storage, until the server has graded them
+      async function submitBatchTest() {
+        const job = state.pendingSubmit;
+        if (!job || job.busy) return;
+        job.busy = true;
+        const btn = document.getElementById("mqSubmitTimedBtn"), label = document.getElementById("mqStagedLabel");
+        document.getElementById("mqFooterBar").style.display = "flex";
+        document.getElementById("mqConfirmBtn").style.display = "none";
+        document.getElementById("mqNextBtn").style.display = "none";
+        btn.style.display = "inline-flex"; btn.disabled = true; btn.textContent = "Submitting...";
+        document.getElementById("mqPrompt").textContent = "Submitting your answers...";
+        label.textContent = "Please keep this page open.";
+        let error = "Could not reach the server.";
+        try {
+          const token = window.UKPCS_MAP_BACKEND ? await window.UKPCS_MAP_BACKEND.getIdToken() : "";
+          const res = await fetch(FN_BASE + "/submitCustomTest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+            body: JSON.stringify(job.body)
+          });
+          const graded = await res.json().catch(() => ({}));
+          if (res.ok) {
+            btn.disabled = false; btn.textContent = "Finish Test";
+            state.pendingSubmit = null; state.serverTestId = null;
+            const marks = Number.isFinite(graded.score) ? "Marks: " + graded.score + " / " + graded.maxScore + " (" + graded.correct + " correct, " + graded.wrong + " wrong)." : "";
+            if (marks) document.getElementById("mqTimerPill").style.display = "none";
+            removeStorage(STORAGE_ACTIVE_BATCH);
+            if (Array.isArray(graded.review)) {
+              graded.review.forEach((r, i) => { if (state.sessionQs[i]) Object.assign(state.sessionQs[i], { answerId: r.answerId, proof: r.proof, source: r.source }); });
+              finishSession(job.wasTimeUp);
+              if (marks) document.getElementById("mqPrompt").textContent = marks;
+            } else {
+              document.getElementById("mqFooterBar").style.display = "none";
+              document.getElementById("mqPrompt").textContent = "Your test was submitted. " + marks + (graded.attemptsLeft ? " Answers are shown after your last attempt (" + graded.attemptsLeft + " left)." : " Answers are not available yet.");
+            }
+            return;
+          }
+          error = graded.error || "The server could not grade the test (error " + res.status + ").";
+        } catch (e) {}
+        job.busy = false;
+        document.getElementById("mqPrompt").textContent = "Your test has not been submitted yet.";
+        label.textContent = error + " Your answers are saved on this device.";
+        btn.disabled = false; btn.textContent = "Try Again";
       }
 
       function finishSession(wasTimeUp) {
         stopTimer();
-        clearSavedSession();
+        if (!state.serverTestId) clearSavedSession(); // batch answers stay saved until the server accepts them
         state.finished = true;
         state.answered = true;
         state.stagedId = null;
+        renderPins();
 
         document.getElementById("mqFooterBar").style.display = "none";
         document.getElementById("mqChoicesGrid").classList.remove("show");
@@ -1084,23 +1449,15 @@
         document.querySelectorAll(".mq-choice-btn").forEach(b => { b.disabled = true; });
 
         if (state.serverTestId) {
-          (async () => {
-            try {
-              const token = window.UKPCS_MAP_BACKEND ? await window.UKPCS_MAP_BACKEND.getIdToken() : "";
-              const elapsed = Math.max(1, state.initialTimeSec - Math.max(0, state.timerSec));
-              const res = await fetch(FN_BASE + "/submitCustomTest", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-                body: JSON.stringify({ testId: state.serverTestId, answers: state.userAnswers, timeTakenSec: elapsed })
-              });
-              const graded = await res.json();
-              if (res.ok && graded.review) {
-                graded.review.forEach((r, i) => { if (state.sessionQs[i]) { state.sessionQs[i].answerId = r.answerId; state.sessionQs[i].proof = r.proof; state.sessionQs[i].source = r.source; } });
-                state.serverTestId = null;
-                finishSession(wasTimeUp);
-              } else { showToast(graded.error || "Server grading failed."); }
-            } catch (e) { showToast("Could not reach server for grading."); }
-          })();
+          state.pendingSubmit = {
+            wasTimeUp: Boolean(wasTimeUp),
+            body: {
+              testId: state.serverTestId,
+              answers: state.sessionQs.map((_, i) => state.userAnswers[i] || null),
+              timeTakenSec: Math.max(1, state.initialTimeSec - Math.max(0, state.timerSec))
+            }
+          };
+          submitBatchTest();
           return;
         }
         let correctCount = 0, wrongCount = 0, skippedCount = 0;
@@ -1116,7 +1473,7 @@
           if (state.mode === "timed") {
             state.results[i] = ok;
             if (pickedId) {
-              recordAttempt(q.answerId, ok, q.prompt);
+              markTried(q.id); recordAttempt(q.answerId, ok, q.prompt);
               if (q.districtId && q.districtId !== q.answerId) recordAttempt(q.districtId, ok, q.prompt);
             }
           }
@@ -1138,12 +1495,15 @@
 
         document.getElementById("mqProgressFill").style.width = "100%";
         document.getElementById("mqProgressPill").textContent = "Complete";
+        document.getElementById("mqStreak").classList.remove("on");
         document.getElementById("mqScorePill").textContent = "Score: " + correctCount + " / " + state.sessionQs.length + " (" + pct + "%)";
         document.getElementById("mqPrompt").textContent = (wasTimeUp ? "Time's Up! " : "Session Complete! ") + "You scored " + correctCount + " / " + state.sessionQs.length + " (" + pct + "%).";
         renderPalette();
         highlightPoly(null);
 
+        const rank = pct >= 90 ? ["You reached the summit", "Outstanding map knowledge."] : pct >= 70 ? ["High camp reached", "One more push on the weak topics below."] : pct >= 40 ? ["You are on the ridge", "Review the mistakes, then climb again."] : ["Base camp", "Every climb starts here. Retry the mistakes first."];
         document.getElementById("mqReviewSummary").innerHTML =
+          '<div class="gl-rank"><div class="gl-ring" style="--p:' + pct + '"><span>' + pct + '%</span></div><div><b>' + rank[0] + "</b><em>" + rank[1] + "</em></div></div>" +
           '<div class="mq-stat-box"><div class="mq-stat-val" style="color:var(--primary);">' + pct + '%</div><div class="mq-stat-lbl">Score</div></div>' +
           '<div class="mq-stat-box"><div class="mq-stat-val" style="color:var(--success);">' + correctCount + '</div><div class="mq-stat-lbl">Correct</div></div>' +
           '<div class="mq-stat-box"><div class="mq-stat-val" style="color:var(--error);">' + (wrongCount + skippedCount) + '</div><div class="mq-stat-lbl">Missed</div></div>' +
@@ -1159,7 +1519,7 @@
           weakBox.innerHTML = '<strong style="font-size:13px;">Topic Accuracy (Weakest First)</strong>' +
             weakEntries.map(w => {
               const barCol = w.pct < 50 ? "var(--error)" : (w.pct < 80 ? "var(--amber)" : "var(--success)");
-              return '<div class="mq-weak-row"><span>' + w.name + '</span><div class="mq-weak-bar"><span style="width:' + w.pct + '%;background:' + barCol + ';"></span></div><span>' + w.ok + '/' + w.total + ' (' + w.pct + '%)</span></div>';
+              return '<div class="mq-weak-row"><span>' + esc(w.name) + '</span><div class="mq-weak-bar"><span style="width:' + w.pct + '%;background:' + barCol + ';"></span></div><span>' + w.ok + '/' + w.total + ' (' + w.pct + '%)</span></div>';
             }).join("");
         } else {
           weakBox.style.display = "none";
@@ -1177,14 +1537,14 @@
           title.textContent = "Mistake Review (" + mistakes.length + ")";
           list.innerHTML = "";
           mistakes.forEach(item => {
-            const pickedLoc = LOCATIONS.find(l => l.id === item.pickedId);
-            const corrLoc = LOCATIONS.find(l => l.id === item.q.answerId);
+            const pickedLoc = placeById(item.pickedId);
+            const corrLoc = placeById(item.q.answerId);
             const card = document.createElement("div");
             card.className = "mq-mistake-card";
             card.innerHTML =
-              '<div style="font-weight:800;">Q' + item.index + '. ' + item.q.prompt + '</div>' +
-              '<div><strong>Your pick:</strong> <span style="color:var(--error);">' + (pickedLoc ? pickedLoc.name : "Not answered") + '</span> &middot; <strong>Correct:</strong> <span style="color:var(--success);">' + (corrLoc ? corrLoc.name : item.q.answerId) + '</span></div>' +
-              '<div style="color:var(--muted);">' + (item.q.proof || "") + ' <em>(' + (item.q.source || "Official Reference") + ')</em></div>';
+              '<div style="font-weight:800;">Q' + item.index + '. ' + esc(item.q.prompt) + '</div>' +
+              '<div><strong>Your pick:</strong> <span style="color:var(--error);">' + (pickedLoc ? pickedLoc.name : "Not answered") + '</span> &middot; <strong>Correct:</strong> <span style="color:var(--success);">' + esc(corrLoc ? corrLoc.name : item.q.answerId) + '</span></div>' +
+              '<div style="color:var(--muted);">' + esc(item.q.proof) + ' <em>(' + esc(item.q.source || "Official Reference") + ')</em></div>';
             const btnRow = document.createElement("div");
             btnRow.style.cssText = "display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;";
             const showBtn = document.createElement("button");
@@ -1213,7 +1573,8 @@
             state.idx = nextUnanswered;
             renderQuestion();
           } else if (state.userAnswers.filter(Boolean).length === state.sessionQs.length) {
-            finishSession(false);
+            if (confirm("All questions are answered. Finish the test now?")) finishSession(false);
+            else renderQuestion();
           } else {
             const firstUnanswered = state.sessionQs.findIndex((_, i) => !state.userAnswers[i]);
             state.idx = firstUnanswered >= 0 ? firstUnanswered : state.idx;
@@ -1230,23 +1591,17 @@
         state.results[state.idx] = ok;
         state.userAnswers[state.idx] = state.stagedId;
         if (ok) state.score += 1;
-        recordAttempt(q.answerId, ok, q.prompt);
+        markTried(q.id); recordAttempt(q.answerId, ok, q.prompt);
         if (q.districtId && q.districtId !== q.answerId) recordAttempt(q.districtId, ok, q.prompt);
         persistActiveSession();
 
         showGradedFeedback(q, state.stagedId, ok);
+        document.getElementById("mqStagedLabel").textContent = "Read the note, then go on.";
         renderPins();
         updateProgressBar();
         renderPalette();
 
-        const allDone = state.results.filter(r => r !== undefined).length === state.sessionQs.length;
-        if (allDone) {
-          document.getElementById("mqNextBtn").textContent = "View Results →";
-          document.getElementById("mqNextBtn").style.display = "inline-flex";
-        } else if (state.idx < state.sessionQs.length - 1) {
-          document.getElementById("mqNextBtn").textContent = "Next Question →";
-          document.getElementById("mqNextBtn").style.display = "inline-flex";
-        }
+        syncNextBtn(true);
       }
 
       // Match Mode (6 random pairs)
@@ -1256,6 +1611,7 @@
         const matched = Object.keys(state.matchDone).length;
         document.getElementById("mqProgressPill").textContent = "Matched " + matched + " of " + state.matchPairs.length;
         document.getElementById("mqScorePill").textContent = "Match Mode";
+        document.getElementById("mqAskIcon").innerHTML = glIcon("river", 25); document.getElementById("mqAskIcon").style.setProperty("--c", "#0891b2"); document.getElementById("mqStreak").classList.remove("on");
         document.getElementById("mqProgressFill").style.width = Math.round((matched / Math.max(1, state.matchPairs.length)) * 100) + "%";
         state.matchPairs.forEach(p => {
           const done = Boolean(state.matchDone[p.id]);
@@ -1288,6 +1644,7 @@
           state.matchDone[target.id] = true; state.matchClue = null;
           highlightPoly(target.locId, "#10b981");
           showToast("Matched: " + target.targetName);
+          renderPins();
           renderMatch();
           if (Object.keys(state.matchDone).length === state.matchPairs.length) {
             document.getElementById("mqPrompt").textContent = "All 6 pairs matched! Tap 'New 6 Pairs' for another round.";
@@ -1297,8 +1654,37 @@
         }
       }
 
-      function launchSession(mode, customQs, restored) {
+      // Six pairs with six different places: two "Chamoli" buttons would mark a right answer wrong
+      function pickMatchPairs() {
+        const used = new Set();
+        const near = (a, b) => a && b && Math.hypot(a.lat - b.lat, a.lng - b.lng) < 0.03;
+        const spots = [];
+        return shuffle(ALL_MATCH_PAIRS).filter(p => {
+          const at = placeById(p.locId);
+          if (used.has(p.targetName) || spots.some(x => near(x, at))) return false;
+          used.add(p.targetName); spots.push(at);
+          return true;
+        }).slice(0, 6);
+      }
+      function launchSession(mode, customQs, restored, batch) {
+        if (restored) {
+          // Pair each saved answer with its question first, so a deleted question cannot shift the rest
+          const rows = restored.qIds.map((id, i) => ({ q: questionById(id), ans: (restored.userAnswers || [])[i], res: (restored.results || [])[i] })).filter(x => x.q);
+          if (!rows.length) {
+            clearSavedSession();
+            document.getElementById("mqResumeBanner").classList.remove("show");
+            showToast("This saved session can no longer be opened.");
+            return;
+          }
+          restored = Object.assign({}, restored, {
+            qs: rows.map(x => x.q),
+            userAnswers: rows.map(x => x.ans || undefined),
+            results: rows.map(x => typeof x.res === "boolean" ? x.res : undefined),
+            score: rows.filter(x => x.res === true).length
+          });
+        }
         stopTimer();
+        state.serverTestId = batch ? batch.testId : null;
         compareGroup.clearLayers();
         state.mode = mode;
         state.finished = false;
@@ -1319,20 +1705,20 @@
           document.getElementById("mqPalette").innerHTML = "";
           document.getElementById("mqChoicesGrid").classList.remove("show");
           document.getElementById("mqFeedback").className = "mq-feedback";
-          state.matchPairs = shuffle(ALL_MATCH_PAIRS).slice(0, 6);
+          state.matchPairs = pickMatchPairs();
           state.matchDone = {}; state.matchClue = null;
           document.getElementById("mqMatchBoard").classList.add("show");
           renderMatch(); renderPins(); return;
         }
 
         if (restored) {
-          state.sessionQs = restored.qIds.map(id => state.questions.find(q => q.id === id)).filter(Boolean);
+          state.sessionQs = restored.qs;
           state.idx = Math.min(restored.idx || 0, Math.max(0, state.sessionQs.length - 1));
           state.score = restored.score || 0;
           state.results = restored.results || [];
           state.userAnswers = restored.userAnswers || [];
           state.initialTimeSec = restored.initialTimeSec || 600;
-          state.timerSec = restored.timerSec || state.initialTimeSec;
+          state.timerSec = Number.isFinite(restored.timerSec) ? restored.timerSec : state.initialTimeSec;
           state.startedAtMs = restored.startedAtMs || Date.now();
         } else {
           state.idx = 0; state.score = 0; state.results = []; state.userAnswers = [];
@@ -1345,12 +1731,7 @@
           if (customQs && customQs.length) {
             state.sessionQs = customQs;
           } else if (mode === "name") {
-            state.sessionQs = shuffle(LOCATIONS.filter(l => l.category === "district")).slice(0, Math.min(state.setupCount, 13)).map(d => ({
-              id: "name_" + d.id, topic: "Districts", prompt: "Which district is highlighted in amber on the map?",
-              answerId: d.id, districtId: d.id,
-              proof: d.name + " (" + d.division + " Division, HQ: " + d.hq + ").",
-              source: "Uttarakhand Administrative Map", status: "Verified"
-            }));
+            state.sessionQs = shuffle(namePool()).slice(0, state.setupCount).map(nameQuestion);
           } else if (mode === "revision") {
             const dueIds = LOCATIONS.filter(l => l.category === "district" && getStatus(l.id) === "due").map(l => l.id);
             const qL = state.questions.filter(q => dueIds.includes(q.districtId) || dueIds.includes(q.answerId));
@@ -1358,18 +1739,27 @@
           } else {
             state.sessionQs = shuffle(pool).slice(0, Math.min(state.setupCount, pool.length));
           }
-          state.initialTimeSec = state.setupTime || 600;
+          state.initialTimeSec = (batch && batch.timeLimitSec) || state.setupTime || 600;
           state.timerSec = state.initialTimeSec;
+          if (batch && batch.saved) {
+            // Refreshing a batch test keeps the answers, and its clock keeps running
+            state.userAnswers = state.sessionQs.map(q => batch.saved.answers[q.id] || undefined);
+            state.idx = Math.min(batch.saved.idx || 0, state.sessionQs.length - 1);
+            state.timerSec = Math.min(state.initialTimeSec, Math.ceil((batch.saved.deadlineMs - Date.now()) / 1000));
+          }
         }
 
         if (mode === "timed") {
           const tp = document.getElementById("mqTimerPill");
           tp.style.display = "inline-flex";
           tp.textContent = fmtClock(state.timerSec);
+          // Count down to a fixed end time: browsers slow timers in background tabs
+          state.deadlineMs = Date.now() + state.timerSec * 1000;
+          let ticks = 0;
           state.timerHandle = setInterval(() => {
-            state.timerSec -= 1;
+            state.timerSec = Math.ceil((state.deadlineMs - Date.now()) / 1000);
             tp.textContent = fmtClock(Math.max(0, state.timerSec));
-            if (state.timerSec % 5 === 0) persistActiveSession();
+            if (++ticks % 5 === 0) persistActiveSession();
             if (state.timerSec <= 0) finishSession(true);
           }, 1000);
         }
@@ -1411,18 +1801,24 @@
             function renderTopicChips() {
         const wrap = document.getElementById("mqTopicChips");
         if (!wrap) return;
-        const counts = {};
-        state.questions.forEach(q => { const t = q.topic || "General"; counts[t] = (counts[t] || 0) + 1; });
+        const counts = {}, isName = state.mode === "name", chosen = isName ? state.nameTopic : state.setupTopic;
+        const all = isName ? ALL_PLACES.filter(l => NAME_KINDS[l.category]) : state.questions;
+        all.forEach(q => { const t = isName ? NAME_KINDS[q.category][0] : (q.topic || "General"); counts[t] = (counts[t] || 0) + 1; });
         const topics = ["All"].concat(Object.keys(counts));
+        const triedAll = all.filter(q => wasTried((isName ? "name_" : "") + q.id)).length, ring = document.getElementById("mqTriedRing");
+        ring.style.setProperty("--p", 100 * triedAll / Math.max(1, all.length));
+        ring.firstElementChild.innerHTML = triedAll + "<small>of " + all.length + "<br>tried</small>";
         wrap.innerHTML = topics.map(t => {
-          const lbl = t === "All" ? ("All Topics (" + state.questions.length + ")") : (t + " (" + counts[t] + ")");
-          return '<button type="button" class="mq-chip' + (state.setupTopic === t ? ' active' : '') + '" data-topic="' + t + '">' + lbl + '</button>';
+          const ids = (t === "All" ? all : all.filter(q => (isName ? NAME_KINDS[q.category][0] : (q.topic || "General")) === t)).map(q => (isName ? "name_" : "") + q.id);
+          const n = ids.length, tried = ids.filter(wasTried).length, g = glTopic(t);
+          return '<button type="button" class="mq-chip' + (chosen === t ? ' active' : '') + '" data-topic="' + esc(t) + '" style="--c:' + g[1] + '"><span class="gl-ico">' + glIcon(g[0], 21) + '</span><span class="gl-t">' + esc(t === "All" ? "All topics" : t) + "<small>" + (tried ? tried + " of " + n + " tried" : n + (isName ? " places" : " questions")) + '</small><span class="gl-bar"><i style="width:' + (100 * tried / n) + '%"></i></span></span></button>';
         }).join("");
       }
       renderTopicChips();
+      document.querySelectorAll("#mqModeTabs [data-mode]").forEach(b => b.insertAdjacentHTML("afterbegin", glIcon({ find: "all", name: "district", match: "river", timed: "peak", revision: "history" }[b.dataset.mode], 16)));
       document.getElementById("mqTopicChips").onclick = e => {
         const b = e.target.closest("[data-topic]"); if (!b) return;
-        state.setupTopic = b.dataset.topic;
+        if (state.mode === "name") state.nameTopic = b.dataset.topic; else state.setupTopic = b.dataset.topic;
         document.querySelectorAll("#mqTopicChips .mq-chip").forEach(c => c.classList.toggle("active", c === b));
       };
       document.getElementById("mqCountChips").onclick = e => {
@@ -1452,14 +1848,19 @@
       document.getElementById("mqConfirmBtn").onclick = confirmAnswer;
       document.getElementById("mqNextBtn").onclick = () => {
         if (state.finished) return;
-        const allDone = state.results.filter(r => r !== undefined).length === state.sessionQs.length;
-        if (allDone) finishSession(false);
-        else if (state.idx < state.sessionQs.length - 1) { state.idx += 1; renderQuestion(); }
+        const next = nextUngraded();
+        if (next < 0) finishSession(false);
+        else { state.idx = next; renderQuestion(); }
       };
-      document.getElementById("mqSubmitTimedBtn").onclick = () => finishSession(false);
+      document.getElementById("mqSubmitTimedBtn").onclick = () => {
+        if (state.pendingSubmit) { submitBatchTest(); return; }
+        if (state.finished) return;
+        const left = state.sessionQs.length - state.userAnswers.filter(Boolean).length;
+        if (confirm(left ? (left + " question(s) not answered. Finish the test anyway?") : "Finish the test now?") && !state.finished) finishSession(false);
+      };
       document.getElementById("mqReviewRestartBtn").onclick = () => openStartScreen(state.mode);
       document.getElementById("mqRetryMistakesBtn").onclick = () => {
-        if (state.lastMistakeQs.length) launchSession("find", state.lastMistakeQs.slice());
+        if (state.lastMistakeQs.length) launchSession(state.lastMistakeQs.every(q => String(q.id).startsWith("name_")) ? "name" : "find", state.lastMistakeQs.slice());
       };
       document.getElementById("mqMatchShuffleBtn").onclick = () => launchSession("match");
       document.getElementById("mqListToggleBtn").onclick = function () {
@@ -1469,17 +1870,20 @@
         if (state.mode !== "name" && state.mode !== "match") {
           if (state.listView) renderListChoices();
           else document.getElementById("mqChoicesGrid").classList.remove("show");
+          if (!state.stagedId) document.getElementById("mqStagedLabel").textContent = pickHint();
         }
       };
       document.getElementById("mqChallengeBtn").onclick = () => {
-        const src = state.sessionQs.length ? state.sessionQs : state.questions.slice(0, 10);
-        const ids = src.map(q => q.id).slice(0, 10).join(",");
+        if (batchTestRunning() || state.pendingSubmit) { showToast("Sharing is off during a batch test."); return; }
+        const known = state.sessionQs.filter(q => questionById(q.id));
+        const ids = (known.length ? known : state.questions).slice(0, 10).map(q => q.id).join(",");
         const url = location.href.split("?")[0] + "?challenge=" + encodeURIComponent(ids);
-        navigator.clipboard?.writeText(url).then(() => showToast("Challenge link copied!")).catch(() => showToast(url));
+        if (!navigator.clipboard) { prompt("Copy this challenge link:", url); return; }
+        navigator.clipboard.writeText(url).then(() => showToast("Challenge link copied!")).catch(() => showToast(url));
       };
       document.getElementById("mqZoomIn").onclick = () => map.zoomIn(0.75);
       document.getElementById("mqZoomOut").onclick = () => map.zoomOut(0.75);
-      document.getElementById("mqResetView").onclick = () => { if (geoLayer) map.fitBounds(geoLayer.getBounds().pad(0.10), { animate: true }); else map.setView([30.08, 79.22], 7.25); };
+      document.getElementById("mqResetView").onclick = () => { if (geoLayer) map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: [60, 0], animate: true }); else map.setView([30.08, 79.22], 7.25); };
       function syncQuizZoomState() {
         const z = map.getZoom();
         document.getElementById("mqZoomIn").style.opacity = z >= map.getMaxZoom() ? "0.45" : "1";
@@ -1500,17 +1904,18 @@
       document.getElementById("mqDeleteMyDataBtn").onclick = async () => {
         if (!confirm("Delete all your saved quiz progress and server test attempts?")) return;
         removeStorage(STORAGE_PROGRESS);
+        removeStorage(STORAGE_TRIED); tried_.clear(); renderTopicChips();
         clearSavedSession();
         state.progress = {};
         updateRevBadge();
         try {
           const token = window.UKPCS_MAP_BACKEND ? await window.UKPCS_MAP_BACKEND.getIdToken() : "";
-          if (token) {
-            await fetch(FN_BASE + "/deleteMyAnalytics", { method: "POST", headers: { "Authorization": "Bearer " + token } });
-          }
+          if (!token) throw new Error("Not signed in");
+          const res = await fetch(FN_BASE + "/deleteMyAnalytics", { method: "POST", headers: { "Authorization": "Bearer " + token } });
+          if (!res.ok) throw new Error("HTTP " + res.status);
           showToast("Your quiz progress and analytics data have been deleted.");
         } catch (e) {
-          showToast("Local progress cleared (deploy Cloud Functions to clear server attempts).");
+          showToast("Progress on this device is cleared, but the server data was NOT deleted. Please try again.");
         }
       };
 
@@ -1522,9 +1927,10 @@
           });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || "Could not load batch test.");
-          state.serverTestId = testId;
-          state.setupTime = data.timeLimitSec || 600;
-          launchSession("timed", data.questions);
+          if (!Array.isArray(data.questions) || !data.questions.length) throw new Error("This batch test has no questions.");
+          let saved = loadJSON(STORAGE_ACTIVE_BATCH, null);
+          if (!saved || saved.testId !== testId || saved.uid !== currentUid() || !saved.answers || !saved.deadlineMs) saved = null;
+          launchSession("timed", data.questions, null, { testId, timeLimitSec: data.timeLimitSec, saved });
           showToast("Batch Test loaded: " + data.title + " (Server-graded)");
         } catch (err) {
           showToast(err.message || "Could not open custom batch test.");
@@ -1537,7 +1943,7 @@
         state.initialized = true;
         setTimeout(() => {
           map.invalidateSize();
-          if (geoLayer && geoLayer.getBounds().isValid()) map.fitBounds(geoLayer.getBounds().pad(0.10));
+          if (geoLayer && geoLayer.getBounds().isValid()) map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: [60, 0] });
         }, 120);
 
         if (window.UKPCS_MAP_BACKEND) {
@@ -1545,8 +1951,9 @@
             const custom = await window.UKPCS_MAP_BACKEND.loadCustomQuestions();
             if (custom.length) {
               const byId = new Map(state.questions.map(q => [q.id, q]));
-              custom.forEach(q => byId.set(q.id, q));
+              custom.forEach(q => byId.set(q.id, Object.assign({}, byId.get(q.id), q))); // keep built-in fields such as topic
               state.questions = Array.from(byId.values());
+              renderTopicChips();
             }
           } catch (e) {}
         }
@@ -1559,12 +1966,13 @@
         const dist = params.get("district");
         const m = params.get("mode") || "find";
         if (ch) {
-          const ids = ch.split(",");
-          const qs = state.questions.filter(q => ids.includes(q.id));
-          launchSession("find", qs.length ? qs : null);
+          const qs = ch.split(",").map(questionById).filter(Boolean);
+          if (qs.length) launchSession(qs.every(q => q.id.startsWith("name_")) ? "name" : "find", qs);
+          else { openStartScreen("find"); showToast("The questions in this challenge link no longer exist."); }
         } else if (dist) {
           const qs = state.questions.filter(q => q.districtId === dist || q.answerId === dist);
-          launchSession("find", qs.length ? qs : null);
+          if (qs.length) launchSession("find", qs);
+          else { openStartScreen("find"); showToast("No questions for this place yet. Pick a topic instead."); }
         } else {
           openStartScreen(["find", "name", "match", "timed", "revision"].includes(m) ? m : "find");
         }

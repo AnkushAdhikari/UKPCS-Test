@@ -31,6 +31,12 @@
     return DISTRICT_ALIASES[key] || null;
   }
 
+  // District id for one boundary shape. Boundary files name the field differently (your main file uses Dist_Name)
+  function districtIdOfFeature(feature) {
+    const p = (feature && feature.properties) || {};
+    return resolveDistrictId(p.Dist_Name || p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name);
+  }
+
   // 42 Verified Uttarakhand Locations (Districts, Peaks, Panch Prayags, Passes, Lakes, Parks, Dams, Airports)
   const LOCATIONS = [
     // 13 Districts
@@ -119,7 +125,7 @@
     { id: "lipulekh-pass", name: "Lipulekh Pass", category: "pass", division: "Pithoragarh", districtId: "pithoragarh", lat: 30.2328, lng: 81.0286, metricLabel: "Route", metricValue: "India–Tibet–Nepal Tri-junction", facts: [{ text: "High Himalayan pass in Pithoragarh linking Kumaon to Tibet (Kailash Mansarovar Yatra route).", source: "Survey of India / MEA", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }] },
     { id: "mana-pass", name: "Mana Pass (Dungri La)", category: "pass", division: "Chamoli", districtId: "chamoli", lat: 31.0667, lng: 79.4167, metricLabel: "Route", metricValue: "Chamoli – Tibet (China)", facts: [{ text: "High motorable border pass (5,632 m) north of Badrinath in Chamoli linking Uttarakhand to Tibet.", source: "BRO / District Profile", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }] },
     { id: "niti-pass", name: "Niti Pass", category: "pass", division: "Chamoli", districtId: "chamoli", lat: 30.9667, lng: 79.8667, metricLabel: "Route", metricValue: "Chamoli – Tibet (China)", facts: [{ text: "Ancient Indo-Tibetan trade pass in Chamoli along the Dhauliganga valley.", source: "Uttarakhand Geography Profile", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }] },
-    { id: "kungri-bingri", name: "Kungri-Bingri Pass", category: "pass", division: "Chamoli / Pithoragarh", districtId: "chamoli", lat: 30.65, lng: 80.22, metricLabel: "Route", metricValue: "Chamoli – Tibet Border", facts: [{ text: "High Himalayan pass on the Chamoli–Tibet border near the Johar/Milam sector.", source: "Uttarakhand Geography Profile", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }] },
+    { id: "kungri-bingri", name: "Kungri-Bingri Pass", category: "pass", division: "Pithoragarh", districtId: "pithoragarh", lat: 30.65, lng: 80.22, metricLabel: "Route", metricValue: "Pithoragarh – Tibet (China)", facts: [{ text: "High Himalayan pass on the Pithoragarh–Tibet border beyond the Johar/Milam sector.", source: "District Administration, Pithoragarh (Peaks and Passes)", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }] },
 
     // 5 Lakes
     { id: "naini-lake", name: "Naini Lake", category: "lake", division: "Nainital", districtId: "nainital", lat: 29.3864, lng: 79.4589, metricLabel: "Type", metricValue: "Kidney-shaped Tectonic Lake", facts: [{ text: "Kidney/crescent-shaped freshwater lake in Nainital town, surrounded by seven hills (Sapta-Shring).", source: "Uttarakhand Tourism", status: "Verified", lastChecked: "2026-12-27", nextReview: "2027-12-27" }] },
@@ -173,13 +179,13 @@
     { id: "q24", topic: "Rivers & Prayags", prompt: "Locate the district containing the Saryu and Gomti river confluence.", answerId: "bageshwar", districtId: "bageshwar", proof: "Bageshwar town sits at the sacred confluence of Saryu and Gomti rivers.", source: "District Profile, Bageshwar", status: "Verified", nextReview: "2027-12-27" },
     { id: "q25", topic: "Rivers & Prayags", prompt: "Locate the district where the Tons River (largest tributary of Yamuna) drains the western border.", answerId: "dehradun", districtId: "dehradun", proof: "Tons joins the Yamuna near Dakpathar/Kalsi in Dehradun district.", source: "Uttarakhand Hydrology", status: "Verified", nextReview: "2027-12-27" },
     { id: "q26", topic: "Rivers & Prayags", prompt: "Locate the district where the Bhagirathi originates at Gaumukh (Gangotri Glacier).", answerId: "uttarkashi", districtId: "uttarkashi", proof: "Gaumukh (Gangotri Glacier) lies in Uttarkashi district.", source: "Uttarakhand Geography", status: "Verified", nextReview: "2027-12-27" },
-    { id: "q27", topic: "Rivers & Prayags", prompt: "Locate the district where the West Ramganga enters the plains after passing Jim Corbett NP.", answerId: "nainital", districtId: "nainital", proof: "West Ramganga flows through Corbett NP across Pauri and Nainital before exiting at Kalagarh.", source: "Uttarakhand Forest Dept.", status: "Verified", nextReview: "2027-12-27" },
+    { id: "q27", topic: "Rivers & Prayags", prompt: "Locate the district containing the Ramganga (Kalagarh) Dam, where the West Ramganga leaves the hills.", answerId: "pauri-garhwal", districtId: "pauri-garhwal", proof: "The Ramganga (Kalagarh) Dam is in Pauri Garhwal, inside Corbett, about 3 km upstream of Kalagarh.", source: "Ramganga Dam profile / district boundary map", status: "Verified", nextReview: "2027-12-27" },
 
     // Mountain Passes (5)
     { id: "q28", topic: "Passes", prompt: "Locate Lipulekh Pass on the India–Tibet–Nepal tri-junction (Kailash Mansarovar route).", answerId: "lipulekh-pass", districtId: "pithoragarh", proof: "Lipulekh Pass lies in eastern Pithoragarh on the Kailash Mansarovar pilgrimage route.", source: "Survey of India / MEA", status: "Verified", nextReview: "2027-12-27" },
     { id: "q29", topic: "Passes", prompt: "Locate Mana Pass (Dungri La), the high border pass north of Badrinath.", answerId: "mana-pass", districtId: "chamoli", proof: "Mana Pass (5,632 m) connects Chamoli district to Tibet (China).", source: "BRO / District Profile", status: "Verified", nextReview: "2027-12-27" },
     { id: "q30", topic: "Passes", prompt: "Locate Niti Pass, the historic Indo-Tibetan trade pass in the Dhauliganga valley.", answerId: "niti-pass", districtId: "chamoli", proof: "Niti Pass lies in northern Chamoli along the Dhauliganga valley.", source: "Uttarakhand Geography", status: "Verified", nextReview: "2027-12-27" },
-    { id: "q31", topic: "Passes", prompt: "Locate Kungri-Bingri Pass on the high Chamoli–Tibet border.", answerId: "kungri-bingri", districtId: "chamoli", proof: "Kungri-Bingri is a high mountain pass between Chamoli and Tibet.", source: "Uttarakhand Geography", status: "Verified", nextReview: "2027-12-27" },
+    { id: "q31", topic: "Passes", prompt: "Locate Kungri-Bingri Pass on the high Pithoragarh–Tibet border.", answerId: "kungri-bingri", districtId: "pithoragarh", proof: "Kungri-Bingri is a high mountain pass between Pithoragarh and Tibet, beyond the Johar valley.", source: "District Administration, Pithoragarh (Peaks and Passes)", status: "Verified", nextReview: "2027-12-27" },
     { id: "q32", topic: "Passes", prompt: "Locate the district that hosts both Mana Pass and Niti Pass.", answerId: "chamoli", districtId: "chamoli", proof: "Both Mana Pass and Niti Pass connect Chamoli district with Tibet.", source: "Uttarakhand Geography", status: "Verified", nextReview: "2027-12-27" },
 
     // Lakes (6)
@@ -222,7 +228,7 @@
     { id: "q63", topic: "National Parks", prompt: "Locate the district containing Askot Musk Deer Wildlife Sanctuary (est. 1986).", answerId: "pithoragarh", districtId: "pithoragarh", proof: "Askot WLS (599.9 km²) in Pithoragarh is dedicated to conserving the Himalayan Musk Deer.", source: "UK Forest Dept.", status: "Verified", nextReview: "2027-12-29" },
     { id: "q64", topic: "National Parks", prompt: "Locate the district containing Jhilmil Jheel Conservation Reserve, habitat of the Swamp Deer (Barasingha).", answerId: "haridwar", districtId: "haridwar", proof: "Jhilmil Jheel CR (est. 2005) lies in Haridwar along the Ganga floodplains.", source: "UK Forest Dept.", status: "Verified", nextReview: "2027-12-29" },
     { id: "q65", topic: "National Parks", prompt: "Locate the district containing Binsar Wildlife Sanctuary, former summer capital of the Chand rulers.", answerId: "almora", districtId: "almora", proof: "Binsar WLS (est. 1988) lies in Almora district.", source: "UK Forest Dept.", status: "Verified", nextReview: "2027-12-29" },
-    { id: "q66", topic: "National Parks", prompt: "Locate the district containing Kedarnath Wildlife Sanctuary (975 km²), the largest WLS in Uttarakhand.", answerId: "rudraprayag", districtId: "rudraprayag", proof: "Kedarnath WLS (est. 1972) spans Rudraprayag and Chamoli to protect the Himalayan Musk Deer.", source: "UK Forest Dept.", status: "Verified", nextReview: "2027-12-29" },
+    { id: "q66", topic: "National Parks", prompt: "Kedarnath Wildlife Sanctuary (975 km²) spans two districts. Locate the one that also has the Kedarnath shrine.", answerId: "rudraprayag", districtId: "rudraprayag", proof: "Kedarnath WLS (est. 1972) spans Rudraprayag and Chamoli to protect the Himalayan Musk Deer.", source: "UK Forest Dept.", status: "Verified", nextReview: "2027-12-29" },
     { id: "q67", topic: "Economy & Polity", prompt: "Locate the district hosting SIIDCUL IIE Pantnagar (major automobile hub) and Sitarganj industrial estate.", answerId: "udham-singh-nagar", districtId: "udham-singh-nagar", proof: "Udham Singh Nagar hosts SIIDCUL Pantnagar, Sitarganj, and Kashipur industrial estates.", source: "SIIDCUL Uttarakhand", status: "Verified", nextReview: "2027-12-29" },
     { id: "q68", topic: "Economy & Polity", prompt: "Locate the district hosting BHEL Ranipur and SIIDCUL Haridwar.", answerId: "haridwar", districtId: "haridwar", proof: "Haridwar hosts BHEL Ranipur and SIIDCUL IIE Haridwar (pharma, FMCG, heavy electricals).", source: "SIIDCUL Uttarakhand", status: "Verified", nextReview: "2027-12-29" },
     { id: "q69", topic: "Economy & Polity", prompt: "Locate the district where the Jamrani Multipurpose Dam Project is under construction on the Gaula River.", answerId: "nainital", districtId: "nainital", proof: "Jamrani Dam on the Gaula River near Kathgodam/Haldwani is in Nainital district.", source: "CWC / UK Irrigation", status: "Verified", nextReview: "2027-12-29" },
@@ -297,6 +303,10 @@
   ]];
 
   async function fetchUttarakhandGeoJSON() {
+    try { // official district outlines shipped with the site
+      const own = await fetch("./shapes/districts.geojson");
+      if (own.ok) { const j = await own.json(); if (j && j.features && j.features.length === 13) return j; }
+    } catch (e) {}
     try {
       const cached = localStorage.getItem("ukpcs_uk_geojson_v1");
       if (cached && cached.length > 5000) {
@@ -360,7 +370,7 @@
     const Cls = L.Layer.extend({
       initialize: function (rings) {
         this._rings = rings && rings.length ? rings : UK_FALLBACK_POLY;
-        this._fillColor = document.documentElement.getAttribute("data-theme") === "dark" ? "#070b17" : "#eef2ff";
+        this._fillColor = document.documentElement.getAttribute("data-theme") === "dark" ? "#12151c" : "#e4e8ee";
         this._strokeColor = document.documentElement.getAttribute("data-theme") === "dark" ? "#cbd5e1" : "#0f172a";
       },
       setRings: function (rings) {
@@ -530,6 +540,7 @@
     OWNER_EMAIL: "pwlayers@gmail.com",
     DISTRICT_ALIASES: DISTRICT_ALIASES,
     resolveDistrictId: resolveDistrictId,
+    districtIdOfFeature: districtIdOfFeature,
     LOCATIONS: LOCATIONS,
     QUESTIONS: QUESTIONS,
     MATCH_PAIRS: MATCH_PAIRS,

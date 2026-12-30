@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <style>
     :root {
-      --bg: #eef2ff;
+      --bg: #e4e8ee;
       --surface: rgba(255, 255, 255, 0.94);
       --surface-solid: #ffffff;
       --surface-2: #f1f5fe;
@@ -568,6 +568,28 @@
       white-space: nowrap;
       pointer-events: none;
     }
+
+    /* While a map that covers the whole state is on, taps go to it and not to the districts drawn above it */
+    .uk-area-on .leaflet-ukBorder-pane path { pointer-events: none !important; }
+    .uk-shape-label { display: inline-block; transform: translate(-50%, -50%); font: 700 10.5px "Plus Jakarta Sans", system-ui, sans-serif; color: #0f172a; white-space: nowrap; pointer-events: auto; cursor: pointer; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff; }
+    .shape-legend { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 7px 10px; margin-bottom: 7px; font-size: 11.5px; font-weight: 600; max-width: 230px; max-height: 38vh; overflow-y: auto; pointer-events: auto; }
+    .shape-legend summary { cursor: pointer; font-weight: 800; }
+    .shape-legend div { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+    .shape-legend i { flex: 0 0 auto; width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(15,23,42,.3); }
+    .shape-legend[hidden] { display: none; }
+
+    .lyr-name { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .lyr-ico, .shape-legend .lyr-ico { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--ico, #334155); color: #fff; border: 0; }
+    .lyr-ico svg, .uk-sym-badge svg, .uk-shape-label svg { display: block; }
+    .shape-legend .lyr-ico { width: 20px; height: 20px; border-radius: 5px; }
+    .shape-legend .key-head { font-weight: 800; margin-top: 8px; }
+    .uk-shape-label.with-ico { display: inline-flex; align-items: center; gap: 3px; }
+    .uk-shape-label.with-ico svg { flex: 0 0 auto; background: #fff; border-radius: 4px; padding: 1px; box-shadow: 0 1px 3px rgba(15,23,42,.35); }
+    .uk-mini-pin { display: grid; place-items: center; width: 16px; height: 16px; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+    .uk-mini-pin svg { fill: rgba(255,255,255,.75); stroke-width: 3; }
+    .uk-shape-label.below { transform: translate(-50%, 15px); }
+    .layer-status { padding: 9px 11px; margin-bottom: 6px; border-radius: 9px; font-size: 12.5px; font-weight: 600; line-height: 1.45; background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent); }
+    .layer-status[hidden] { display: none; }
 
     /* Custom Cartographic SVG Icon + Label Marker */
     .uk-sym-wrap {
@@ -1271,6 +1293,8 @@
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
       font-family: inherit; font-size: 13px; font-weight: 600; margin-bottom: 6px;
     }
+    #rightDrawer .drawer-body > * { flex-shrink: 0; }
+    #legendList { font-size: 12.5px; }
     .layer-cat { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 6px; background: var(--surface-solid); }
     .layer-cat summary {
       list-style: none; cursor: pointer; padding: 10px 12px; min-height: 42px;
@@ -1288,6 +1312,22 @@
       .float-pill, .selected-pill, .floating-info-card, .atlas-drawer-left, .atlas-drawer-right, .scale-pill {
         background: var(--surface-solid) !important;
       }
+    }
+    /* ---------- Glass design (matches the quiz page) ---------- */
+    :root { --surface: rgba(255, 255, 255, 0.66); --muted: #3f4a60; --shadow: 0 16px 40px rgba(30, 41, 59, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9); --shadow-sm: 0 8px 22px rgba(30, 41, 59, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+    html[data-theme="dark"], body.dark-mode { --bg: #12151c; --surface: rgba(30, 35, 45, 0.70); --muted: #b9c3de; --shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14); --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+    @media (min-width: 901px) {
+      .float-pill, .selected-pill, .floating-info-card, .atlas-drawer-left, .atlas-drawer-right, .scale-pill, .shape-legend { -webkit-backdrop-filter: blur(20px) saturate(120%); backdrop-filter: blur(20px) saturate(120%); }
+      .selected-pill, .floating-info-card, .atlas-drawer-left, .atlas-drawer-right { border-radius: 22px; }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --surface: rgba(255, 255, 255, 0.95); } html[data-theme="dark"], body.dark-mode { --surface: rgba(24, 28, 37, 0.96); } }
+    @media (prefers-reduced-transparency: reduce) { :root { --surface: #fff; } html[data-theme="dark"], body.dark-mode { --surface: #181c25; } }
+  </style>
+  <style>
+    /* Phone: keep Measure/Layers below the search box, and the zoom buttons off the open info card */
+    @media (max-width: 820px) {
+      .atlas-tr { top: 72px !important; }
+      .atlas-stage:has(.floating-info-card.open) .atlas-br { display: none !important; }
     }
   </style>
 </head>
@@ -1501,17 +1541,7 @@
 
       <!-- BOTTOM-LEFT COMPACT SCALE PILL ONLY (Legend consolidated inside Layers) -->
       <div class="atlas-bl">
-        <div class="scale-pill">
-          <span id="zoomMultLabel">8.0x</span>
-          <span class="scale-bar-line"></span>
-          <span id="scaleKmLabel">25 km</span>
-          <span style="color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;" id="detailTierLabel">District &amp; Peak Detail</span>
-        </div>
-      </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="float-pill" id="legendToggleBtn">Legend</button>
-          
-        </div>
+        <details class="shape-legend" id="shapeLegend" open hidden><summary>Map key</summary><section id="shapeLegendRows"></section></details>
         <div class="scale-pill">
           <span id="zoomMultLabel">8.0x</span>
           <span class="scale-bar-line"></span>
@@ -1556,58 +1586,72 @@
           </div>
         </div>
         <div class="drawer-body" style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
-          <input type="search" id="layerFilterInput" class="layer-filter-input" placeholder="Filter 27 map layers (rivers, passes, parks, garhs...)" aria-label="Filter map layers" />
+          <input type="search" id="layerFilterInput" class="layer-filter-input" placeholder="Filter all map layers (rivers, passes, parks, garhs...)" aria-label="Filter map layers" />
 
+          <div id="layerStatus" class="layer-status" role="alert" hidden></div>
+          <details class="layer-cat" open>
+            <summary><span>Detailed Maps (8)</span><span>New</span></summary>
+            <div class="layer-cat-body">
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="height-zones"></i><span>Height Zones</span></span><input type="checkbox" data-geo-layer="height-zones" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="contours"></i><span>Contour Lines (500 m)</span></span><input type="checkbox" data-geo-layer="contours" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="river-basins"></i><span>River Basins (18)</span></span><input type="checkbox" data-geo-layer="river-basins" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="land-cover"></i><span>Land Cover (Satellite)</span></span><input type="checkbox" data-geo-layer="land-cover" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="assembly"></i><span>Assembly Seats (70)</span></span><input type="checkbox" data-geo-layer="assembly" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="towns"></i><span>Town &amp; City Limits</span></span><input type="checkbox" data-geo-layer="towns" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="peaks-all"></i><span>All Peaks above 6,000 m</span></span><input type="checkbox" data-geo-layer="peaks-all" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="passes-all"></i><span>All Mapped Passes</span></span><input type="checkbox" data-geo-layer="passes-all" /></label>
+            </div>
+          </details>
           <details class="layer-cat" open>
             <summary><span>Physical Maps (10)</span><span>1–10</span></summary>
             <div class="layer-cat-body">
-              <label class="layer-toggle-row"><span>&#8767; 1. Rivers &amp; Drainage (OSM)</span><input type="checkbox" id="drawerRiverCheck" /></label>
-              <label class="layer-toggle-row"><span>&#128167; 2. Confluences (Prayags)</span><input type="checkbox" data-geo-layer="confluences" /></label>
-              <label class="layer-toggle-row"><span>&#10052; 3. Glaciers (8)</span><input type="checkbox" data-geo-layer="glaciers" /></label>
-              <label class="layer-toggle-row"><span>&#9678; 4. Lakes &amp; Tals (9)</span><input type="checkbox" data-geo-layer="lakes" /></label>
-              <label class="layer-toggle-row"><span>&#9650; 5. Himalayan Peaks (8)</span><input type="checkbox" data-geo-layer="peaks" /></label>
-              <label class="layer-toggle-row"><span>&#8896; 6. Mountain Passes (8)</span><input type="checkbox" data-geo-layer="passes" /></label>
-              <label class="layer-toggle-row"><span>&#9638; 7. Physiographic Zones (Approx.)</span><input type="checkbox" data-geo-layer="physiography" /></label>
-              <label class="layer-toggle-row"><span>&#9639; 8. Soils (Approx.)</span><input type="checkbox" data-geo-layer="soils" /></label>
-              <label class="layer-toggle-row"><span>&#9729; 9. Climate &amp; Rainfall (Approx.)</span><input type="checkbox" data-geo-layer="climate" /></label>
-              <label class="layer-toggle-row"><span>&#127794; 10. Forests (ISFR)</span><input type="checkbox" data-geo-layer="forests" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="rivers"></i><span>1. Rivers &amp; Drainage (OSM)</span></span><input type="checkbox" id="drawerRiverCheck" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="confluences"></i><span>2. Confluences (Prayags)</span></span><input type="checkbox" data-geo-layer="confluences" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="glaciers"></i><span>3. Glaciers (537 outlines)</span></span><input type="checkbox" data-geo-layer="glaciers" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="lakes"></i><span>4. Lakes, Tals &amp; Reservoirs</span></span><input type="checkbox" data-geo-layer="lakes" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="peaks"></i><span>5. Main Himalayan Peaks</span></span><input type="checkbox" data-geo-layer="peaks" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="passes"></i><span>6. Mountain Passes (8)</span></span><input type="checkbox" data-geo-layer="passes" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="physiography"></i><span>7. Physiographic Zones (Approx.)</span></span><input type="checkbox" data-geo-layer="physiography" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="soils"></i><span>8. Soils (Approx.)</span></span><input type="checkbox" data-geo-layer="soils" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="climate"></i><span>9. Yearly Rainfall</span></span><input type="checkbox" data-geo-layer="climate" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="forests"></i><span>10. Forests</span></span><input type="checkbox" data-geo-layer="forests" /></label>
             </div>
           </details>
 
           <details class="layer-cat" open>
             <summary><span>Environment &amp; Economy (7)</span><span>11–17</span></summary>
             <div class="layer-cat-body">
-              <label class="layer-toggle-row"><span>&#128047; 11. Protected Areas (18)</span><input type="checkbox" data-geo-layer="protected-areas" /></label>
-              <label class="layer-toggle-row"><span>&#9645; 12. Dams &amp; Hydropower (10)</span><input type="checkbox" data-geo-layer="dams" /></label>
-              <label class="layer-toggle-row"><span>&#9874; 13. Minerals (5)</span><input type="checkbox" data-geo-layer="minerals" /></label>
-              <label class="layer-toggle-row"><span>&#127806; 14. Agriculture &amp; Horticulture</span><input type="checkbox" data-geo-layer="agriculture" /></label>
-              <label class="layer-toggle-row"><span>&#127981; 15. Industry (SIIDCUL)</span><input type="checkbox" data-geo-layer="industry" /></label>
-              <label class="layer-toggle-row"><span>&#9992; 16. Transport (Air/Rail/NH)</span><input type="checkbox" data-geo-layer="transport" /></label>
-              <label class="layer-toggle-row"><span>&#9888; 17. Disasters &amp; Seismicity</span><input type="checkbox" data-geo-layer="disasters" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="protected-areas"></i><span>11. Protected Areas</span></span><input type="checkbox" data-geo-layer="protected-areas" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="dams"></i><span>12. Dams &amp; Hydropower</span></span><input type="checkbox" data-geo-layer="dams" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="minerals"></i><span>13. Minerals (5)</span></span><input type="checkbox" data-geo-layer="minerals" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="agriculture"></i><span>14. Agriculture &amp; Horticulture</span></span><input type="checkbox" data-geo-layer="agriculture" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="industry"></i><span>15. Industry (SIIDCUL)</span></span><input type="checkbox" data-geo-layer="industry" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="transport"></i><span>16. Transport (Air/Rail/NH)</span></span><input type="checkbox" data-geo-layer="transport" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="disasters"></i><span>17. Disasters &amp; Seismicity</span></span><input type="checkbox" data-geo-layer="disasters" /></label>
             </div>
           </details>
 
           <details class="layer-cat">
             <summary><span>History &amp; Culture (6)</span><span>18–23</span></summary>
             <div class="layer-cat-body">
-              <label class="layer-toggle-row"><span>&#127984; 18. Garhs of Garhwal</span><input type="checkbox" data-geo-layer="garhs" /></label>
-              <label class="layer-toggle-row"><span>&#9813; 19. Historical Kingdoms (Approx.)</span><input type="checkbox" data-geo-layer="kingdoms" /></label>
-              <label class="layer-toggle-row"><span>&#9873; 20. Movements (Chipko, Begar, 1994)</span><input type="checkbox" data-geo-layer="movements" /></label>
-              <label class="layer-toggle-row"><span>&#9961; 21. Temples &amp; Pilgrimage Circuits</span><input type="checkbox" data-geo-layer="temples" /></label>
-              <label class="layer-toggle-row"><span>&#127881; 22. Fairs &amp; Festivals</span><input type="checkbox" data-geo-layer="fairs" /></label>
-              <label class="layer-toggle-row"><span>&#9651; 23. Tribes (5 STs — General Areas)</span><input type="checkbox" data-geo-layer="tribes" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="garhs"></i><span>18. Garhs of Garhwal</span></span><input type="checkbox" data-geo-layer="garhs" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="kingdoms"></i><span>19. Historical Kingdoms (Approx.)</span></span><input type="checkbox" data-geo-layer="kingdoms" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="movements"></i><span>20. Movements (Chipko, Begar, 1994)</span></span><input type="checkbox" data-geo-layer="movements" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="temples"></i><span>21. Temples &amp; Pilgrimage Circuits</span></span><input type="checkbox" data-geo-layer="temples" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="fairs"></i><span>22. Fairs &amp; Festivals</span></span><input type="checkbox" data-geo-layer="fairs" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="tribes"></i><span>23. Tribes (5 STs — General Areas)</span></span><input type="checkbox" data-geo-layer="tribes" /></label>
             </div>
           </details>
 
           <details class="layer-cat">
             <summary><span>Administration (4)</span><span>24–27</span></summary>
             <div class="layer-cat-body">
-              <label class="layer-toggle-row"><span>&#9635; District Outlines (GeoJSON)</span><input type="checkbox" id="drawerBorderCheck" checked /></label>
-              <label class="layer-toggle-row"><span><span class="dot" style="background:#5b63f6;margin-right:6px;"></span>24. Districts &amp; Formation Year (13)</span><input type="checkbox" data-geo-layer="districts" /></label>
-              <label class="layer-toggle-row"><span>&#9636; 25a. Key Tehsils (Approx.)</span><input type="checkbox" data-geo-layer="tehsils" /></label>
-              <label class="layer-toggle-row"><span>&#9636; 25b. Development Blocks (95)</span><input type="checkbox" data-geo-layer="blocks" /></label>
-              <label class="layer-toggle-row"><span>&#128499; 26. Constituencies (5 LS &amp; ST/SC)</span><input type="checkbox" data-geo-layer="constituencies" /></label>
-              <label class="layer-toggle-row"><span>&#128681; 27. International &amp; Interstate Borders</span><input type="checkbox" data-geo-layer="borders" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="district-lines"></i><span>District Outlines (GeoJSON)</span></span><input type="checkbox" id="drawerBorderCheck" checked /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="districts"></i><span>24. Districts &amp; Formation Year (13)</span></span><input type="checkbox" data-geo-layer="districts" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="tehsils"></i><span>25a. Tehsils (80)</span></span><input type="checkbox" data-geo-layer="tehsils" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="blocks"></i><span>25b. Development Blocks (95)</span></span><input type="checkbox" data-geo-layer="blocks" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="constituencies"></i><span>26. Lok Sabha Seats (5)</span></span><input type="checkbox" data-geo-layer="constituencies" /></label>
+              <label class="layer-toggle-row"><span class="lyr-name"><i class="lyr-ico" data-ico="borders"></i><span>27. International &amp; Interstate Borders</span></span><input type="checkbox" data-geo-layer="borders" /></label>
             </div>
           </details>
 
@@ -1756,7 +1800,7 @@
 
   <div class="toast" id="toastEl" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="./js/map-data.js"></script>
   <script src="./js/atlas-studio.js"></script>
   <script type="module" src="./js/auth-guard.js"></script>
@@ -1803,7 +1847,9 @@
           if (!auth.currentUser) return false;
           if (auth.currentUser.email === OWNER_EMAIL) return true;
           if (!savedKeyId) return false;
-          const snap = await getDoc(doc(db, "map_keys", savedKeyId));
+          let snap;
+          try { snap = await getDoc(doc(db, "map_keys", savedKeyId)); }
+          catch (e) { if (e.code === "permission-denied") return false; throw e; } // claimed by another account
           if (!snap.exists()) return false;
           const d = snap.data();
           return d.active !== false && d.deviceId === deviceId;
@@ -1865,7 +1911,10 @@
 
       const DATA = window.UKPCS_MAP_DATA;
       if (!DATA) return;
-      const TODAY = new Date().toISOString().slice(0, 10);
+      // Local calendar day (toISOString is UTC, which is still "yesterday" in India before 5:30 am)
+      function localDay() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+      const TODAY = localDay();
+      function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
       const STORAGE_PROGRESS = "ukpcs_map_progress_v1";
       const LOCATIONS = DATA.LOCATIONS;
       const DEFAULT_QUESTIONS = DATA.QUESTIONS;
@@ -1883,7 +1932,8 @@
 
       const state = {
         mode: "learn",
-        selectedId: "dehradun",
+        selectedId: null,
+        cardFeature: null, // river or data-layer feature shown on the card instead of a listed place
         colorMode: "category",
         showBorders: true,
         bordersLoaded: false,
@@ -1923,10 +1973,12 @@
         return state.progress[id] || { attempts: 0, correct: 0, wrong: 0, sureCorrectDays: [], lastAttemptDate: null, lastWrong: false, missedFacts: [] };
       }
       function daysBetween(d1, d2) { return (!d1 || !d2) ? 0 : Math.floor((new Date(d2) - new Date(d1)) / 86400000); }
+      // The quiz page stores correct days as masteredDays; older records use sureCorrectDays
+      function masteredDayCount(r) { return new Set([].concat(r.masteredDays || [], r.sureCorrectDays || [])).size; }
       function getMasteryStatus(id) {
         const r = getRecord(id);
         if (!r.attempts) return "new";
-        const days = Array.isArray(r.sureCorrectDays) ? r.sureCorrectDays.length : 0;
+        const days = masteredDayCount(r);
         const stale = r.lastAttemptDate && daysBetween(r.lastAttemptDate, TODAY) > 14;
         if (days >= 2) return stale ? "due" : "mastered";
         if (r.lastWrong || stale) return "due";
@@ -1976,7 +2028,8 @@
       function getCategoryLabel(loc) {
         if (loc.category === "district") return loc.division + " District";
         if (loc.category === "peak") return "Himalayan Peak";
-        if (loc.category === "water") return "Prayag / Dam";
+        const names = { prayag: "Panch Prayag", pass: "Mountain Pass", lake: "Lake", dam: "Dam", airport: "Airport" };
+        if (names[loc.category]) return names[loc.category];
         if (loc.category === "park") return "National Park";
         return "Location";
       }
@@ -1985,7 +2038,7 @@
       function applyTheme(t) {
         document.documentElement.setAttribute("data-theme", t);
         document.body.classList.toggle("dark-mode", t === "dark");
-        if (window._ukMaskLayer) window._ukMaskLayer.setStyle({ fillColor: t === "dark" ? "#070b17" : "#eef2ff", strokeColor: t === "dark" ? "#cbd5e1" : "#0f172a" });
+        if (window._ukMaskLayer) window._ukMaskLayer.setStyle({ fillColor: t === "dark" ? "#12151c" : "#e4e8ee", strokeColor: t === "dark" ? "#cbd5e1" : "#0f172a" });
         if (typeof geoJsonLayer !== "undefined" && geoJsonLayer) geoJsonLayer.setStyle({ color: t === "dark" ? "#cbd5e1" : "#0f172a" });
         try { localStorage.setItem("ukpcs_theme", t); } catch (e) {}
       }
@@ -2019,6 +2072,10 @@
       map.createPane("ukMaskPane");
       map.getPane("ukMaskPane").style.zIndex = 350;
       map.getPane("ukMaskPane").style.pointerEvents = "none";
+      map.createPane("ukAreaPane"); // maps that cover the state, below the district borders
+      map.getPane("ukAreaPane").style.zIndex = 405;
+      map.createPane("ukShapePane"); // glaciers, lakes, roads..., above the district borders so they can be tapped
+      map.getPane("ukShapePane").style.zIndex = 430;
       map.createPane("ukBorderPane");
       map.getPane("ukBorderPane").style.zIndex = 420;
       // Locked exclusively to Natural Shaded Relief
@@ -2044,7 +2101,26 @@
       var geoJsonLayer = null;
       const drawerBorderCheck = document.getElementById("drawerBorderCheck");
       const quickBorderBtn = document.getElementById("quickBorderBtn");
-async function loadDistrictBoundaries() {
+      function getGeoFeatureName(f) {
+        const p = (f && f.properties) || {};
+        return p.Dist_Name || p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || "";
+      }
+      function highlightDistrictPolygon(locId) {
+        if (!geoJsonLayer) return;
+        const loc = locId ? LOCATIONS.find(function (l) { return l.id === locId; }) : null;
+        const target = loc ? (loc.category === "district" ? loc.id : (loc.districtId || DATA.resolveDistrictId(loc.division))) : null;
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        geoJsonLayer.eachLayer(function (layer) {
+          const id = DATA.resolveDistrictId(getGeoFeatureName(layer.feature));
+          if (target && id === target) {
+            layer.setStyle({ color: "#5b63f6", weight: 3, opacity: 1, fillColor: "#5b63f6", fillOpacity: 0.22 });
+            if (layer.bringToFront) layer.bringToFront();
+          } else {
+            layer.setStyle({ color: dark ? "#cbd5e1" : "#0f172a", weight: 1.8, opacity: 0.92, fillColor: "#5b63f6", fillOpacity: 0.03 });
+          }
+        });
+      }
+      async function loadDistrictBoundaries() {
         try {
           const geojson = await DATA.fetchUttarakhandGeoJSON();
           const isDarkNow = document.documentElement.getAttribute("data-theme") === "dark";
@@ -2057,7 +2133,7 @@ async function loadDistrictBoundaries() {
               const matchedLoc = matchedDistId ? LOCATIONS.find(function (l) { return l.id === matchedDistId; }) : null;
               if (state.mode === "learn") layer.bindTooltip(String(name), { sticky: true, direction: "top" });
               layer.on("click", function () {
-                if (!matchedLoc) return;
+                if (!matchedLoc || state.measureMode) return;
                 selectLocation(matchedLoc.id, false, true);
               });
               layer.on("mouseover", function () {
@@ -2146,19 +2222,11 @@ async function loadDistrictBoundaries() {
           return hay.includes(q);
         }
         
+        if (loc.id === state.selectedId) return true; // always show the place the student picked
         if (loc.category === "district") {
           if (loc.division === "Garhwal" && !state.layers.garhwal) return false;
           if (loc.division === "Kumaon" && !state.layers.kumaon) return false;
-        } else if (loc.category === "peak" && !state.layers.peak) return false;
-        else if (loc.id === "tehri-dam" && !state.layers.dam) return false;
-        else if (loc.category === "water" && loc.id !== "tehri-dam" && !state.layers.prayag) return false;
-        else if (loc.category === "park" && !state.layers.park) return false;
-
-        if (state.search.trim()) {
-          const q = state.search.trim().toLowerCase();
-          const hay = [loc.name, loc.division, loc.hq, loc.intlBorder, loc.metricValue, loc.rivers || "", loc.parks || ""].join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        } else if (!state.layers[loc.category]) return false; // prayag, pass, lake and airport pins used to be stuck on
         return true;
       }
 
@@ -2167,7 +2235,7 @@ async function loadDistrictBoundaries() {
         const c2 = Object.keys(state.extraLayers).filter(function (k) { return state.extraLayers[k]; }).length;
         const c3 = (drawerRiverCheck && drawerRiverCheck.checked) ? 1 : 0;
         const c4 = Object.values(typeof GEO_LAYERS_ACTIVE !== "undefined" ? GEO_LAYERS_ACTIVE : {}).filter(Boolean).length;
-        document.getElementById("activeLayerCount").textContent = String(c1 + c2 + c3);
+        document.getElementById("activeLayerCount").textContent = String(c1 + c2 + c3 + c4);
       }
 
       // Floating Selected Pill & Expanded Fact Card
@@ -2176,7 +2244,7 @@ async function loadDistrictBoundaries() {
         const color = getPinColor(loc);
         document.getElementById("pillDot").style.background = color;
         document.getElementById("pillName").textContent = loc.name;
-        document.getElementById("pillMeta").textContent = "(HQ: " + loc.hq + " \u00b7 " + loc.metricValue + ")";
+        document.getElementById("pillMeta").textContent = "(" + (loc.hq ? "HQ: " + loc.hq : loc.division) + " \u00b7 " + loc.metricValue + ")";
 
         if (document.getElementById("crumbDivision")) document.getElementById("crumbDivision").textContent = loc.division;
         if (document.getElementById("crumbPlace")) document.getElementById("crumbPlace").textContent = loc.name;
@@ -2190,15 +2258,15 @@ async function loadDistrictBoundaries() {
         document.getElementById("cardKicker").textContent = getCategoryLabel(loc).toUpperCase();
         document.getElementById("cardTitle").textContent = loc.name;
         document.getElementById("cardCoords").textContent = loc.lat.toFixed(2) + "\u00b0N, " + loc.lng.toFixed(2) + "\u00b0E";
-        document.getElementById("cardSubtitle").textContent = loc.division + " \u00b7 " + loc.hq;
+        document.getElementById("cardSubtitle").textContent = loc.division + (loc.hq ? " \u00b7 " + loc.hq : "");
 
         const r = getRecord(loc.id);
         const acc = r.attempts ? Math.round((r.correct / r.attempts) * 100) + "% (" + r.correct + "/" + r.attempts + ")" : "Not attempted";
-        const sureDays = Array.isArray(r.sureCorrectDays) ? Math.min(r.sureCorrectDays.length, 2) : 0;
+        const sureDays = Math.min(masteredDayCount(r), 2);
 
         let gridHTML =
           '<div class="info-stat-box"><div class="info-stat-k">' + loc.metricLabel + '</div><div class="info-stat-v">' + loc.metricValue + '</div></div>' +
-          '<div class="info-stat-box"><div class="info-stat-k">Intl. Border</div><div class="info-stat-v">' + loc.intlBorder + '</div></div>' +
+          (loc.intlBorder ? '<div class="info-stat-box"><div class="info-stat-k">Intl. Border</div><div class="info-stat-v">' + loc.intlBorder + '</div></div>' : '') +
           '<div class="info-stat-box"><div class="info-stat-k">Accuracy</div><div class="info-stat-v">' + acc + '</div></div>' +
           '<div class="info-stat-box"><div class="info-stat-k">Confident Days</div><div class="info-stat-v">' + sureDays + ' / 2</div></div>';
         if (loc.rivers) {
@@ -2212,7 +2280,7 @@ async function loadDistrictBoundaries() {
         const missedBox = document.getElementById("cardMissedBox");
         if (r.missedFacts && r.missedFacts.length) {
           missedBox.style.display = "block";
-          missedBox.innerHTML = "<strong>Missed recently:</strong> " + r.missedFacts.join(" \u00b7 ");
+          missedBox.innerHTML = "<strong>Missed recently:</strong> " + r.missedFacts.map(esc).join(" \u00b7 ");
         } else {
           missedBox.style.display = "none";
         }
@@ -2236,14 +2304,15 @@ async function loadDistrictBoundaries() {
         const loc = LOCATIONS.find(function (l) { return l.id === id; });
         if (!loc) return;
         state.selectedId = loc.id;
+        state.cardFeature = null;
         renderSelectedUI(loc);
-        updateMarkerStyles();
+        renderMarkersAndDirectory();
         highlightDistrictPolygon(loc.id);
         if (openCard) {
           floatingInfoCard.classList.add("open");
           rightDrawer.classList.remove("open");
         }
-        if (fly && markersById[loc.id]) {
+        if (fly) {
           map.flyTo([loc.lat, loc.lng], 10, { duration: 0.5 });
         }
       }
@@ -2264,27 +2333,87 @@ async function loadDistrictBoundaries() {
         });
       }
 
+      // One symbol per layer: [colour, 24x24 drawing]. The Layers list, the pins and the map key all use this table.
+      const LAYER_ICONS = {
+       "height-zones": ["#92400e", "<path d=\"M3 19h18M5 15l5-6 3 3 2-2 4 5M9 5h6\" />"],
+       "contours": ["#a16207", "<path d=\"M12 3c6 0 9 4 9 9s-4 9-9 9-9-3-9-9 3-9 9-9z\"/><path d=\"M12 7c3 0 5 2 5 5s-2 5-5 5-5-2-5-5 2-5 5-5z\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\" fill=\"currentColor\"/>"],
+       "river-basins": ["#1d4ed8", "<path d=\"M12 21v-8M12 13L6 7M12 13l6-6M6 7V3M6 7L3 6M18 7V3M18 7l3-1\"/>"],
+       "land-cover": ["#4d7c0f", "<path d=\"M5 19C4 10 10 4 20 4c0 10-6 16-15 15zM5 19L14 10\" />"],
+       "assembly": ["#be185d", "<path d=\"M4 11h16v9H4zM8 11V4h8v7M10 15h4\"/>"],
+       "towns": ["#475569", "<path d=\"M4 21V9h6v12M10 21V3h6v18M16 21v-9h4v9M12.5 7h1M12.5 11h1M12.5 15h1M2 21h20\"/>"],
+       "peaks-all": ["#7c3aed", "<path d=\"M12 4l9 16H3z\"/>"],
+       "passes-all": ["#c2410c", "<path d=\"M2 18L7 7l5 9 5-9 5 11\"/>"],
+       "rivers": ["#0284c7", "<path d=\"M3 7c3-3 6 3 9 0s6 3 9 0M3 12c3-3 6 3 9 0s6 3 9 0M3 17c3-3 6 3 9 0s6 3 9 0\"/>"],
+       "confluences": ["#0891b2", "<path d=\"M5 3c0 6 7 5 7 11M19 3c0 6-7 5-7 11v7\" stroke-width=\"3\"/><circle cx=\"12\" cy=\"13\" r=\"2.4\" fill=\"currentColor\"/>"],
+       "glaciers": ["#0ea5e9", "<path d=\"M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 4l3 3 3-3M9 20l3-3 3 3\"/>"],
+       "lakes": ["#2563eb", "<ellipse cx=\"12\" cy=\"13\" rx=\"10\" ry=\"6.5\" fill=\"currentColor\"/><path d=\"M7 12c2-1.5 3 1.5 5 0s3 1.5 5 0\" stroke=\"#fff\" stroke-width=\"1.6\"/>"],
+       "peaks": ["#6d28d9", "<path d=\"M12 3l10 18H2z\" fill=\"currentColor\"/><path d=\"M12 3l4 7.5-2.3-1L12 11.5 10.3 9.5 8 10.5z\" fill=\"#fff\" stroke=\"none\"/>"],
+       "passes": ["#ea580c", "<path d=\"M1 20L7 6l5 9 5-9 6 14z\" fill=\"currentColor\"/><path d=\"M12 21v-4\" stroke=\"#fff\"/>"],
+       "physiography": ["#65a30d", "<path d=\"M2 21h20V6l-5 0v4h-5v4H7v3H2z\" fill=\"currentColor\"/>"],
+       "soils": ["#78350f", "<path d=\"M3 6h18M3 12h18M3 18h18\" stroke-width=\"2.6\"/><circle cx=\"7\" cy=\"9\" r=\"1\" fill=\"currentColor\"/><circle cx=\"14\" cy=\"9\" r=\"1\" fill=\"currentColor\"/><circle cx=\"10\" cy=\"15\" r=\"1\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"15\" r=\"1\" fill=\"currentColor\"/>"],
+       "climate": ["#0369a1", "<path d=\"M7 14a4 4 0 010-8 5.5 5.5 0 0110.5 1A3.5 3.5 0 0117 14z\" fill=\"currentColor\"/><path d=\"M8 17l-1 4M13 17l-1 4M18 17l-1 4\"/>"],
+       "forests": ["#15803d", "<path d=\"M12 2l6 8h-3l5 7H4l5-7H6z\" fill=\"currentColor\"/><path d=\"M12 17v5\"/>"],
+       "protected-areas": ["#047857", "<ellipse cx=\"12\" cy=\"16.5\" rx=\"5\" ry=\"4.2\" fill=\"currentColor\"/><circle cx=\"5\" cy=\"11\" r=\"2\" fill=\"currentColor\"/><circle cx=\"9.5\" cy=\"6\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"14.5\" cy=\"6\" r=\"2.2\" fill=\"currentColor\"/><circle cx=\"19\" cy=\"11\" r=\"2\" fill=\"currentColor\"/>"],
+       "dams": ["#4338ca", "<path d=\"M7 4h5l5 16H7z\" fill=\"currentColor\"/><path d=\"M1 8h4M1 13h4M1 18h4M19 19h4\"/>"],
+       "minerals": ["#b45309", "<path d=\"M3 9c5-6 13-6 18 0M12 5v3M12 8v14\" stroke-width=\"2.8\"/>"],
+       "agriculture": ["#ca8a04", "<path d=\"M12 22V8M12 8c-2-2-2-4 0-6 2 2 2 4 0 6zM12 13c-4 0-5-2-5-5 3 0 5 2 5 5zM12 13c4 0 5-2 5-5-3 0-5 2-5 5zM12 19c-4 0-5-2-5-5 3 0 5 2 5 5zM12 19c4 0 5-2 5-5-3 0-5 2-5 5z\"/>"],
+       "industry": ["#64748b", "<path d=\"M2 21V11l6 4v-4l6 4V3h5l1 18z\" fill=\"currentColor\"/>"],
+       "transport": ["#334155", "<path d=\"M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3\"/>"],
+       "disasters": ["#dc2626", "<path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\" stroke-width=\"2.8\"/>"],
+       "garhs": ["#9333ea", "<path d=\"M3 21V6h3v3h3V6h6v3h3V6h3v15h-7v-5a2 2 0 00-4 0v5z\" fill=\"currentColor\"/>"],
+       "kingdoms": ["#a16207", "<path d=\"M3 19L2 7l6 5 4-8 4 8 6-5-1 12z\" fill=\"currentColor\"/>"],
+       "movements": ["#be123c", "<path d=\"M5 22V3\" /><path d=\"M5 3l15 5-15 6z\" fill=\"currentColor\"/>"],
+       "temples": ["#f97316", "<path d=\"M12 2v3M8 11c0-4 4-6 4-6s4 2 4 6zM5 11h14v3H5zM6 14v7h12v-7\" fill=\"currentColor\"/><path d=\"M12 21v-4\" stroke=\"#fff\"/>"],
+       "fairs": ["#db2777", "<path d=\"M12 3L2 13h20zM4 13v8M20 13v8\" fill=\"currentColor\"/><path d=\"M12 13v8M12 3V1\"/>"],
+       "tribes": ["#7e22ce", "<circle cx=\"8\" cy=\"7\" r=\"3\" fill=\"currentColor\"/><circle cx=\"17\" cy=\"8\" r=\"2.4\" fill=\"currentColor\"/><path d=\"M2 20c0-5 2-8 6-8s6 3 6 8zM16 20h6c0-4-2-7-5-7\" fill=\"currentColor\"/>"],
+       "district-lines": ["#0f172a", "<path d=\"M4 4h16v16H4z\" stroke-dasharray=\"4 3\"/>"],
+       "districts": ["#5b63f6", "<path d=\"M4 5l6-2 5 3 6-1-1 9-4 7-7-2-6 1 2-8z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M10 3l1 8-6 2M11 11l5 10M11 11l9 1\"/>"],
+       "tehsils": ["#0d9488", "<path d=\"M3 3h18v18H3zM3 12h18M12 3v18\"/>"],
+       "blocks": ["#7c2d12", "<path d=\"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z\" fill=\"currentColor\"/>"],
+       "constituencies": ["#1e40af", "<path d=\"M3 21h18M4 10h16M12 3l9 6H3zM6 10v8M10 10v8M14 10v8M18 10v8M4 18h16\"/>"],
+       "borders": ["#b91c1c", "<path d=\"M8 22V4h8v18z\" fill=\"currentColor\"/><path d=\"M8 9h8M8 15h8\" stroke=\"#fff\"/><path d=\"M2 22h3M19 22h3\"/>"],
+       "district": ["#C1121F", "<path d=\"M12 22s8-8 8-13a8 8 0 00-16 0c0 5 8 13 8 13z\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"9\" r=\"3\" fill=\"#fff\" stroke=\"none\"/>"],
+       "airport": ["#1d4ed8", "<path d=\"M12 2c1 0 1.6 1.5 1.6 3v4L22 14v2l-8.4-2.5V18l2.4 2v1.5L12 20.5 8 21.5V20l2.4-2v-4.5L2 16v-2l8.4-5V5C10.4 3.5 11 2 12 2z\" fill=\"currentColor\" stroke=\"none\"/>"],
+       "railway": ["#0f766e", "<path d=\"M6 3h12v13H6z\" fill=\"currentColor\"/><path d=\"M9 7h6\" stroke=\"#fff\"/><path d=\"M8 16l-3 5M16 16l3 5M7 19h10\"/>"],
+       "quake": ["#b91c1c", "<path d=\"M1 12h4l2-6 4 13 4-16 3 9h5\"/>"],
+       "landslide": ["#9a3412", "<path d=\"M3 3v18h18z\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"7\" r=\"2\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"12\" r=\"2.5\" fill=\"currentColor\"/>"],
+       "flood": ["#1e3a8a", "<path d=\"M4 12l8-7 8 7M7 11v5M17 11v5M2 18c3-3 6 3 10 0s7 3 10 0\"/>"],
+       "avalanche": ["#0e7490", "<path d=\"M2 21L14 4l8 17z\"/><circle cx=\"6\" cy=\"8\" r=\"2\" fill=\"currentColor\"/><circle cx=\"4\" cy=\"13\" r=\"1.5\" fill=\"currentColor\"/><circle cx=\"10\" cy=\"4\" r=\"1.5\" fill=\"currentColor\"/>"],
+       "sanctuary": ["#059669", "<path d=\"M7 22v-8M17 22v-8M7 14h10v-3H7zM17 11l3-3M7 14v0M17 11l1-5M20 8l2 0M18 6l0-4M17 7l-2-3\"/>"],
+       "reserve": ["#0d9488", "<path d=\"M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z\" fill=\"currentColor\"/><path d=\"M8 12l3 3 5-6\" stroke=\"#fff\"/>"]
+      };
+      function layerIcon(id, size, color) {
+        const d = LAYER_ICONS[id] || LAYER_ICONS.district;
+        return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (color ? ' style="color:' + esc(color) + '"' : '') + '>' + d[1] + '</svg>';
+      }
+      // Some layers mix several kinds of place; each kind has its own symbol
+      function featureIcon(slug, p) {
+        const t = [p.category, p.mode, p.hazard].join(" ").toLowerCase();
+        if (slug === "transport") return /air/.test(t) ? "airport" : /rail/.test(t) ? "railway" : "transport";
+        if (slug === "disasters") return /earthquake/.test(t) ? "quake" : /cloudburst|flood/.test(t) ? "flood" : /avalanche/.test(t) ? "avalanche" : /landslide|subsidence/.test(t) ? "landslide" : "disasters";
+        if (slug === "protected-areas") return /sanctuary/.test(t) ? "sanctuary" : /reserve/.test(t) && !/tiger/.test(t) ? "reserve" : "protected-areas";
+        return slug;
+      }
+      const ICON_KINDS = {
+        transport: [["airport", "Airport"], ["railway", "Railway"], ["transport", "Highway"]],
+        disasters: [["quake", "Earthquake"], ["landslide", "Landslide or sinking land"], ["flood", "Flood or cloudburst"], ["avalanche", "Avalanche"]],
+        "protected-areas": [["protected-areas", "National park or tiger reserve"], ["sanctuary", "Wildlife sanctuary"], ["reserve", "Conservation or biosphere reserve"]]
+      };
+      document.querySelectorAll(".lyr-ico[data-ico]").forEach(function (el) {
+        el.style.setProperty("--ico", LAYER_ICONS[el.dataset.ico][0]);
+        el.innerHTML = layerIcon(el.dataset.ico, 17);
+      });
       function getSymbolSVG(type, color) {
-        const c = color || "#0f172a";
-        if (type === "peak") return '<svg viewBox="0 0 16 16" width="12" height="12"><polygon points="8,2 14.5,13.5 1.5,13.5" fill="' + c + '"/></svg>';
-        if (type === "pass") return '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M2 12 L6 4 L10 12 M6 12 L10 4 L14 12" fill="none" stroke="' + c + '" stroke-width="2" stroke-linecap="round"/></svg>';
-        if (type === "prayag") return '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 2 C5 6 3.5 8.5 3.5 10.5 A4.5 4.5 0 0 0 12.5 10.5 C12.5 8.5 11 6 8 2 Z" fill="' + c + '"/></svg>';
-        if (type === "lake") return '<svg viewBox="0 0 16 16" width="12" height="12"><ellipse cx="8" cy="8.5" rx="6" ry="3.8" fill="' + c + '"/></svg>';
-        if (type === "dam") return '<svg viewBox="0 0 16 16" width="12" height="12"><rect x="2.5" y="4.5" width="11" height="7" rx="1.5" fill="' + c + '"/></svg>';
-        if (type === "park") return '<svg viewBox="0 0 16 16" width="12" height="12"><polygon points="8,2 13,9 10,9 13.5,13.5 2.5,13.5 6,9 3,9" fill="' + c + '"/></svg>';
-        if (type === "airport") return '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M8 2 L9.5 6.5 L14 8 L9.5 9.5 L8 14 L6.5 9.5 L2 8 L6.5 6.5 Z" fill="' + c + '"/></svg>';
-        if (type === "border") return '<svg viewBox="0 0 16 16" width="12" height="12"><polygon points="8,2 14,8 8,14 2,8" fill="' + c + '"/></svg>';
-        if (type === "tribe") return '<svg viewBox="0 0 16 16" width="12" height="12"><polygon points="8,2.5 14,13 2,13" fill="none" stroke="' + c + '" stroke-width="2.2"/></svg>';
-        if (type === "heritage") return '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 13 V7 L8 3 L13 7 V13 Z" fill="' + c + '"/></svg>';
-        if (type === "freedom") return '<svg viewBox="0 0 16 16" width="12" height="12"><path d="M4 14 V3 L13 6 L4 9" fill="' + c + '" stroke="' + c + '" stroke-width="1.5"/></svg>';
-        if (type === "gi") return '<svg viewBox="0 0 16 16" width="12" height="12"><polygon points="8,1.5 10,6 14.5,6.5 11,9.5 12,14 8,11.5 4,14 5,9.5 1.5,6.5 6,6" fill="' + c + '"/></svg>';
-        return '<svg viewBox="0 0 16 16" width="10" height="10"><circle cx="8" cy="8" r="5" fill="' + c + '"/></svg>';
+        const same = { peak: "peaks", pass: "passes", prayag: "confluences", water: "confluences", lake: "lakes", dam: "dams", park: "protected-areas", border: "borders", tribe: "tribes", heritage: "temples", freedom: "movements" };
+        return layerIcon(same[type] || type, 16, color || "#0f172a");
       }
 
       function renderMarkersAndDirectory() {
         markerGroup.clearLayers();
         Object.keys(markersById).forEach(function (k) { delete markersById[k]; });
         const filtered = LOCATIONS.filter(matchesLayers);
+        // The index lists every place until the user searches; pins on the map still follow the layers
+        const listed = state.search.trim() ? filtered : LOCATIONS;
         const dirEl = document.getElementById("directoryList");
         dirEl.innerHTML = "";
 
@@ -2306,11 +2435,15 @@ async function loadDistrictBoundaries() {
             })
           });
           marker.on("click", function () {
-          if (state.mode === "learn") selectLocation(loc.id, false, true);
+          if (state.mode === "learn" && !state.measureMode) selectLocation(loc.id, false, true);
           });
           marker.addTo(markerGroup);
           markersById[loc.id] = marker;
+        });
 
+        listed.forEach(function (loc) {
+          const color = getPinColor(loc);
+          const meta = MASTERY_META[getMasteryStatus(loc.id)];
           const row = document.createElement("button");
           row.type = "button";
           row.className = "dir-row" + (loc.id === state.selectedId ? " selected" : "");
@@ -2319,15 +2452,6 @@ async function loadDistrictBoundaries() {
           { selectLocation(loc.id, true, true); leftDrawer.classList.remove("open"); }
           });
           dirEl.appendChild(row);
-
-          const acc = document.createElement("button");
-          acc.type = "button";
-          acc.className = "acc-card" + (loc.id === state.stagedId ? " staged" : "");
-          acc.setAttribute("data-acc-id", loc.id);
-          acc.innerHTML = '<strong style="font-size:13px;">' + loc.name + '</strong><span style="font-size:11px;color:var(--muted);">' + getCategoryLabel(loc) + ' &middot; ' + loc.division + '</span>';
-          acc.addEventListener("click", function () {
-            if (state.mode === "find" || state.mode === "timed") stageAnswer(loc.id);
-          });
         });
 
         document.getElementById("drawerPinCount").textContent = filtered.length + " pins";
@@ -2358,12 +2482,18 @@ async function loadDistrictBoundaries() {
       });
       document.getElementById("closeRightDrawerBtn").addEventListener("click", function () { rightDrawer.classList.remove("open"); });
 
+      function cardHasContent() {
+        if (state.selectedId || state.cardFeature) return true;
+        showToast("Tap a district on the map or search for a place first.");
+        return false;
+      }
       document.getElementById("expandInfoCardBtn").addEventListener("click", function () {
+        if (!cardHasContent()) return;
         floatingInfoCard.classList.toggle("open");
         if (floatingInfoCard.classList.contains("open")) rightDrawer.classList.remove("open");
       });
       document.getElementById("selectedPillExpandArea").addEventListener("click", function () {
-        floatingInfoCard.classList.toggle("open");
+        if (cardHasContent()) floatingInfoCard.classList.toggle("open");
       });
       document.getElementById("collapseInfoCardBtn").addEventListener("click", function () { floatingInfoCard.classList.remove("open"); });
 
@@ -2380,15 +2510,12 @@ async function loadDistrictBoundaries() {
             '<div class="legend-row"><span class="st-badge st-due">\u21bb Due</span><span>Revision queue</span></div>';
         } else {
           document.getElementById("legendTitle").textContent = "Map Symbol Key";
-          list.innerHTML =
-            '<div class="legend-row"><span class="dot" style="background:#C1121F;"></span><span>Garhwal District (7)</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#0f766e;"></span><span>Kumaon District (6)</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#7c3aed;"></span><span>Himalayan Peak (6)</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#0284c7;"></span><span>Prayag / Tehri Dam (5)</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#15803d;"></span><span>National Park (6)</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#0284c7;border-radius:2px;height:4px;"></span><span>Ganga River System</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#4f46e5;border-radius:2px;height:4px;"></span><span>Yamuna River System</span></div>' +
-            '<div class="legend-row"><span class="dot" style="background:#0d9488;border-radius:2px;height:4px;"></span><span>Kali (Sharda) System</span></div>';
+          const rows = [["district", "Garhwal district", COLOR_MAP.garhwal], ["district", "Kumaon district", COLOR_MAP.kumaon]];
+          Object.keys(ICON_KINDS).forEach(function (k) { ICON_KINDS[k].forEach(function (q) { rows.push([q[0], q[1], LAYER_ICONS[q[0]][0]]); }); });
+          list.innerHTML = rows.map(function (q) { return '<div class="legend-row"><i class="lyr-ico" style="--ico:' + q[2] + '">' + layerIcon(q[0], 17) + '</i><span>' + q[1] + '</span></div>'; }).join("") +
+            '<div class="legend-row"><span class="dot" style="background:#0284c7;border-radius:2px;height:4px;"></span><span>Ganga river system</span></div>' +
+            '<div class="legend-row"><span class="dot" style="background:#4f46e5;border-radius:2px;height:4px;"></span><span>Yamuna river system</span></div>' +
+            '<div class="legend-row"><span class="dot" style="background:#0d9488;border-radius:2px;height:4px;"></span><span>Kali (Sharda) river system</span></div>';
         }
       }
 
@@ -2504,6 +2631,9 @@ async function loadDistrictBoundaries() {
         Object.keys(state.extraLayers).forEach(function (k) { state.extraLayers[k] = false; });
         document.querySelectorAll("[data-extra-layer]").forEach(function (el) { el.checked = false; });
         state.selectedId = null;
+        state.cardFeature = null;
+        document.getElementById("pillName").textContent = "Select a district";
+        document.getElementById("pillMeta").textContent = "(Open Layers to show pins)";
         floatingInfoCard.classList.remove("open");
         syncLayerInputs();
         setBordersVisible(true);
@@ -2518,8 +2648,9 @@ async function loadDistrictBoundaries() {
       });
 
       document.getElementById("practiseDistrictBtn").addEventListener("click", function () {
-        if (!state.selectedId) return;
-        window.location.href = "map-quiz.html?district=" + encodeURIComponent(state.selectedId);
+        const id = state.selectedId || (state.cardFeature && state.cardFeature.districtId);
+        if (!id) { showToast("Choose a district first to practise it."); return; }
+        window.location.href = "map-quiz.html?district=" + encodeURIComponent(id);
       });
 
       // Share & Challenge Modal
@@ -2561,7 +2692,7 @@ async function loadDistrictBoundaries() {
       }
       document.getElementById("reportCardErrorBtn").addEventListener("click", function () {
         const loc = LOCATIONS.find(function (l) { return l.id === state.selectedId; });
-        openReportModal(loc ? loc.name : "Map Fact");
+        openReportModal(loc ? loc.name : ((state.cardFeature && state.cardFeature.name) || "Map Fact"));
       });
       document.getElementById("closeReportModalBtn").addEventListener("click", function () { reportModal.classList.remove("open"); });
       document.getElementById("cancelReportBtn").addEventListener("click", function () { reportModal.classList.remove("open"); });
@@ -2584,11 +2715,12 @@ async function loadDistrictBoundaries() {
 
       // Admin Modal (Owner-only: reads/writes Firestore map_questions & map_reports)
       const adminModal = document.getElementById("adminModal");
+      function reportIsOpen(rep) { return String(rep.status || "open").toLowerCase() === "open"; } // Admin Studio saves "open", this page "Open"
       function populateAdmin() {
         document.getElementById("aqSelect").innerHTML = '<option value="__new__">+ Add New Question</option>' +
-          state.questions.map(function (q) { return '<option value="' + q.id + '">' + q.id + ': ' + q.prompt.slice(0, 56) + '</option>'; }).join("");
+          state.questions.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.id + ": " + (q.status === "draft" ? "[draft] " : "") + String(q.prompt || "").slice(0, 56)) + '</option>'; }).join("");
         document.getElementById("aqTarget").innerHTML = LOCATIONS.map(function (l) { return '<option value="' + l.id + '">' + l.name + '</option>'; }).join("");
-        document.getElementById("adminErrorsTabBtn").textContent = "Reported Errors (" + state.reports.filter(function (r) { return (r.status || "Open") === "Open"; }).length + ")";
+        document.getElementById("adminErrorsTabBtn").textContent = "Reported Errors (" + state.reports.filter(reportIsOpen).length + ")";
       }
       document.getElementById("aqSelect").addEventListener("change", function (e) {
         const q = state.questions.find(function (x) { return x.id === e.target.value; });
@@ -2603,8 +2735,10 @@ async function loadDistrictBoundaries() {
         e.preventDefault();
         const sel = document.getElementById("aqSelect").value, tid = document.getElementById("aqTarget").value;
         const loc = LOCATIONS.find(function (l) { return l.id === tid; });
+        const existing = state.questions.find(function (q) { return q.id === sel; });
         const payload = {
           id: sel === "__new__" ? "q_" + Date.now() : sel,
+          topic: (existing && existing.topic) || "General",
           prompt: document.getElementById("aqPrompt").value.trim(),
           answerId: tid,
           districtId: loc && loc.category === "district" ? loc.id : (loc && loc.districtId ? loc.districtId : tid),
@@ -2633,8 +2767,8 @@ async function loadDistrictBoundaries() {
         state.reports.forEach(function (rep) {
           const d = document.createElement("div"); d.className = "fact-item";
           const dt = rep.createdAt && rep.createdAt.toDate ? rep.createdAt.toDate().toLocaleDateString() : (rep.date || "");
-          d.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong>' + rep.target + '</strong><span class="proof-chip">' + (rep.status || "Open") + '</span></div><div>' + rep.reason + ': ' + rep.note + '</div><div style="font-size:11px;color:var(--muted);">By: ' + (rep.userEmail || "Student") + ' &middot; Source: ' + (rep.source || "—") + ' &middot; ' + dt + '</div>';
-          if ((rep.status || "Open") === "Open") {
+          d.innerHTML = '<div style="display:flex;justify-content:space-between;"><strong>' + esc(rep.target) + '</strong><span class="proof-chip">' + esc(rep.status || "Open") + '</span></div><div>' + esc(rep.reason) + ': ' + esc(rep.note) + '</div><div style="font-size:11px;color:var(--muted);">By: ' + esc(rep.userEmail || "Student") + ' &middot; Source: ' + esc(rep.source || "—") + ' &middot; ' + esc(dt) + '</div>';
+          if (reportIsOpen(rep)) {
             const b = document.createElement("button"); b.type = "button"; b.className = "proof-btn"; b.style.marginTop = "6px"; b.textContent = "Mark Resolved";
             b.addEventListener("click", async function () {
               try {
@@ -2707,12 +2841,13 @@ async function loadDistrictBoundaries() {
         return os + " · " + br;
       }
 
-      function setUnlocked(ok, keyId) {
+      // keepKey: hide the map but keep the saved key (sign-in or connection problem, not a bad key)
+      function setUnlocked(ok, keyId, keepKey) {
         unlockGate.classList.toggle("unlocked", ok);
         if (atlasShell) { atlasShell.classList.toggle("locked", !ok); atlasShell.inert = !ok; if (ok) atlasShell.removeAttribute("aria-hidden"); else atlasShell.setAttribute("aria-hidden", "true"); }
         try {
           if (ok && keyId) localStorage.setItem(STORAGE_KEY_ID, keyId);
-          else if (!ok) localStorage.removeItem(STORAGE_KEY_ID);
+          else if (!ok && !keepKey) localStorage.removeItem(STORAGE_KEY_ID);
         } catch (e) {}
         if (ok) {
           setTimeout(function () {
@@ -2726,7 +2861,7 @@ async function loadDistrictBoundaries() {
 
       window.__ukpcsOnAuthReady = async function (user, isOwner) {
         if (!user) {
-          setUnlocked(false);
+          setUnlocked(false, null, true);
           unlockErrorMsg.textContent = "Please sign in on the UKPCS Dashboard first to use your Map Atlas key.";
           unlockErrorMsg.classList.add("show");
           return;
@@ -2751,7 +2886,9 @@ async function loadDistrictBoundaries() {
             unlockErrorMsg.classList.add("show");
           }
         } catch (e) {
-          setUnlocked(false);
+          setUnlocked(false, null, true);
+          unlockErrorMsg.textContent = "Could not check your access key. Check your connection and reload the page. Your key is still saved.";
+          unlockErrorMsg.classList.add("show");
         }
       };
 
@@ -2783,7 +2920,9 @@ async function loadDistrictBoundaries() {
             unlockCodeInput.focus();
           }
         } catch (err) {
-          unlockErrorMsg.textContent = err.message || "Could not verify access key. Please sign in and try again.";
+          unlockErrorMsg.textContent = err.code === "permission-denied"
+            ? "This key is already in use by another account. Ask Admin for a reset or new key."
+            : err.message || "Could not verify access key. Please sign in and try again.";
           unlockErrorMsg.classList.add("show");
         } finally {
           unlockSubmitBtn.disabled = false;
@@ -2875,12 +3014,22 @@ async function loadDistrictBoundaries() {
       let exactRiversLoaded = false;
       let exactRiversLoading = false;
       let riverGeoFeatures = [];
-      const RIVER_LABELS_MAJOR = L.layerGroup();
-      const RIVER_LABELS_TRIB = L.layerGroup();
       const RIVER_CACHE_KEY = "ukpcs_osm_rivers_v2";
 
+      // The card now describes a river or data-layer feature, so its buttons must stop pointing at the last district
+      function showFeatureOnCard(name, district) {
+        const id = district ? DATA.resolveDistrictId(district) : null;
+        state.selectedId = null;
+        state.cardFeature = { name: name, districtId: LOCATIONS.some(function (l) { return l.id === id; }) ? id : null };
+        updateMarkerStyles();
+        highlightDistrictPolygon(null);
+        document.getElementById("cardMnemonicsBox").innerHTML = "";
+        const ans = document.getElementById("aiAnswerBox");
+        ans.style.display = "none"; ans.innerHTML = "";
+      }
       function openRiverTapCard(props) {
         if (!props) return;
+        showFeatureOnCard(props.name_en || "River", props.district);
         document.getElementById("pillDot").style.background = props.color || "#0284c7";
         document.getElementById("pillName").textContent = props.name_en || "River";
         document.getElementById("pillMeta").textContent = "(" + (props.name_hi || "") + " · " + (props.system || "Uttarakhand") + ")";
@@ -2902,10 +3051,12 @@ async function loadDistrictBoundaries() {
         floatingInfoCard.classList.add("open");
       }
 
-      function matchRiverFeature(osmName) {
+      function matchRiverFeature(osmName, ownDistricts) {
         const n = String(osmName || "");
         for (let i = 0; i < riverGeoFeatures.length; i++) {
           const p = riverGeoFeatures[i].properties || {};
+          // two rivers can share a name, so the districts have to agree as well
+          if (ownDistricts && Array.isArray(p.districts_crossed) && !p.districts_crossed.some(function (d) { return ownDistricts.split(", ").includes(d); })) continue;
           if (p.osm_regex) {
             try { if (new RegExp(p.osm_regex, "i").test(n)) return p; } catch (e) {}
           }
@@ -2913,33 +3064,21 @@ async function loadDistrictBoundaries() {
         return null;
       }
 
-      function syncRiverLabelsByZoom() {
-        const on = Boolean(drawerRiverCheck && drawerRiverCheck.checked && exactRiversLoaded);
-        const z = map.getZoom();
-        if (on && z >= 7.5) {
-          if (!map.hasLayer(RIVER_LABELS_MAJOR)) RIVER_LABELS_MAJOR.addTo(map);
-        } else if (map.hasLayer(RIVER_LABELS_MAJOR)) {
-          map.removeLayer(RIVER_LABELS_MAJOR);
-        }
-        if (on && z >= 9.0) {
-          if (!map.hasLayer(RIVER_LABELS_TRIB)) RIVER_LABELS_TRIB.addTo(map);
-        } else if (map.hasLayer(RIVER_LABELS_TRIB)) {
-          map.removeLayer(RIVER_LABELS_TRIB);
-        }
-      }
-      map.on("zoomend", syncRiverLabelsByZoom);
+      const RIVER_ITEMS = []; // names share the overlap check with the other layers
+      var geoLabelsReady = false;
+      function syncRiverLabelsByZoom() { if (geoLabelsReady) syncGeoLabelsByZoom(); }
 
       function renderExactRiverElements(els) {
         RIVER_LINES_GROUP.clearLayers();
-        RIVER_LABELS_MAJOR.clearLayers();
-        RIVER_LABELS_TRIB.clearLayers();
+        RIVER_ITEMS.length = 0;
         const labeledNames = new Set();
         els.forEach(function (el) {
           if (!Array.isArray(el.geometry) || el.geometry.length < 2) return;
-          const osmName = (el.tags && el.tags.name) ? el.tags.name : "River";
-          const meta = matchRiverFeature(osmName);
+          const own = el.own;
+          const osmName = own ? own.name_en : (el.tags && el.tags.name) ? el.tags.name : "River";
+          const meta = own && (own.unnamed || own.minor || own.own_name) ? null : matchRiverFeature(own ? el.tags.name : osmName, own ? own.district : "");
           const pts = el.geometry.map(function (g) { return [g.lat, g.lon]; });
-          const isMain = meta ? Boolean(meta.is_major) : /ganga|ganges|alaknanda|bhagirathi|yamuna|sharda|kali/i.test(osmName);
+          const isMain = own ? Boolean(own.is_major) : meta ? Boolean(meta.is_major) : /ganga|ganges|alaknanda|bhagirathi|yamuna|sharda|kali/i.test(osmName);
           const col = (meta && meta.color) || (
             /ganga|ganges/i.test(osmName) ? "#1d4ed8"
             : /alaknanda|bhagirathi/i.test(osmName) ? "#0284c7"
@@ -2951,41 +3090,45 @@ async function loadDistrictBoundaries() {
           const line = L.polyline(pts, {
             pane: "ukRiverPane",
             color: col,
-            weight: isMain ? 3.2 : 2.1,
-            opacity: 0.94,
+            weight: isMain ? 3.2 : own && own.minor ? 1.1 : 2.1,
+            opacity: own && own.minor ? 0.7 : 0.94,
             smoothFactor: 0.35
           });
-          const tipTitle = meta ? (meta.name_en + " (" + meta.name_hi + ")") : osmName;
+          const tipTitle = meta ? (meta.name_en + " (" + meta.name_hi + ")") : esc(osmName);
           const tipSub = meta ? (meta.system + " · Tap for exam note") : "Full OpenStreetMap waterway geometry";
           line.bindTooltip("<strong>" + tipTitle + "</strong><br/>" + tipSub, { sticky: true });
           line.on("click", function () {
+            if (state.measureMode) return;
             if (meta) openRiverTapCard(meta);
             else openRiverTapCard({
               name_en: osmName, name_hi: "", system: "Uttarakhand Drainage",
               origin: "See OpenStreetMap waterway", mouth: "—", length_uk_km: "needs verification",
-              district: "Uttarakhand", districts_crossed: ["Uttarakhand"],
+              district: own ? own.district : "Uttarakhand", districts_crossed: [own ? own.district : "Uttarakhand"],
               exam_note: "Mapped from OpenStreetMap (ODbL). Tap major rivers for full UKPCS exam notes.",
               source: "OpenStreetMap (ODbL)", source_date: "2026", verified: false, color: col, is_major: isMain
             });
           });
           line.addTo(RIVER_LINES_GROUP);
 
-          const key = (meta ? meta.id : osmName.toLowerCase());
-          if (!labeledNames.has(key) && pts.length >= 6) {
+          const key = meta ? meta.id : own ? own.cluster : osmName.toLowerCase();
+          if (!labeledNames.has(key) && pts.length >= 6 && !(own && own.unnamed)) {
             labeledNames.add(key);
             const mid = pts[Math.floor(pts.length / 2)];
+            const shown = meta ? meta.name_en : osmName;
             const lblMarker = L.marker(mid, {
               interactive: false,
               icon: L.divIcon({
                 className: "",
-                html: '<span class="uk-river-label">' + (meta ? meta.name_en : osmName) + '</span>',
+                html: '<span class="uk-river-label">' + esc(shown) + '</span>',
                 iconSize: [0, 0], iconAnchor: [0, 0]
               })
             });
-            lblMarker.addTo(isMain ? RIVER_LABELS_MAJOR : RIVER_LABELS_TRIB);
+            RIVER_ITEMS.push({ isMajor: isMain, river: true, text: String(shown), marker: lblMarker });
           }
         });
+        exactRiversLoaded = true;
         syncRiverLabelsByZoom();
+        map.attributionControl.addAttribution("Rivers: OpenStreetMap contributors (ODbL)");
       }
 
       async function loadExactRiverLines() {
@@ -2995,15 +3138,30 @@ async function loadDistrictBoundaries() {
         // 1. Lazy-load ./data/rivers.geojson metadata ONLY when layer is toggled on
         if (!riverGeoFeatures.length) {
           try {
-            const gRes = await fetch("./data/rivers.geojson");
-            if (gRes.ok) {
-              const gJson = await gRes.json();
-              riverGeoFeatures = Array.isArray(gJson.features) ? gJson.features : [];
-            }
+            riverGeoFeatures = (await fetchLayerFile("data", "rivers")).features;
           } catch (e) {}
         }
 
-        // 2. Load full unsimplified OSM river geometry (cached 7 days)
+        // 2. River lines shipped with the site; the live OpenStreetMap servers are only a fallback
+        try {
+          const own = await fetchLayerFile("shapes", "rivers");
+          {
+            const els = [];
+            own.features.forEach(function (f) {
+              const p = f.properties, g = f.geometry;
+              (g.type === "LineString" ? [g.coordinates] : g.coordinates)
+                .sort(function (a, b) { return b.length - a.length; })
+                .forEach(function (line) {
+                  els.push({ own: p, tags: { name: p.osm || p.name_en }, geometry: line.map(function (c) { return { lat: c[1], lon: c[0] }; }) });
+                });
+            });
+            map.getPane("ukRiverPane").style.zIndex = 425;
+            renderExactRiverElements(els);
+            exactRiversLoaded = true;
+            exactRiversLoading = false;
+            return;
+          }
+        } catch (e) {}
         try {
           const cached = JSON.parse(localStorage.getItem(RIVER_CACHE_KEY) || "null");
           if (cached && Array.isArray(cached.elements) && cached.elements.length > 20 && (Date.now() - (cached.ts || 0)) < 7 * 86400000) {
@@ -3055,6 +3213,7 @@ async function loadDistrictBoundaries() {
           if (map.hasLayer(RIVER_LINES_GROUP)) map.removeLayer(RIVER_LINES_GROUP);
           syncRiverLabelsByZoom();
         }
+        if (geoLabelsReady) rebuildGeoLabels();
       }
             if (drawerRiverCheck) {
         drawerRiverCheck.addEventListener("change", function (e) { setRiverLinesVisible(e.target.checked); });
@@ -3193,37 +3352,61 @@ async function loadDistrictBoundaries() {
       const GEO_LABELS_MAJOR = L.layerGroup();
       const GEO_LABELS_MINOR = L.layerGroup();
 
+      // Shows as many names as fit without overlapping, most important first
       function syncGeoLabelsByZoom() {
-        const z = map.getZoom();
-        const anyOn = Object.keys(GEO_LAYERS_ACTIVE).some(function (k) { return GEO_LAYERS_ACTIVE[k]; });
-        if (anyOn && z >= 8.0) {
-          if (!map.hasLayer(GEO_LABELS_MAJOR)) GEO_LABELS_MAJOR.addTo(map);
-        } else if (map.hasLayer(GEO_LABELS_MAJOR)) {
-          map.removeLayer(GEO_LABELS_MAJOR);
-        }
-        if (anyOn && z >= 9.5) {
-          if (!map.hasLayer(GEO_LABELS_MINOR)) GEO_LABELS_MINOR.addTo(map);
-        } else if (map.hasLayer(GEO_LABELS_MINOR)) {
-          map.removeLayer(GEO_LABELS_MINOR);
-        }
+        GEO_LABELS_MAJOR.clearLayers();
+        if (!map.hasLayer(GEO_LABELS_MAJOR)) GEO_LABELS_MAJOR.addTo(map);
+        const z = map.getZoom(), view = map.getBounds().pad(0.05), taken = [], items = drawerRiverCheck.checked && exactRiversLoaded ? RIVER_ITEMS.slice() : [];
+        Object.keys(GEO_LAYERS_ACTIVE).forEach(function (slug) {
+          if (GEO_LAYERS_ACTIVE[slug] && GEO_LAYERS_CACHE[slug]) {
+            items.push.apply(items, GEO_LAYERS_CACHE[slug].labels);
+            GEO_LAYERS_CACHE[slug].pins.forEach(function (ll) { const c = map.latLngToContainerPoint(ll); taken.push([c.x, c.y, 13, 13]); });
+          }
+        });
+        items.sort(function (x, y) { return (y.rank || y.isMajor) - (x.rank || x.isMajor); }).forEach(function (item) {
+          if (z < (item.isMajor ? 6 : item.river ? 8.75 : 7.9) || !view.contains(item.marker.getLatLng())) return;
+          const pt = map.latLngToContainerPoint(item.marker.getLatLng()), w = item.text.length * 3.3 + 6 + (item.extra || 0), y = pt.y + (item.dy || 0);
+          if (taken.some(function (t) { return Math.abs(t[0] - pt.x) < t[2] + w && Math.abs(t[1] - y) < (t[3] || 7) + 8; })) return;
+          taken.push([pt.x, y, w]);
+          item.marker.addTo(GEO_LABELS_MAJOR);
+        });
       }
-      map.on("zoomend", syncGeoLabelsByZoom);
+      map.on("moveend", syncGeoLabelsByZoom);
+      geoLabelsReady = true;
+      // Zoomed out, only every 1,000 m contour is drawn
+      map.on("zoomend", function () { if (GEO_LAYERS_ACTIVE.contours && GEO_LAYERS_CACHE.contours) styleContours(); });
+      function styleContours() {
+        const near = map.getZoom() >= 9.5;
+        GEO_LAYERS_CACHE.contours.layer.eachLayer(function (g) {
+          g.setStyle(function (f) {
+            const full = f.properties.weight > 1;
+            return { weight: full ? (near ? 1.6 : 0.7) : 0.7, opacity: full ? 0.85 : near ? 0.6 : 0 };
+          });
+        });
+      }
+
 
       function openGeoFeatureTapCard(props, slug) {
         if (!props) return;
+        showFeatureOnCard(props.name_en || "Feature", props.district);
         const col = props.color || "#5b63f6";
         document.getElementById("pillDot").style.background = col;
         document.getElementById("pillName").textContent = props.name_en || "Feature";
         document.getElementById("pillMeta").textContent = props.name_hi ? ("(" + props.name_hi + ")") : ("(" + (props.district || slug) + ")");
         document.getElementById("cardKicker").textContent = String(props.category || props.circuit || props.movement || props.border_type || slug).toUpperCase();
         document.getElementById("cardTitle").textContent = (props.name_en || "Feature") + (props.name_hi ? " · " + props.name_hi : "");
-        document.getElementById("cardCoords").textContent = props.verified ? "✓ Verified" : (props.approximate ? "Approximate" : "Needs Verification");
-        document.getElementById("cardSubtitle").textContent = "District: " + (props.district || "Uttarakhand");
+        document.getElementById("cardCoords").textContent = props.verified ? "✓ Verified" : (props.approximate ? "Approximate" : props.mapped ? "Mapped shape" : "Needs Verification");
+        document.getElementById("cardSubtitle").textContent = (/,/.test(props.district || "") ? "Districts: " : "District: ") + (props.district || "Uttarakhand");
         const badge = document.getElementById("cardMasteryBadge");
-        badge.textContent = props.verified ? "✓ Verified" : "Approx. / Unverified";
+        badge.textContent = props.verified ? "✓ Verified" : props.mapped && !props.approximate ? "From map data" : "Approx. / Unverified";
         badge.className = "st-badge " + (props.verified ? "st-mastered" : "st-due");
 
         const stats = [];
+        if (props.area_share) stats.push(["Share", props.area_share]);
+        if (props.river_system) stats.push(["River System", props.river_system]);
+        if (props.mapped_area) stats.push(["Mapped Area", props.mapped_area]);
+        if (props.lok_sabha) stats.push(["Lok Sabha Seat", props.lok_sabha]);
+        if (props.border_type) stats.push(["Type", props.border_type]);
         if (props.rivers) stats.push(["Rivers", props.rivers]);
         if (props.river_fed) stats.push(["River Fed", props.river_fed]);
         if (props.lake_type) stats.push(["Lake Type", props.lake_type]);
@@ -3251,107 +3434,211 @@ async function loadDistrictBoundaries() {
         if (!stats.length) stats.push(["District", props.district || "Uttarakhand"]);
 
         document.getElementById("cardStatsGrid").innerHTML = stats.slice(0, 4).map(function (kv) {
-          return '<div class="info-stat"><span>' + kv[0] + '</span><strong>' + kv[1] + '</strong></div>';
+          return '<div class="info-stat"><span>' + kv[0] + '</span><strong>' + esc(kv[1]) + '</strong></div>';
         }).join("");
         document.getElementById("cardMissedBox").style.display = "none";
         document.getElementById("cardFactsList").innerHTML =
-          '<div class="fact-item"><div style="font-weight:700;margin-bottom:4px;">UKPCS Exam Note</div><div>' + (props.exam_note || "") + '</div>' +
-          '<div class="fact-meta"><span>Source: ' + (props.source || "Official Reference") + ' (' + (props.source_date || "2026") + ')</span></div></div>';
+          '<div class="fact-item">' + (props.exam_note ? '<div style="font-weight:700;margin-bottom:4px;">' + (props.own_note ? 'Note' : 'UKPCS Exam Note') + '</div><div>' + esc(props.exam_note) + '</div>' : '') +
+          '<div class="fact-meta"><span>Source: ' + esc(props.source || "Official Reference") + ' (' + esc(props.source_date || "2026") + ')</span></div></div>';
         floatingInfoCard.classList.add("open");
       }
 
+      function layerTitle(slug) {
+        const el = document.querySelector('.lyr-ico[data-ico="' + slug + '"] + span');
+        return el ? el.textContent.replace(/^\d+[ab]?\.\s*/, "").replace(/\s*\((OSM|\d+( outlines)?|Approx\.|5 STs.*)\)$/, "") : slug;
+      }
       function rebuildGeoLabels() {
-        GEO_LABELS_MAJOR.clearLayers();
-        GEO_LABELS_MINOR.clearLayers();
-        Object.keys(GEO_LAYERS_ACTIVE).forEach(function (slug) {
-          if (!GEO_LAYERS_ACTIVE[slug] || !GEO_LAYERS_CACHE[slug]) return;
-          (GEO_LAYERS_CACHE[slug].labels || []).forEach(function (item) {
-            item.marker.addTo(item.isMajor ? GEO_LABELS_MAJOR : GEO_LABELS_MINOR);
-          });
-        });
         syncGeoLabelsByZoom();
+        const on = Object.keys(GEO_LAYERS_ACTIVE).filter(function (slug) { return GEO_LAYERS_ACTIVE[slug] && GEO_LAYERS_CACHE[slug]; });
+        if (drawerRiverCheck.checked) on.unshift("rivers");
+        document.getElementById("shapeLegend").hidden = !on.length;
+        document.getElementById("shapeLegendRows").innerHTML = on.map(function (slug) {
+          const badge = function (id) { return '<i class="lyr-ico" style="--ico:' + LAYER_ICONS[id][0] + '">' + layerIcon(id, 14) + '</i>'; };
+          const kinds = (ICON_KINDS[slug] || []).map(function (q) { return '<div>' + badge(q[0]) + '<span>' + q[1] + '</span></div>'; }).join("");
+          const colours = slug === "rivers" || kinds ? [] : GEO_LAYERS_CACHE[slug].key;
+          return '<div class="key-head">' + badge(slug) + '<span>' + esc(layerTitle(slug)) + '</span></div>' + kinds +
+            (colours.length > 1 ? colours.map(function (k) { return '<div class="key-row"><i style="background:' + esc(k[1]) + '"></i><span>' + esc(k[0]) + '</span></div>'; }).join("") : "");
+        }).join("");
+        const area = Object.keys(GEO_LAYERS_ACTIVE).some(function (k) { return GEO_LAYERS_ACTIVE[k] && SHAPE_AREAS.concat(SHAPE_LINES).includes(k); });
+        map.getContainer().classList.toggle("uk-area-on", area);
+      }
+
+      // Drawn shapes live in ./shapes, exam notes in ./data. Either one is enough for a layer to work.
+      const SHAPE_ADMIN = ["districts", "tehsils", "blocks", "assembly", "constituencies", "river-basins"];
+      const SHAPE_COVER = ["height-zones", "land-cover", "climate"]; // together with SHAPE_ADMIN: one at a time, they cover the whole state
+      const SHAPE_AREAS = SHAPE_ADMIN.concat(SHAPE_COVER, ["forests", "agriculture"]);
+      const SHAPE_LINES = ["contours"];
+      const SHAPE_SLUGS = SHAPE_AREAS.concat(SHAPE_LINES, ["glaciers", "lakes", "dams", "protected-areas", "transport", "industry", "towns", "borders", "physiography", "peaks-all", "passes-all"]);
+      const SHAPE_ONLY = ["height-zones", "contours", "river-basins", "land-cover", "assembly", "towns", "peaks-all", "passes-all"];
+      const SHAPE_CANVAS = L.canvas({ pane: "ukAreaPane", padding: 0.3 });
+      const SHAPE_SVG = L.svg({ pane: "ukShapePane", padding: 0.3 });
+
+      let builtInLayers = null;
+      function loadBuiltInLayers() {
+        if (!builtInLayers) builtInLayers = new Promise(function (ok, fail) {
+          const el = document.createElement("script");
+          el.src = "./js/atlas-layers.js";
+          el.onload = function () { if (window.UKPCS_LAYERS) ok(window.UKPCS_LAYERS); else { builtInLayers = null; fail(new Error("js/atlas-layers.js is not the right file")); } };
+          el.onerror = function () { builtInLayers = null; fail(new Error("js/atlas-layers.js was not found")); };
+          document.head.appendChild(el);
+        });
+        return builtInLayers;
+      }
+      // Reads shapes/<layer>.geojson or data/<layer>.geojson. If the folder is missing, the host sends back a web page,
+      // or the page was opened from disk, the copy inside js/atlas-layers.js is used.
+      async function fetchLayerFile(folder, slug) {
+        try {
+          if (location.protocol === "file:") throw new Error("opened from disk");
+          const res = await fetch("./" + folder + "/" + slug + ".geojson");
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          if (!json || !Array.isArray(json.features) || !json.features.length) throw new Error("no features");
+          return json;
+        } catch (err) {
+          if (folder === "data" && slug === "peaks") return peaksFromPlaces();
+          const copy = (await loadBuiltInLayers())[folder][slug];
+          if (!copy) throw err;
+          console.warn("Map layer " + folder + "/" + slug + ".geojson could not be read (" + err.message + "). Using js/atlas-layers.js.");
+          return copy;
+        }
+      }
+      function peaksFromPlaces() {
+        return { type: "FeatureCollection", features: LOCATIONS.filter(function (l) { return l.category === "peak"; }).map(function (l) {
+          const fact = (l.facts || [])[0] || {};
+          return { type: "Feature", geometry: { type: "Point", coordinates: [l.lng, l.lat] }, properties: { name_en: l.name, district: l.division, height_m: String(l.metricValue).replace(/\s*m$/, ""), color: LAYER_ICONS.peaks[0], is_major: true, exam_note: fact.text || "", source: fact.source || "", source_date: fact.lastChecked || "", verified: fact.status === "Verified" } };
+        }) };
+      }
+      function showLayerProblem(text) {
+        const el = document.getElementById("layerStatus");
+        el.textContent = text; el.hidden = !text;
+      }
+      function layerNameKey(name) {
+        return String(name || "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, "");
+      }
+
+      function buildGeoLayer(slug, shapes, notes) {
+        const labels = [], pins = [], key = [], byName = {}, isArea = SHAPE_AREAS.includes(slug), isLine = SHAPE_LINES.includes(slug);
+        const group = L.featureGroup();
+        ((shapes && shapes.features) || []).forEach(function (f) {
+          f.properties.own_note = true;
+          if (!f.properties.unnamed) byName[layerNameKey(f.properties.name_en)] = f;
+        });
+        // A noted feature that has a drawn shape gives its note to the shape; the rest keep their own marker
+        const rest = ((notes && notes.features) || []).filter(function (n) {
+          // "shape" in a note names the drawn shape (or shapes) it belongs to; without it the names have to match
+          const p = n.properties || {}, found = [].concat(p.shape || p.name_en).map(function (k) { return byName[layerNameKey(k)]; }).filter(Boolean);
+          found.forEach(function (f) {
+          const mine = f.properties;
+          f.properties = Object.assign({}, mine, p, { name_en: found.length > 1 ? mine.name_en : p.name_en, name_hi: found.length > 1 ? "" : p.name_hi, approximate: mine.approximate, color: mine.color, category: mine.category, label: mine.label, is_major: true, noted: true, own_note: !p.exam_note, exam_note: p.exam_note || mine.exam_note, fill: mine.fill, weight: mine.weight, dashed: mine.dashed, label: mine.label });
+          });
+          return !found.length;
+        });
+        const shapeIcons = ["glaciers", "lakes", "dams", "protected-areas", "transport", "industry", "towns"].includes(slug);
+        function addLabel(p, center, size, pin) {
+          if (!center || !p.name_en || p.unnamed || p.nolabel) return;
+          const text = String(p.name_en);
+          labels.push({
+            isMajor: Boolean(p.is_major), text: text, extra: shapeIcons && !pin ? 9 : 0, dy: pin ? 22 : 0,
+            // places with an exam note first, then major ones, then the largest
+            rank: (p.noted ? 100 : 0) + (p.is_major ? 10 : 0) + Math.min(size || 0, 9),
+            marker: L.marker(center, { keyboard: false, icon: L.divIcon({ className: "", html: '<span class="uk-shape-label' + (pin ? " below" : shapeIcons ? " with-ico" : "") + '">' + (shapeIcons && !pin ? layerIcon(featureIcon(slug, p), 15, p.color) : "") + esc(text) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0] }) }).on("click", function () { if (!state.measureMode) openGeoFeatureTapCard(p, slug); })
+          });
+        }
+        function common(f, ly) {
+          const p = f.properties || {};
+          const tip = "<strong>" + esc(p.name_en || slug) + (p.name_hi ? " (" + esc(p.name_hi) + ")" : "") + "</strong><br/>" + esc(p.area_share || p.district || "Uttarakhand") + (p.height_m ? " · " + esc(p.height_m) + " m" : "") + (p.approximate ? " · Approximate" : "");
+          ly.bindTooltip(tip, { sticky: true });
+          ly.on("click", function () { if (!state.measureMode) openGeoFeatureTapCard(p, slug); });
+        }
+        if (shapes) {
+          const admin = SHAPE_ADMIN.includes(slug);
+          L.geoJSON(shapes, {
+            pane: isArea || isLine ? "ukAreaPane" : "ukShapePane",
+            renderer: isArea || isLine ? SHAPE_CANVAS : SHAPE_SVG,
+            smoothFactor: 0.6,
+            attribution: esc((shapes.features[0].properties || {}).source || ""),
+            style: function (f) {
+              const p = f.properties, line = /Line/.test(f.geometry.type);
+              return {
+                color: admin ? "#334155" : p.color, weight: p.weight || (line ? 2.6 : admin ? 1.1 : isArea ? 0 : 1.2),
+                opacity: 0.95, dashArray: p.dashed ? "8 6" : null, fill: !line,
+                fillColor: p.color, fillOpacity: p.fill || (admin ? 0.34 : 0.45)
+              };
+            },
+            pointToLayer: function (f, latlng) {
+              return L.marker(latlng, { pane: "ukShapePane", icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: '<span class="uk-mini-pin">' + layerIcon(slug, 13, LAYER_ICONS[slug][0]) + '</span>' }) });
+            },
+            onEachFeature: function (f, ly) {
+              const p = f.properties;
+              common(f, ly);
+              if (f.geometry.type === "Point") addLabel(p, [f.geometry.coordinates[1], f.geometry.coordinates[0]], 0, true);
+              else { const b = ly.getBounds(); addLabel(p, p.label, b.getSouthWest().distanceTo(b.getNorthEast()) / 1e5); }
+              const k = p.nolabel && slug !== "contours" && slug !== "forests" && slug !== "agriculture" ? p.name_en : admin ? (slug === "assembly" ? p.lok_sabha + " Lok Sabha seat" : null) : slug === "borders" ? p.name_en : p.category;
+              if (k && !key.some(function (q) { return q[0] === k; })) key.push([k, p.color]);
+            }
+          }).addTo(group);
+        }
+        if (rest.length) {
+          L.geoJSON({ type: "FeatureCollection", features: rest }, {
+            style: function (f) {
+              const p = f.properties || {};
+              return { color: p.color || "#5b63f6", weight: p.dashed ? 2.6 : 2.2, dashArray: p.dashed ? "7 5" : null, fillColor: p.color || "#5b63f6", fillOpacity: p.fill || (p.approximate ? 0.16 : 0.24), opacity: 0.92 };
+            },
+            pointToLayer: function (f, latlng) {
+              const col = esc((f.properties || {}).color || "#5b63f6");
+              return L.marker(latlng, { icon: L.divIcon({ className: "", html: '<div class="uk-sym-wrap" style="--sym-color:' + col + ';"><span class="uk-sym-badge">' + layerIcon(featureIcon(slug, f.properties || {}), 16, col) + '</span></div>', iconSize: [0, 0], iconAnchor: [0, 0] }) });
+            },
+            onEachFeature: function (f, ly) {
+              common(f, ly);
+              const g = f.geometry, p2 = f.properties || {};
+              if (g && g.type === "Point") pins.push(L.latLng(g.coordinates[1], g.coordinates[0]));
+              addLabel(p2, g && g.type === "Point" ? [g.coordinates[1], g.coordinates[0]] : p2.label ? p2.label : ly.getBounds && ly.getBounds().isValid() ? ly.getBounds().getCenter() : null, 0, g && g.type === "Point");
+            }
+          }).addTo(group);
+        }
+        return { layer: group, labels: labels, pins: pins, key: key };
       }
 
       async function toggleGeoLayer(slug, on) {
         GEO_LAYERS_ACTIVE[slug] = on;
+        const box = document.querySelector('[data-geo-layer="' + slug + '"]');
         if (!on) {
-          if (GEO_LAYERS_CACHE[slug] && map.hasLayer(GEO_LAYERS_CACHE[slug].layer)) {
-            map.removeLayer(GEO_LAYERS_CACHE[slug].layer);
-          }
+          if (GEO_LAYERS_CACHE[slug]) map.removeLayer(GEO_LAYERS_CACHE[slug].layer);
           rebuildGeoLabels();
           updateActiveLayerCount();
           return;
         }
-        if (!GEO_LAYERS_CACHE[slug]) {
-          showToast("Loading " + slug + " layer...");
-          try {
-            const res = await fetch("./data/" + slug + ".geojson");
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const geojson = await res.json();
-            const labels = [];
-            const layer = L.geoJSON(geojson, {
-              style: function (f) {
-                const p = (f && f.properties) || {};
-                return {
-                  color: p.color || "#5b63f6",
-                  weight: p.dashed ? 2.6 : 2.2,
-                  dashArray: p.dashed ? "7 5" : null,
-                  fillColor: p.color || "#5b63f6",
-                  fillOpacity: p.approximate ? 0.16 : 0.24,
-                  opacity: 0.92
-                };
-              },
-              pointToLayer: function (f, latlng) {
-                const p = (f && f.properties) || {};
-                const col = p.color || "#5b63f6";
-                return L.marker(latlng, {
-                  icon: L.divIcon({
-                    className: "",
-                    html: '<div class="uk-sym-wrap" style="--sym-color:' + col + ';"><span class="uk-sym-badge"><span style="width:8px;height:8px;border-radius:50%;background:' + col + ';display:block;"></span></span></div>',
-                    iconSize: [0, 0], iconAnchor: [0, 0]
-                  })
-                });
-              },
-              onEachFeature: function (f, ly) {
-                const p = (f && f.properties) || {};
-                const tip = "<strong>" + (p.name_en || slug) + (p.name_hi ? " (" + p.name_hi + ")" : "") + "</strong><br/>" + (p.district || "Uttarakhand") + (p.approximate ? " · Approximate" : "");
-                ly.bindTooltip(tip, { sticky: true });
-                ly.on("click", function () { openGeoFeatureTapCard(p, slug); });
-                let center = null;
-                if (f.geometry && f.geometry.type === "Point") {
-                  center = [f.geometry.coordinates[1], f.geometry.coordinates[0]];
-                } else if (ly.getBounds && ly.getBounds().isValid()) {
-                  center = ly.getBounds().getCenter();
-                }
-                if (center) {
-                  labels.push({
-                    isMajor: Boolean(p.is_major),
-                    marker: L.marker(center, {
-                      interactive: false,
-                      icon: L.divIcon({
-                        className: "",
-                        html: '<span class="uk-river-label">' + (p.name_en || "") + '</span>',
-                        iconSize: [0, 0], iconAnchor: [0, 0]
-                      })
-                    })
-                  });
-                }
-              }
-            });
-            GEO_LAYERS_CACHE[slug] = { layer: layer, labels: labels };
-          } catch (err) {
-            GEO_LAYERS_ACTIVE[slug] = false;
-            const cb = document.querySelector('[data-geo-layer="' + slug + '"]');
+        const covers = SHAPE_ADMIN.concat(SHAPE_COVER);
+        if (covers.includes(slug)) {
+          covers.forEach(function (other) {
+            if (other === slug || !GEO_LAYERS_ACTIVE[other]) return;
+            const cb = document.querySelector('[data-geo-layer="' + other + '"]');
             if (cb) cb.checked = false;
-            showToast("Could not load data/" + slug + ".geojson (make sure data/ folder is uploaded).");
+            toggleGeoLayer(other, false);
+          });
+        }
+        if (!GEO_LAYERS_CACHE[slug]) {
+          showToast("Loading " + layerTitle(slug) + "...");
+          const got = await Promise.allSettled([
+            SHAPE_SLUGS.includes(slug) ? fetchLayerFile("shapes", slug) : Promise.reject(),
+            SHAPE_ONLY.includes(slug) ? Promise.reject() : fetchLayerFile("data", slug)
+          ]);
+          if (got[0].status !== "fulfilled" && got[1].status !== "fulfilled") {
+            GEO_LAYERS_ACTIVE[slug] = false;
+            if (box) box.checked = false;
+            updateActiveLayerCount();
+            showLayerProblem("“" + layerTitle(slug) + "” could not load. Upload js/atlas-layers.js next to your other js files, or the shapes and data folders next to map.html. Then reload.");
+            showToast("This map could not load. See the note at the top of Map Layers.");
             return;
           }
+          if (!GEO_LAYERS_CACHE[slug]) GEO_LAYERS_CACHE[slug] = buildGeoLayer(slug, got[0].value, got[1].value);
         }
-        if (GEO_LAYERS_ACTIVE[slug] && GEO_LAYERS_CACHE[slug]) {
+        if (GEO_LAYERS_ACTIVE[slug]) {
+          showLayerProblem("");
           GEO_LAYERS_CACHE[slug].layer.addTo(map);
+          if (slug === "contours") styleContours();
           rebuildGeoLabels();
           updateActiveLayerCount();
-          showToast("Loaded " + slug + " — tap any feature for UKPCS exam notes.");
         }
       }
 
@@ -3415,6 +3702,7 @@ async function loadDistrictBoundaries() {
       function refreshCardMnemonics(targetId) {
         const box = document.getElementById("cardMnemonicsBox");
         if (!box || !STUDIO) return;
+        if (!targetId) { box.innerHTML = ""; return; }
         box.innerHTML = STUDIO.renderMnemonicsHTML(targetId);
         box.querySelectorAll("[data-hide-mnemonics]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -3456,24 +3744,27 @@ async function loadDistrictBoundaries() {
             ansBox.textContent = "No verified notes available for this place yet.";
             return;
           }
+          const askBtn = document.getElementById("aiAskBtn");
+          askBtn.disabled = true;
           ansBox.style.display = "block";
           ansBox.textContent = "Checking verified notes...";
           try {
             const u = window.UKPCS_MAP_BACKEND && window.UKPCS_MAP_BACKEND.getCurrentUser ? window.UKPCS_MAP_BACKEND.getCurrentUser() : null;
             const token = u ? await u.getIdToken() : "";
             const res = await STUDIO.askPlaceAI(loc.id, loc.name, verifiedNotes, question, document.getElementById("aiLangSelect").value, token);
+            if (state.selectedId !== loc.id) return; // the student has moved to another place
             ansBox.innerHTML =
-              '<div style="margin-bottom:6px;">' + String(res.answer || "").replace(/</g, "&lt;") + '</div>' +
+              '<div style="margin-bottom:6px;">' + esc(res.answer) + '</div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--muted);">' +
-                '<span>Remaining today: ' + res.remainingToday + '/15</span>' +
-                '<button type="button" class="proof-btn" id="reportAiAnsBtn">Report AI Answer</button>' +
+                '<span>' + (res.remainingToday == null ? '' : 'Remaining today: ' + esc(res.remainingToday) + '/15') + '</span>' +
+                '<button type="button" class="proof-btn" id="reportAiAnsBtn">Report Answer</button>' +
               '</div>';
             document.getElementById("reportAiAnsBtn").addEventListener("click", function () {
               openReportModal("AI Answer (" + loc.id + "): " + question);
             });
           } catch (err) {
-            ansBox.textContent = err.message || "Deploy Firebase Cloud Functions to enable grounded AI answers.";
-          }
+            if (state.selectedId === loc.id) ansBox.textContent = err.message || "Could not get an answer. Please try again.";
+          } finally { askBtn.disabled = false; }
         });
       }
 

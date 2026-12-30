@@ -1,233 +1,233 @@
 {
-  "type": "FeatureCollection",
-  "name": "confluences",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
-    }
+ "type": "FeatureCollection",
+ "name": "confluences",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+  }
+ },
+ "metadata": {
+  "title": "Uttarakhand Major Confluences (Panch Prayags & Kumaon)",
+  "updated": "2026-12-29",
+  "crs": "WGS84"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-vishnuprayag",
+    "name_en": "Vishnuprayag",
+    "name_hi": "विष्णुप्रयाग",
+    "district": "Chamoli",
+    "exam_note": "1st Panch Prayag: Alaknanda + Dhauliganga confluence.",
+    "source": "Uttarakhand Tourism",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Alaknanda + Dhauliganga",
+    "category": "Panch Prayag",
+    "color": "#0891b2",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.5753,
+     30.5625
+    ]
+   }
   },
-  "metadata": {
-    "title": "Uttarakhand Major Confluences (Panch Prayags & Kumaon)",
-    "updated": "2026-12-29",
-    "crs": "WGS84"
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-nandaprayag",
+    "name_en": "Nandaprayag",
+    "name_hi": "नंदप्रयाग",
+    "district": "Chamoli",
+    "exam_note": "2nd Panch Prayag: Alaknanda + Nandakini confluence.",
+    "source": "Uttarakhand Tourism",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Alaknanda + Nandakini",
+    "category": "Panch Prayag",
+    "color": "#0891b2",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.3153,
+     30.3322
+    ]
+   }
   },
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-vishnuprayag",
-        "name_en": "Vishnuprayag",
-        "name_hi": "विष्णुप्रयाग",
-        "district": "Chamoli",
-        "exam_note": "1st Panch Prayag: Alaknanda + Dhauliganga confluence.",
-        "source": "Uttarakhand Tourism",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Alaknanda + Dhauliganga",
-        "category": "Panch Prayag",
-        "color": "#0891b2",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          79.5753,
-          30.5625
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-nandaprayag",
-        "name_en": "Nandaprayag",
-        "name_hi": "नंदप्रयाग",
-        "district": "Chamoli",
-        "exam_note": "2nd Panch Prayag: Alaknanda + Nandakini confluence.",
-        "source": "Uttarakhand Tourism",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Alaknanda + Nandakini",
-        "category": "Panch Prayag",
-        "color": "#0891b2",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          79.3153,
-          30.3322
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-karnaprayag",
-        "name_en": "Karnaprayag",
-        "name_hi": "कर्णप्रयाग",
-        "district": "Chamoli",
-        "exam_note": "3rd Panch Prayag: Alaknanda + Pindar River confluence.",
-        "source": "Uttarakhand Tourism",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Alaknanda + Pindar",
-        "category": "Panch Prayag",
-        "color": "#0891b2",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          79.2189,
-          30.2586
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-rudraprayag",
-        "name_en": "Rudraprayag",
-        "name_hi": "रुद्रप्रयाग",
-        "district": "Rudraprayag",
-        "exam_note": "4th Panch Prayag: Alaknanda + Mandakini confluence.",
-        "source": "Uttarakhand Tourism",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Alaknanda + Mandakini",
-        "category": "Panch Prayag",
-        "color": "#0891b2",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          78.9786,
-          30.2878
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-devprayag",
-        "name_en": "Devprayag",
-        "name_hi": "देवप्रयाग",
-        "district": "Tehri Garhwal",
-        "exam_note": "5th Panch Prayag: Alaknanda + Bhagirathi merge to form the Ganga.",
-        "source": "NMCG (nmcg.nic.in)",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Alaknanda + Bhagirathi = Ganga",
-        "category": "Panch Prayag",
-        "color": "#1d4ed8",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          78.5978,
-          30.1453
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-bageshwar",
-        "name_en": "Bageshwar Confluence",
-        "name_hi": "बागेश्वर संगम",
-        "district": "Bageshwar",
-        "exam_note": "Sacred confluence of Saryu and Gomti rivers; site of 1921 Coolie-Begar pledge.",
-        "source": "District Profile Bageshwar",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Saryu + Gomti",
-        "category": "Kumaon Confluence",
-        "color": "#0d9488",
-        "is_major": false
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          79.77,
-          29.85
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-jauljibi",
-        "name_en": "Jauljibi Confluence",
-        "name_hi": "जौलजीबी संगम",
-        "district": "Pithoragarh",
-        "exam_note": "Confluence of Kali (Sharda) and Gori Ganga; famous for annual Jauljibi fair.",
-        "source": "District Profile Pithoragarh",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Kali + Gori Ganga",
-        "category": "Kumaon Confluence",
-        "color": "#0d9488",
-        "is_major": false
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          80.38,
-          29.75
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-pancheshwar",
-        "name_en": "Pancheshwar Confluence",
-        "name_hi": "पंचेश्वर संगम",
-        "district": "Champawat",
-        "exam_note": "Confluence of Kali (Sharda) and Saryu rivers on the India–Nepal border.",
-        "source": "Survey of India / UK Profile",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Kali + Saryu",
-        "category": "Kumaon Confluence",
-        "color": "#0d9488",
-        "is_major": false
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          80.24,
-          29.44
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "conf-kalsi",
-        "name_en": "Kalsi / Dakpathar Confluence",
-        "name_hi": "कालसी संगम",
-        "district": "Dehradun",
-        "exam_note": "Confluence of Yamuna and Tons (Tons brings larger water volume).",
-        "source": "UK Geography Profile",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "rivers": "Yamuna + Tons",
-        "category": "Yamuna System",
-        "color": "#4f46e5",
-        "is_major": false
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          77.84,
-          30.52
-        ]
-      }
-    }
-  ]
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-karnaprayag",
+    "name_en": "Karnaprayag",
+    "name_hi": "कर्णप्रयाग",
+    "district": "Chamoli",
+    "exam_note": "3rd Panch Prayag: Alaknanda + Pindar River confluence.",
+    "source": "Uttarakhand Tourism",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Alaknanda + Pindar",
+    "category": "Panch Prayag",
+    "color": "#0891b2",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.216,
+     30.2629
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-rudraprayag",
+    "name_en": "Rudraprayag",
+    "name_hi": "रुद्रप्रयाग",
+    "district": "Rudraprayag",
+    "exam_note": "4th Panch Prayag: Alaknanda + Mandakini confluence.",
+    "source": "Uttarakhand Tourism",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Alaknanda + Mandakini",
+    "category": "Panch Prayag",
+    "color": "#0891b2",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.9786,
+     30.2878
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-devprayag",
+    "name_en": "Devprayag",
+    "name_hi": "देवप्रयाग",
+    "district": "Tehri Garhwal",
+    "exam_note": "5th Panch Prayag: Alaknanda + Bhagirathi merge to form the Ganga.",
+    "source": "NMCG (nmcg.nic.in)",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Alaknanda + Bhagirathi = Ganga",
+    "category": "Panch Prayag",
+    "color": "#1d4ed8",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.5978,
+     30.1453
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-bageshwar",
+    "name_en": "Bageshwar Confluence",
+    "name_hi": "बागेश्वर संगम",
+    "district": "Bageshwar",
+    "exam_note": "Sacred confluence of Saryu and Gomti rivers; site of 1921 Coolie-Begar pledge.",
+    "source": "District Profile Bageshwar",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Saryu + Gomti",
+    "category": "Kumaon Confluence",
+    "color": "#0d9488",
+    "is_major": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.7732,
+     29.8362
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-jauljibi",
+    "name_en": "Jauljibi Confluence",
+    "name_hi": "जौलजीबी संगम",
+    "district": "Pithoragarh",
+    "exam_note": "Confluence of Kali (Sharda) and Gori Ganga; famous for annual Jauljibi fair.",
+    "source": "District Profile Pithoragarh",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Kali + Gori Ganga",
+    "category": "Kumaon Confluence",
+    "color": "#0d9488",
+    "is_major": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     80.3763,
+     29.7499
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-pancheshwar",
+    "name_en": "Pancheshwar Confluence",
+    "name_hi": "पंचेश्वर संगम",
+    "district": "Champawat",
+    "exam_note": "Confluence of Kali (Sharda) and Saryu rivers on the India–Nepal border.",
+    "source": "Survey of India / UK Profile",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Kali + Saryu",
+    "category": "Kumaon Confluence",
+    "color": "#0d9488",
+    "is_major": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     80.2429,
+     29.444
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "conf-kalsi",
+    "name_en": "Kalsi / Dakpathar Confluence",
+    "name_hi": "कालसी संगम",
+    "district": "Dehradun",
+    "exam_note": "Confluence of Yamuna and Tons (Tons brings larger water volume).",
+    "source": "UK Geography Profile",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "rivers": "Yamuna + Tons",
+    "category": "Yamuna System",
+    "color": "#4f46e5",
+    "is_major": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     77.8185,
+     30.5079
+    ]
+   }
+  }
+ ]
 }

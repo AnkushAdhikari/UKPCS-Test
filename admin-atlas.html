@@ -104,6 +104,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <h3 style="margin:0;">Add / Edit Place, Question or Mnemonic (Server-Verified)</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="loadItemBtn">Load Existing Item</button>
               <button type="button" class="btn" id="undoRevBtn">Undo Last Edit</button>
               <button type="button" class="btn" id="backupBtn">Download JSON Backup</button>
             </div>
@@ -133,9 +134,9 @@
         </div>
 
         <div class="card">
-          <h3 style="margin:0;">Import CSV or GeoJSON (With Schema Validation)</h3>
+          <h3 style="margin:0;">Check a CSV or GeoJSON File</h3>
           <input type="file" id="importFileInput" accept=".csv,.json,.geojson" />
-          <div id="importPreview" style="font-size:12.5px;color:var(--muted);">Select a `.geojson` or `.csv` file to validate coordinates, required fields, and duplicates before importing.</div>
+          <div id="importPreview" style="font-size:12.5px;color:var(--muted);">Select a `.geojson` or `.csv` file to check its required fields, duplicate IDs and coordinates. This page only checks the file; it does not import it yet.</div>
         </div>
       </section>
 
@@ -202,11 +203,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="./js/map-data.js"></script>
+  <script src="./js/quiz-bank.js"></script>
   <script type="module">
     const OWNER_EMAIL = "pwlayers@gmail.com";
     const FN_BASE = window.UKPCS_FUNCTIONS_URL || "https://asia-south1-ukpcs-test.cloudfunctions.net";
     const toastEl = document.getElementById("toast");
     function showToast(m) { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2800); }
+
+    // Report text, names and e-mails are typed by students: always escape before using innerHTML
+    function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
     // Theme
     function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); document.body.classList.toggle("dark-mode", t === "dark"); try { localStorage.setItem("ukpcs_theme", t); } catch (e) {} }
@@ -222,7 +227,7 @@
 
     const { db, auth } = await import("./js/firebase.js");
     const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
-    const { collection, getDocs, query, orderBy } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+    const { collection, getDocs, getDoc, doc, query, orderBy } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
 
     let currentUser = null;
     async function apiPost(path, body) {
@@ -241,7 +246,7 @@
       currentUser = user;
       const gate = document.getElementById("adminGate");
       const shell = document.getElementById("adminShell");
-      if (user && user.email === OWNER_EMAIL) {
+      if (user && user.email === OWNER_EMAIL && user.emailVerified) {
         gate.classList.add("unlocked");
         shell.classList.remove("locked"); shell.inert = false; shell.removeAttribute("aria-hidden");
         initPicker();
@@ -250,7 +255,7 @@
         gate.classList.remove("unlocked");
         shell.classList.add("locked"); shell.inert = true; shell.setAttribute("aria-hidden", "true");
         document.getElementById("gateTitle").textContent = "Owner Sign-In Required";
-        document.getElementById("gateDesc").textContent = "Only the verified creator account can access Atlas Admin Studio.";
+        document.getElementById("gateDesc").textContent = user && user.email === OWNER_EMAIL ? "Verify this e-mail address first, or sign in with Google." : "Only the verified creator account can access Atlas Admin Studio.";
       }
     });
 
@@ -267,6 +272,17 @@
       let extra = {};
       const rawExtra = document.getElementById("cfExtra").value.trim();
       if (rawExtra) { try { extra = JSON.parse(rawExtra); } catch (e) { showToast("Invalid JSON in Details field."); return; } }
+      if (!id || id.includes("/")) { showToast("Enter an Item ID without slashes."); return; }
+      if (col === "map_questions") {
+        // The quiz reads "prompt" and "answerId", and skips any question without them
+        if (!extra.prompt) extra.prompt = document.getElementById("cfEn").value.trim();
+        const places = (window.UKPCS_MAP_DATA && window.UKPCS_MAP_DATA.LOCATIONS) || [];
+        if (status === "published" && !places.some(l => l.id === extra.answerId)) {
+          showToast('Add the correct place ID in Details, e.g. {"answerId":"almora","topic":"Districts"}');
+          return;
+        }
+        if (!extra.topic) extra.topic = "General";
+      }
       const data = Object.assign({}, extra, {
         name_en: document.getElementById("cfEn").value.trim(),
         name_hi: document.getElementById("cfHi").value.trim(),
@@ -279,35 +295,105 @@
     }
     document.getElementById("saveDraftBtn").onclick = () => saveContent("draft");
     document.getElementById("contentForm").onsubmit = (e) => { e.preventDefault(); saveContent("published"); };
+    // Load an item before editing it, so saving does not drop the fields already stored
+    document.getElementById("loadItemBtn").onclick = async () => {
+      const col = document.getElementById("cfCol").value, id = document.getElementById("cfId").value.trim();
+      if (!id || id.includes("/")) { showToast("Enter the Item ID to load."); return; }
+      try {
+        let snap = await getDoc(doc(db, "atlas_drafts", col + "__" + id)); // an unpublished draft comes first
+        if (!snap.exists()) snap = await getDoc(doc(db, col, id));
+        if (!snap.exists()) { showToast("No saved item with this ID."); return; }
+        const d = snap.data(), extra = {};
+        document.getElementById("cfEn").value = d.name_en || d.prompt || "";
+        document.getElementById("cfHi").value = d.name_hi || "";
+        document.getElementById("cfSource").value = d.source || "";
+        document.getElementById("cfDate").value = d.verifiedDate || "";
+        Object.keys(d).forEach(k => {
+          const isTimestamp = d[k] && typeof d[k].toDate === "function";
+          if (!isTimestamp && !["id", "status", "name_en", "name_hi", "source", "verifiedDate"].includes(k)) extra[k] = d[k];
+        });
+        if (col === "map_questions" && extra.prompt === document.getElementById("cfEn").value) delete extra.prompt;
+        document.getElementById("cfExtra").value = JSON.stringify(extra, null, 2);
+        showToast("Loaded. Current status: " + (d.status || "published"));
+      } catch (e) { showToast("Could not load item: " + e.message); }
+    };
     document.getElementById("undoRevBtn").onclick = async () => {
       const col = document.getElementById("cfCol").value, id = document.getElementById("cfId").value.trim();
       if (!id) { showToast("Enter the Item ID to undo."); return; }
       try { await apiPost("adminUndoRevision", { collectionName: col, id }); showToast("Restored previous revision!"); } catch (e) { showToast(e.message); }
     };
-    document.getElementById("backupBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(window.UKPCS_MAP_DATA, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    // Backs up the built-in data and everything saved in Firestore
+    document.getElementById("backupBtn").onclick = async () => {
+      const backup = { exportedAt: new Date().toISOString(), builtIn: window.UKPCS_MAP_DATA, firestore: {} }, failed = [];
+      for (const col of ["atlas_items", "map_questions", "mnemonics", "atlas_drafts"]) {
+        try {
+          backup.firestore[col] = {};
+          (await getDocs(collection(db, col))).forEach(d => { backup.firestore[col][d.id] = d.data(); });
+        } catch (e) { backup.firestore[col] = null; failed.push(col); }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
       a.download = "ukpcs-atlas-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
-      showToast("Backup JSON downloaded.");
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast(failed.length ? ("Backup is INCOMPLETE. Could not read: " + failed.join(", ")) : "Backup downloaded, including Firestore items.");
     };
     document.getElementById("importFileInput").onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
       const text = await file.text();
       const out = document.getElementById("importPreview");
-      if (file.name.endsWith(".csv")) {
-        const rows = text.trim().split(/\r?\n/);
-        const headers = rows[0].split(",").map(s => s.trim());
+      const problems = [], seen = new Set();
+      let count = 0;
+      const checkId = (id, where) => {
+        if (!id) problems.push(where + ": missing id");
+        else if (seen.has(id)) problems.push(where + ": duplicate id " + id);
+        seen.add(id);
+      };
+      const inIndia = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98;
+      if (/\.csv$/i.test(file.name)) {
+        const rows = parseCsv(text);
+        const headers = (rows.shift() || []).map(h => h.replace(/^\uFEFF/, "").trim());
         const missing = ["id", "name_en", "district", "source"].filter(h => !headers.includes(h));
-        out.textContent = missing.length ? ("CSV Error — missing columns: " + missing.join(", ")) : ("CSV valid: " + (rows.length - 1) + " rows ready to import.");
+        if (missing.length) { out.textContent = "CSV error, missing columns: " + missing.join(", "); return; }
+        count = rows.length;
+        rows.forEach((cells, i) => {
+          const o = {}, where = "Row " + (i + 2);
+          headers.forEach((h, k) => { o[h] = (cells[k] || "").trim(); });
+          checkId(o.id, where);
+          ["name_en", "district", "source"].forEach(h => { if (!o[h]) problems.push(where + ": missing " + h); });
+          if ((o.lat || o.lng) && !inIndia(parseFloat(o.lat), parseFloat(o.lng))) problems.push(where + ": lat/lng outside India or swapped");
+        });
       } else {
-        try {
-          const gj = JSON.parse(text);
-          const feats = Array.isArray(gj.features) ? gj.features : [];
-          const bad = feats.filter(f => !f.properties || !f.properties.id || !f.properties.source).length;
-          out.textContent = "GeoJSON parsed: " + feats.length + " features (" + bad + " missing id/source).";
-        } catch (err) { out.textContent = "Invalid GeoJSON file: " + err.message; }
+        let gj;
+        try { gj = JSON.parse(text); } catch (err) { out.textContent = "Invalid GeoJSON file: " + err.message; return; }
+        const feats = gj && Array.isArray(gj.features) ? gj.features : [];
+        if (!feats.length) { out.textContent = "No features found. The file must be a GeoJSON FeatureCollection."; return; }
+        count = feats.length;
+        feats.forEach((f, i) => {
+          const p = (f && f.properties) || {}, where = "Feature " + (i + 1);
+          checkId(p.id, where);
+          if (!p.source) problems.push(where + ": missing source");
+          let c = f && f.geometry && f.geometry.coordinates;
+          while (Array.isArray(c) && Array.isArray(c[0])) c = c[0];
+          if (!c || !inIndia(c[1], c[0])) problems.push(where + ": bad coordinates (order must be longitude, latitude)");
+        });
       }
+      out.textContent = problems.length
+        ? problems.length + " problem(s) in " + count + " rows: " + problems.slice(0, 8).join("; ") + (problems.length > 8 ? "; ..." : "")
+        : "File is valid: " + count + " rows checked.";
     };
+    function parseCsv(text) { // handles commas and line breaks inside "quoted" cells
+      const rows = []; let row = [], cell = "", q = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+        else if (c === '"') q = true;
+        else if (c === ",") { row.push(cell); cell = ""; }
+        else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+        else if (c !== "\r") cell += c;
+      }
+      row.push(cell); rows.push(row);
+      return rows.filter(x => x.some(v => v.trim()));
+    }
 
     // Feature 4: Error Report Triage (open / fixed / rejected)
     async function loadReports() {
@@ -318,12 +404,14 @@
         list.innerHTML = "";
         snap.forEach(d => {
           const r = d.data();
-          const st = String(r.status || "open").toLowerCase();
+          let st = String(r.status || "open").toLowerCase();
+          if (st === "resolved") st = "fixed"; // written by the quick modal on map.html
+          if (!["open", "fixed", "rejected"].includes(st)) st = "open";
           const card = document.createElement("div"); card.className = "row-item";
           card.innerHTML =
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>' + (r.target || r.itemId) + '</strong><span class="pill ' + st + '">' + st.toUpperCase() + '</span></div>' +
-            '<div>' + (r.reason || "") + ': ' + (r.note || "") + '</div>' +
-            '<div style="font-size:11.5px;color:var(--muted);">Item ID: ' + (r.itemId || "—") + ' · Page: ' + (r.sourcePage || "—") + ' · By: ' + (r.userEmail || "Student") + '</div>';
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>' + esc(r.target || r.itemId) + '</strong><span class="pill ' + st + '">' + st.toUpperCase() + '</span></div>' +
+            '<div>' + esc(r.reason) + ': ' + esc(r.note) + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);">Item ID: ' + esc(r.itemId || "—") + ' · Page: ' + esc(r.sourcePage || "—") + ' · By: ' + esc(r.userEmail || "Student") + ' · Source: ' + esc(r.source || "—") + '</div>';
           const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;";
           ["open", "fixed", "rejected"].forEach(s => {
             const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.minHeight = "36px"; b.textContent = "Mark " + s;
@@ -337,26 +425,46 @@
     document.getElementById("refreshReportsBtn").onclick = loadReports;
 
     // Feature 5: Custom Batch Test Picker
-    function initPicker() {
-      const qs = (window.UKPCS_MAP_DATA && window.UKPCS_MAP_DATA.QUESTIONS) || [];
-      const topics = ["All"].concat([...new Set(qs.map(q => q.topic || "General"))]);
+    let pickerQs = [];
+    const pickedOrder = []; // question ids in the order they were ticked; kept when the topic filter changes
+    async function initPicker() {
+      const byId = new Map(((window.UKPCS_MAP_DATA && window.UKPCS_MAP_DATA.QUESTIONS) || []).map(q => [q.id, q]));
+      try {
+        (await getDocs(collection(db, "map_questions"))).forEach(d => {
+          const q = d.data();
+          if (q.prompt && q.answerId && q.status !== "draft") byId.set(d.id, Object.assign({}, byId.get(d.id), q, { id: d.id }));
+        });
+      } catch (e) { showToast("Only built-in questions loaded. Firestore questions could not be read."); }
+      pickerQs = Array.from(byId.values());
+      const topics = ["All"].concat([...new Set(pickerQs.map(q => q.topic || "General"))]);
       const sel = document.getElementById("ctTopicFilter");
-      sel.innerHTML = topics.map(t => '<option value="' + t + '">' + t + '</option>').join("");
+      const box = document.getElementById("ctQuestionPicker");
+      sel.innerHTML = topics.map(t => '<option value="' + esc(t) + '">' + esc(t) + '</option>').join("");
       function draw() {
         const tf = sel.value;
-        const box = document.getElementById("ctQuestionPicker");
-        box.innerHTML = qs.filter(q => tf === "All" || q.topic === tf).map(q =>
-          '<label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;"><input type="checkbox" style="width:18px;min-height:18px;margin-top:2px;" value="' + q.id + '" /><span><strong>' + q.id + '</strong> [' + q.topic + ']: ' + q.prompt + '</span></label>'
-        ).join("");
+        box.innerHTML = pickerQs.filter(q => tf === "All" || (q.topic || "General") === tf).map(q => {
+          const n = pickedOrder.indexOf(q.id);
+          return '<label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;"><input type="checkbox" style="width:18px;min-height:18px;margin-top:2px;" value="' + esc(q.id) + '"' + (n >= 0 ? " checked" : "") + ' /><span><b data-order="' + esc(q.id) + '">' + (n >= 0 ? (n + 1) + ". " : "") + '</b><strong>' + esc(q.id) + '</strong> [' + esc(q.topic || "General") + ']: ' + esc(q.prompt) + '</span></label>';
+        }).join("");
       }
+      box.onchange = (e) => {
+        const id = e.target.value, i = pickedOrder.indexOf(id);
+        if (e.target.checked && i < 0) pickedOrder.push(id);
+        if (!e.target.checked && i >= 0) pickedOrder.splice(i, 1);
+        box.querySelectorAll("[data-order]").forEach(b => { const n = pickedOrder.indexOf(b.dataset.order); b.textContent = n >= 0 ? (n + 1) + ". " : ""; });
+      };
       sel.onchange = draw; draw();
     }
+    // A datetime-local value has no time zone, so a server would read it as UTC (5 h 30 min late for India)
+    const toIso = (id) => { const v = document.getElementById(id).value; return v ? new Date(v).toISOString() : null; };
     document.getElementById("customTestForm").onsubmit = async (e) => {
       e.preventDefault();
-      const qs = (window.UKPCS_MAP_DATA && window.UKPCS_MAP_DATA.QUESTIONS) || [];
-      const pickedIds = [...document.querySelectorAll("#ctQuestionPicker input:checked")].map(i => i.value);
-      const selectedQs = pickedIds.map(id => qs.find(q => q.id === id)).filter(Boolean);
+      const selectedQs = pickedOrder.map(id => pickerQs.find(q => q.id === id)).filter(Boolean);
       if (!selectedQs.length) { showToast("Select at least 1 question."); return; }
+      const opensAt = toIso("ctOpen"), closesAt = toIso("ctClose");
+      if (closesAt && closesAt <= (opensAt || new Date().toISOString())) { showToast("Closing time must be in the future and after the opening time."); return; }
+      const publishBtn = document.getElementById("ctPublishBtn");
+      publishBtn.disabled = true; // a double click would publish two tests
       try {
         const res = await apiPost("createCustomTest", {
           title: document.getElementById("ctTitle").value.trim(),
@@ -364,8 +472,8 @@
           timeLimitSec: Number(document.getElementById("ctMinutes").value) * 60,
           positiveMarks: Number(document.getElementById("ctPos").value),
           negativeMarks: Number(document.getElementById("ctNeg").value),
-          opensAt: document.getElementById("ctOpen").value || null,
-          closesAt: document.getElementById("ctClose").value || null,
+          opensAt,
+          closesAt,
           maxAttempts: Number(document.getElementById("ctMaxAtt").value)
         });
         const shareUrl = location.href.replace(/[^/]*$/, "map-quiz.html") + "?test=" + encodeURIComponent(res.testId);
@@ -374,6 +482,7 @@
         document.getElementById("ctCopyLinkBtn").onclick = () => navigator.clipboard?.writeText(shareUrl).then(() => showToast("Batch link copied!"));
         showToast("Immutable batch test published!");
       } catch (err) { showToast(err.message); }
+      finally { publishBtn.disabled = false; }
     };
 
     // Feature 6: Analytics Dashboard
@@ -388,12 +497,12 @@
           '<div class="stat-box"><div class="stat-val">' + d.totalAttempts + '</div><div class="stat-lbl">Total Attempts</div></div>' +
           '<div class="stat-box"><div class="stat-val">' + d.avgPct + '%</div><div class="stat-lbl">Avg Score (' + d.totalAttempts + ' attempts)</div></div>' +
           '<div class="stat-box"><div class="stat-val">' + Math.floor(d.avgTimeSec / 60) + 'm ' + (d.avgTimeSec % 60) + 's</div><div class="stat-lbl">Avg Time Taken</div></div>' +
-          '<div class="stat-box"><div class="stat-val">' + (d.weakTopics[0] ? d.weakTopics[0].topic : "—") + '</div><div class="stat-lbl">Weakest Topic</div></div>';
+          '<div class="stat-box"><div class="stat-val">' + (d.weakTopics && d.weakTopics[0] ? esc(d.weakTopics[0].topic) : "—") + '</div><div class="stat-lbl">Weakest Topic</div></div>';
         document.getElementById("anWeakTopics").innerHTML = (d.weakTopics || []).map(w =>
-          '<div class="row-item"><strong>' + w.topic + '</strong><span>' + w.pct + '% correct (' + w.attempts + ' question attempts)</span></div>'
+          '<div class="row-item"><strong>' + esc(w.topic) + '</strong><span>' + w.pct + '% correct (' + w.attempts + ' question attempts)</span></div>'
         ).join("") || "No data yet.";
         document.getElementById("anMostMissed").innerHTML = (d.mostMissed || []).map(m =>
-          '<div class="row-item"><strong>' + m.questionId + '</strong><span>Missed ' + m.misses + ' times (out of ' + m.attempts + ' attempts)</span></div>'
+          '<div class="row-item"><strong>' + esc(m.questionId) + '</strong><span>Missed ' + m.misses + ' times (out of ' + m.attempts + ' attempts)</span></div>'
         ).join("") || "No data yet.";
       } catch (err) { showToast(err.message); }
     };

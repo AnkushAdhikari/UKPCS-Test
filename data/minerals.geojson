@@ -1,132 +1,132 @@
 {
-  "type": "FeatureCollection",
-  "name": "minerals",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
-    }
+ "type": "FeatureCollection",
+ "name": "minerals",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+  }
+ },
+ "metadata": {
+  "title": "Major Mineral Locations of Uttarakhand",
+  "updated": "2026-12-29",
+  "crs": "WGS84"
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "min-limestone-ddn",
+    "name_en": "Limestone & Dolomite Belt (Dehradun)",
+    "name_hi": "चूना पत्थर एवं डोलोमाइट",
+    "district": "Dehradun",
+    "exam_note": "Major limestone & dolomite reserves in Dehradun–Mussoorie–Kalsi and Tehri belts.",
+    "source": "GSI / IBM",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "mineral": "Limestone, Dolomite",
+    "color": "#b45309",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.08,
+     30.43
+    ]
+   }
   },
-  "metadata": {
-    "title": "Major Mineral Locations of Uttarakhand",
-    "updated": "2026-12-29",
-    "crs": "WGS84"
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "min-phosphorite",
+    "name_en": "Rock Phosphate (Maldeota / Durmala)",
+    "name_hi": "रॉक फॉस्फेट (मालदेवता)",
+    "district": "Dehradun",
+    "exam_note": "Key phosphorite (rock phosphate) deposits in Dehradun and Tehri Garhwal.",
+    "source": "GSI / IBM",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "mineral": "Rock Phosphate",
+    "color": "#b45309",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.14,
+     30.35
+    ]
+   }
   },
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "min-limestone-ddn",
-        "name_en": "Limestone & Dolomite Belt (Dehradun)",
-        "name_hi": "चूना पत्थर एवं डोलोमाइट",
-        "district": "Dehradun",
-        "exam_note": "Major limestone & dolomite reserves in Dehradun–Mussoorie–Kalsi and Tehri belts.",
-        "source": "GSI / IBM",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "mineral": "Limestone, Dolomite",
-        "color": "#b45309",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          78.08,
-          30.43
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "min-phosphorite",
-        "name_en": "Rock Phosphate (Maldeota / Durmala)",
-        "name_hi": "रॉक फॉस्फेट (मालदेवता)",
-        "district": "Dehradun",
-        "exam_note": "Key phosphorite (rock phosphate) deposits in Dehradun and Tehri Garhwal.",
-        "source": "GSI / IBM",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "mineral": "Rock Phosphate",
-        "color": "#b45309",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          78.14,
-          30.35
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "min-magnesite-bag",
-        "name_en": "Magnesite & Soapstone (Jhiroli / Kanda)",
-        "name_hi": "मैग्नेसाइट एवं सोपस्टोन",
-        "district": "Bageshwar",
-        "exam_note": "Uttarakhand holds major Indian reserves of magnesite and soapstone (talc) across Bageshwar, Almora, and Pithoragarh.",
-        "source": "GSI / IBM",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "mineral": "Magnesite, Soapstone (Talc)",
-        "color": "#92400e",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          79.77,
-          29.8
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "min-magnesite-pit",
-        "name_en": "Magnesite & Copper (Chandak / Askot)",
-        "name_hi": "मैग्नेसाइट एवं तांबा (अस्कोट)",
-        "district": "Pithoragarh",
-        "exam_note": "Magnesite at Chandak and polymetallic copper–lead–zinc sulphide deposits at Askot.",
-        "source": "GSI / IBM",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "mineral": "Magnesite, Copper-Lead-Zinc",
-        "color": "#92400e",
-        "is_major": true
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          80.28,
-          29.68
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "properties": {
-        "id": "min-gypsum",
-        "name_en": "Gypsum (Tehri & Pauri)",
-        "name_hi": "जिप्सम",
-        "district": "Tehri Garhwal",
-        "exam_note": "Gypsum deposits recorded in Dehradun, Tehri Garhwal, and Pauri Garhwal.",
-        "source": "GSI / IBM",
-        "source_date": "2026-12-29",
-        "verified": true,
-        "mineral": "Gypsum",
-        "color": "#b45309",
-        "is_major": false
-      },
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          78.42,
-          30.25
-        ]
-      }
-    }
-  ]
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "min-magnesite-bag",
+    "name_en": "Magnesite & Soapstone (Jhiroli / Kanda)",
+    "name_hi": "मैग्नेसाइट एवं सोपस्टोन",
+    "district": "Bageshwar",
+    "exam_note": "Uttarakhand holds major Indian reserves of magnesite and soapstone (talc) across Bageshwar, Almora, and Pithoragarh.",
+    "source": "GSI / IBM",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "mineral": "Magnesite, Soapstone (Talc)",
+    "color": "#92400e",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.77,
+     29.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "min-magnesite-pit",
+    "name_en": "Magnesite & Copper (Chandak / Askot)",
+    "name_hi": "मैग्नेसाइट एवं तांबा (अस्कोट)",
+    "district": "Pithoragarh",
+    "exam_note": "Magnesite at Chandak and polymetallic copper–lead–zinc sulphide deposits at Askot.",
+    "source": "GSI / IBM",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "mineral": "Magnesite, Copper-Lead-Zinc",
+    "color": "#92400e",
+    "is_major": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     80.28,
+     29.68
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "min-gypsum",
+    "name_en": "Gypsum (Tehri & Pauri)",
+    "name_hi": "जिप्सम",
+    "district": "Tehri Garhwal",
+    "exam_note": "Gypsum deposits recorded in Dehradun, Tehri Garhwal, and Pauri Garhwal.",
+    "source": "GSI / IBM",
+    "source_date": "2026-12-29",
+    "verified": true,
+    "mineral": "Gypsum",
+    "color": "#b45309",
+    "is_major": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.42,
+     30.25
+    ]
+   }
+  }
+ ]
 }

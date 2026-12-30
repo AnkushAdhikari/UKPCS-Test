@@ -10,6 +10,9 @@
   // Set your deployed Firebase Cloud Functions v2 base URL (asia-south1 or us-central1)
   const FUNCTIONS_BASE = global.UKPCS_FUNCTIONS_URL || "https://asia-south1-ukpcs-test.cloudfunctions.net";
 
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
   function getHideMnemonics() {
     try { return localStorage.getItem(STORAGE_HIDE_MNEMONICS) === "1"; } catch (e) { return false; }
   }
@@ -32,12 +35,12 @@
       return (
         '<div class="fact-item" style="border-left:3px solid #5b63f6;background:rgba(91,99,246,0.06);">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
-            '<strong style="font-size:12px;color:#5b63f6;">Memory Trick · ' + (m.title_en || "") + '</strong>' +
+            '<strong style="font-size:12px;color:#5b63f6;">Memory Trick · ' + esc(m.title_en || "") + '</strong>' +
             '<button type="button" class="proof-btn" data-hide-mnemonics="1" style="font-size:11px;padding:2px 7px;">Hide</button>' +
           '</div>' +
-          '<div style="font-size:12.5px;margin-bottom:4px;"><strong>EN:</strong> ' + (m.trick_en || "") + '</div>' +
-          '<div style="font-size:12.5px;"><strong>हिन्दी:</strong> ' + (m.trick_hi || "") + '</div>' +
-          '<div class="fact-meta" style="margin-top:4px;"><span>Approved · Source: ' + (m.source || "Official") + ' (' + (m.verifiedDate || "2026") + ')</span></div>' +
+          '<div style="font-size:12.5px;margin-bottom:4px;"><strong>EN:</strong> ' + esc(m.trick_en || "") + '</div>' +
+          '<div style="font-size:12.5px;"><strong>हिन्दी:</strong> ' + esc(m.trick_hi || "") + '</div>' +
+          '<div class="fact-meta" style="margin-top:4px;"><span>Approved · Source: ' + esc(m.source || "Official") + ' (' + esc(m.verifiedDate || "2026") + ')</span></div>' +
         '</div>'
       );
     }).join("");
@@ -46,7 +49,9 @@
   // ==================== FEATURE 1: PRINTABLE A4 PDF SHEETS (NO SERVER NEEDED) ====================
   function projectRingToSVG(ring, bounds, W, H, pad) {
     const minLng = bounds.minLng, maxLng = bounds.maxLng, minLat = bounds.minLat, maxLat = bounds.maxLat;
-    const spanLng = Math.max(0.01, maxLng - minLng);
+    // One degree of longitude is shorter than one of latitude here, so correct for it or the map prints too wide
+    const kx = Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+    const spanLng = Math.max(0.01, (maxLng - minLng) * kx);
     const spanLat = Math.max(0.01, maxLat - minLat);
     const scale = Math.min((W - 2 * pad) / spanLng, (H - 2 * pad) / spanLat);
     const offX = (W - spanLng * scale) / 2;
@@ -54,16 +59,19 @@
     return ring.map(function (pt) {
       const lat = Array.isArray(pt) ? pt[0] : pt.lat;
       const lng = Array.isArray(pt) ? pt[1] : pt.lng;
-      const x = offX + (lng - minLng) * scale;
+      const x = offX + (lng - minLng) * kx * scale;
       const y = H - (offY + (lat - minLat) * scale);
       return [x, y];
     });
   }
 
-  // Greedy bounding-box collision avoidance so printed labels NEVER overlap
+  // Try positions further and further from the pin until the label is clear of the others
   function placeNonOverlappingLabels(items, W, H) {
     const placed = [];
     const offsets = [[0, -14], [0, 18], [16, -8], [-16, -8], [18, 12], [-18, 12], [0, -28], [0, 30], [28, 0], [-28, 0]];
+    for (let d = 40; d <= 200; d += 14) for (let a = 0; a < 16; a++) offsets.push([Math.cos(a * Math.PI / 8) * d, Math.sin(a * Math.PI / 8) * d]);
+    // Labels must not cover other pins either
+    items.forEach(function (it) { placed.push({ x1: it.x - 5, y1: it.y - 5, x2: it.x + 5, y2: it.y + 5 }); });
     return items.map(function (it) {
       const bw = Math.max(46, Math.min(130, (it.label.length * 6.2) + 12));
       const bh = 16;
@@ -91,7 +99,8 @@
     const mode = opts.mode || "labelled"; // "labelled" or "blank"
     const includeKey = Boolean(opts.includeKey);
     const title = opts.title || (scope === "state" ? "Uttarakhand Practice Map" : ("Uttarakhand District Map: " + scope));
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const now = new Date(); // local date; toISOString() is still "yesterday" in India before 5:30 am
+    const todayStr = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
 
     let geojson = null;
     try { geojson = await DATA.fetchUttarakhandGeoJSON(); } catch (e) {}
@@ -101,9 +110,7 @@
     const activeFeats = scope === "state"
       ? features
       : features.filter(function (f) {
-          const p = (f && f.properties) || {};
-          const raw = p.DISTRICT || p.district || p.dtname || p.NAME_2 || p.name || "";
-          return DATA.resolveDistrictId(raw) === scope;
+          return DATA.districtIdOfFeature(f) === scope;
         });
 
     const rings = [];
@@ -162,6 +169,12 @@
       return leader + shape + text;
     }).join("");
 
+    // Only list symbols that are on this sheet. Lakes, parks, dams and airports share the dot.
+    const SYMBOLS = { district: "● District", peak: "▲ Himalayan Peak", prayag: "◇ Panch Prayag", pass: "□ Mountain Pass" };
+    const cats = placed.map(function (it) { return it.cat; });
+    const legendHTML = Object.keys(SYMBOLS).filter(function (k) { return cats.includes(k); }).map(function (k) { return "<span>" + SYMBOLS[k] + "</span>"; })
+      .concat(cats.some(function (c) { return !SYMBOLS[c]; }) ? ["<span>● Lake / Park / Dam / Airport</span>"] : []).join(" ");
+
     const keyRows = placed.map(function (it) {
       return '<tr><td style="font-weight:700;width:36px;">' + it.num + '</td><td>' + it.fullName + '</td><td style="color:#444;">' + it.cat.toUpperCase() + '</td><td>' + it.div + '</td></tr>';
     }).join("");
@@ -190,7 +203,7 @@
         '<div class="hdr"><div><h1>' + title + '</h1><div style="font-size:11.5px;">Mode: ' + (mode === "blank" ? "Blank Practice Sheet (Numbered)" : "Labelled Study Sheet") + ' · B&amp;W Print-Ready</div></div>' +
         '<div class="meta"><div><strong>UKPCS Test Mocks Atlas</strong></div><div>Date: ' + todayStr + '</div></div></div>' +
         '<div class="map-frame"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto">' + pathsSVG + markersSVG + '</svg></div>' +
-        '<div class="legend"><strong>Symbol Key (B&amp;W):</strong> <span>● District HQ</span> <span>▲ Himalayan Peak</span> <span>◇ Panch Prayag</span> <span>□ Mountain Pass</span></div>' +
+        '<div class="legend"><strong>Symbol Key (B&amp;W):</strong> ' + legendHTML + '</div>' +
         '<div class="foot"><span>Sources: Survey of India, NMCG, UK State Profile, OpenStreetMap contributors (ODbL). Non-official study sheet.</span><span>© UKPCS Test Mocks</span></div>' +
         (includeKey ? ('<div class="page-break"><h2>Answer Key — ' + title + '</h2><table><thead><tr><th>#</th><th>Name</th><th>Category</th><th>Division / District</th></tr></thead><tbody>' + keyRows + '</tbody></table></div>') : '') +
       '</div></body></html>'
