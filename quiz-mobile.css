@@ -1,0 +1,42 @@
+/* Phone and tablet fixes for map-quiz.html */
+
+/* 16px inputs stop iPhone zooming in on focus */
+@media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
+
+/* Upright phone and tablet: more room for the question */
+@media (max-width: 900px) and (orientation: portrait) {
+  .mq-left { flex: 1.3 1 0; }
+  .mq-footer { flex-wrap: wrap; gap: 6px; }
+  #mqStagedLabel { flex: 1 0 100%; }
+  .mq-footer > div { width: 100%; }
+  .mq-footer .mq-btn { flex: 1; }
+  .mq-match-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mq-drag, .mq-drop { font-size: 12px; padding: 8px; overflow-wrap: anywhere; }
+}
+@media (max-width: 600px) {
+  .mq-progress-track { display: none; }
+  .mq-prompt { font-size: 15.5px; }
+  .mq-left-body { padding: 10px; }
+}
+/* Tablet: two answers per row */
+@media (min-width: 600px) and (max-width: 900px) {
+  .mq-choices { grid-template-columns: 1fr 1fr; }
+}
+
+/* Phone turned sideways: question left, map right */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mq-shell { padding: 6px; gap: 6px; }
+  .mq-topbar { flex-wrap: nowrap; height: 50px; flex: 0 0 50px; padding: 0 8px; }
+  .mq-tabs-wrap { order: 0; flex: 1 1 0; }
+  .mq-back { display: none; }
+  .mq-logo-img { max-width: 80px; }
+  .mq-split { flex-direction: row; gap: 6px; }
+  .mq-left-body { padding: 8px 10px; gap: 7px; }
+  .mq-progress-track, .mq-palette { display: none; }
+  .mq-prompt { font-size: 15px; }
+  .mq-choices { grid-template-columns: 1fr 1fr; }
+  .mq-footer { flex-wrap: nowrap; padding: 6px 8px; }
+  #mqStagedLabel { display: none; }
+  .mq-footer > div { width: 100%; justify-content: flex-end; }
+  .mq-zoom { flex-direction: row; bottom: 8px; right: 8px; }
+}
