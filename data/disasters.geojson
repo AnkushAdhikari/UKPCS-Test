@@ -1,0 +1,161 @@
+{
+  "type": "FeatureCollection",
+  "name": "disasters",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Major Disasters & Seismic Vulnerability in Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dis-uttarkashi91",
+        "name_en": "Uttarkashi Earthquake (1991)",
+        "name_hi": "उत्तरकाशी भूकंप (1991)",
+        "district": "Uttarkashi",
+        "exam_note": "20 Oct 1991 earthquake (Mw 6.8) in Seismic Zone IV/V near MCT causing heavy loss of life.",
+        "source": "IMD / NDMA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1991,
+        "hazard": "Earthquake (Zone IV–V)",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.77,
+          30.78
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dis-malpa98",
+        "name_en": "Malpa Landslide (1998)",
+        "name_hi": "मालपा भूस्खलन (1998)",
+        "district": "Pithoragarh",
+        "exam_note": "18 Aug 1998 catastrophic rockfall on the Kailash Mansarovar route in Pithoragarh.",
+        "source": "USDMA / GSI",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1998,
+        "hazard": "Landslide",
+        "color": "#ea580c",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.65,
+          30.03
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dis-chamoli99",
+        "name_en": "Chamoli Earthquake (1999)",
+        "name_hi": "चमोली भूकंप (1999)",
+        "district": "Chamoli",
+        "exam_note": "29 Mar 1999 earthquake (Mw 6.8) in Seismic Zone V across Chamoli and Rudraprayag.",
+        "source": "IMD / NDMA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1999,
+        "hazard": "Earthquake (Zone V)",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.42,
+          30.41
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dis-kedarnath13",
+        "name_en": "Kedarnath Flash Floods (2013)",
+        "name_hi": "केदारनाथ आपदा (2013)",
+        "district": "Rudraprayag",
+        "exam_note": "16–17 June 2013 multi-day cloudburst & Chorabari Tal moraine breach causing devastating Mandakini/Alaknanda floods.",
+        "source": "NDMA / WIHG",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 2013,
+        "hazard": "Cloudburst / GLOF",
+        "color": "#b91c1c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.067,
+          30.735
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dis-raini21",
+        "name_en": "Raini / Rishiganga Avalanche (2021)",
+        "name_hi": "रैणी / ऋषिगंगा आपदा (2021)",
+        "district": "Chamoli",
+        "exam_note": "7 Feb 2021 rock-ice avalanche from Ronti Peak triggering flash flood in Rishiganga & Dhauliganga.",
+        "source": "GSI / WIHG",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 2021,
+        "hazard": "Rock-Ice Avalanche",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.7,
+          30.48
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dis-joshimath23",
+        "name_en": "Joshimath Land Subsidence (2023)",
+        "name_hi": "जोशीमठ भू-धंसाव (2023)",
+        "district": "Chamoli",
+        "exam_note": "Land subsidence in Joshimath town situated on ancient landslide debris near MCT.",
+        "source": "NDMA / ISRO / GSI",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 2023,
+        "hazard": "Land Subsidence",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.566,
+          30.556
+        ]
+      }
+    }
+  ]
+}

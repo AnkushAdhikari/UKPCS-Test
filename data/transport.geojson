@@ -1,0 +1,231 @@
+{
+  "type": "FeatureCollection",
+  "name": "transport",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Transport: Airports, Railheads & Major Corridors",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-ded",
+        "name_en": "Jolly Grant Airport (DED)",
+        "name_hi": "जॉली ग्रांट हवाई अड्डा",
+        "district": "Dehradun",
+        "exam_note": "Main commercial airport of Garhwal division between Dehradun and Rishikesh (Operating).",
+        "source": "AAI",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "mode": "Airport",
+        "status": "Operating",
+        "color": "#1d4ed8",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.1803,
+          30.1897
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-pgh",
+        "name_en": "Pantnagar Airport (PGH)",
+        "name_hi": "पंतनगर हवाई अड्डा",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Primary commercial airport of Kumaon division (Operating).",
+        "source": "AAI",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "mode": "Airport",
+        "status": "Operating",
+        "color": "#1d4ed8",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4742,
+          29.0322
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-nainisaini",
+        "name_en": "Naini Saini Airport (Pithoragarh)",
+        "name_hi": "नैनी सैनी हवाई अड्डा",
+        "district": "Pithoragarh",
+        "exam_note": "Regional airstrip serving eastern Kumaon under UDAN scheme (Operating/Regional).",
+        "source": "AAI / UK Civil Aviation",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "mode": "Airport",
+        "status": "Operating",
+        "color": "#2563eb",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.238,
+          29.593
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-kgm",
+        "name_en": "Kathgodam Railway Station (KGM)",
+        "name_hi": "काठगोदाम रेलवे स्टेशन",
+        "district": "Nainital",
+        "exam_note": "Historic broad-gauge rail terminus (opened 1884) serving as the gateway to Kumaon hills (Operating).",
+        "source": "Indian Railways (NER)",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "mode": "Railhead",
+        "status": "Operating",
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.546,
+          29.261
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-ddn-rail",
+        "name_en": "Dehradun Railway Station (DDN)",
+        "name_hi": "देहरादून रेलवे स्टेशन",
+        "district": "Dehradun",
+        "exam_note": "Major broad-gauge rail terminus (opened 1900) serving Garhwal (Operating).",
+        "source": "Indian Railways (NR)",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "mode": "Railhead",
+        "status": "Operating",
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.033,
+          30.314
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-rk-rail",
+        "name_en": "Rishikesh–Karnaprayag Rail Line (Under Construction)",
+        "name_hi": "ऋषिकेश–कर्णप्रयाग रेल लाइन (निर्माणाधीन)",
+        "district": "Chamoli",
+        "exam_note": "125 km broad-gauge mountain rail project (RVNL) connecting Yog Nagari Rishikesh to Karnaprayag via 17 tunnels (Under Construction).",
+        "source": "Indian Railways / RVNL",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "mode": "Rail",
+        "status": "Under Construction",
+        "dashed": true,
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            78.29,
+            30.1
+          ],
+          [
+            78.6,
+            30.15
+          ],
+          [
+            78.78,
+            30.22
+          ],
+          [
+            78.98,
+            30.29
+          ],
+          [
+            79.22,
+            30.26
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tr-nh7",
+        "name_en": "NH-7 Corridor (Rishikesh–Badrinath–Mana)",
+        "name_hi": "राष्ट्रीय राजमार्ग 7 (बद्रीनाथ मार्ग)",
+        "district": "Chamoli",
+        "exam_note": "Primary Char Dham / Garhwal mountain highway corridor (approx. alignment; Operating).",
+        "source": "NHAI / BRO",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "mode": "Highway",
+        "status": "Operating",
+        "approximate": true,
+        "color": "#475569",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            78.16,
+            29.95
+          ],
+          [
+            78.29,
+            30.1
+          ],
+          [
+            78.6,
+            30.15
+          ],
+          [
+            78.98,
+            30.29
+          ],
+          [
+            79.22,
+            30.26
+          ],
+          [
+            79.56,
+            30.55
+          ],
+          [
+            79.49,
+            30.74
+          ]
+        ]
+      }
+    }
+  ]
+}

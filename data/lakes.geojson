@@ -1,0 +1,224 @@
+{
+  "type": "FeatureCollection",
+  "name": "lakes",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Lakes and Tals",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-naini",
+        "name_en": "Naini Lake",
+        "name_hi": "नैनी झील",
+        "district": "Nainital",
+        "exam_note": "Crescent/kidney-shaped tectonic freshwater lake surrounded by 7 hills (Sapta-Shring).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Tectonic",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4589,
+          29.3864
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-bhimtal",
+        "name_en": "Bhimtal Lake",
+        "name_hi": "भीमताल झील",
+        "district": "Nainital",
+        "exam_note": "Largest lake in the Kumaon lake belt, distinguished by a central island.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Tectonic",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.55,
+          29.3417
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-sattal",
+        "name_en": "Sattal",
+        "name_hi": "सातताल",
+        "district": "Nainital",
+        "exam_note": "Cluster of seven interconnected freshwater lakes in oak-pine forest near Bhimtal.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Tectonic cluster",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.5317,
+          29.3483
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-naukuchiatal",
+        "name_en": "Naukuchiatal",
+        "name_hi": "नौकुचियाताल",
+        "district": "Nainital",
+        "exam_note": "Nine-cornered lake; deepest lake in the Nainital lake region.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Tectonic (deepest in Kumaon)",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.5833,
+          29.3219
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-roopkund",
+        "name_en": "Roopkund (Mystery Lake)",
+        "name_hi": "रूपकुंड",
+        "district": "Chamoli",
+        "exam_note": "High-altitude glacial lake (~5,029 m) in Chamoli known for ancient skeletal remains.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Glacial",
+        "color": "#0ea5e9",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.7317,
+          30.2625
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-deoria",
+        "name_en": "Deoria Tal",
+        "name_hi": "देवरिया ताल",
+        "district": "Rudraprayag",
+        "exam_note": "Emerald forest lake (~2,438 m) near Ukhimath reflecting Chaukhamba peaks.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "High-altitude freshwater",
+        "color": "#0ea5e9",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.128,
+          30.522
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-hemkund",
+        "name_en": "Hemkund Sahib (Lokpal)",
+        "name_hi": "हेमकुंड साहिब",
+        "district": "Chamoli",
+        "exam_note": "High-altitude glacial lake (~4,329 m) surrounded by seven snow peaks; major Sikh pilgrimage site.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Glacial",
+        "color": "#0ea5e9",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.614,
+          30.699
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-dodital",
+        "name_en": "Dodital",
+        "name_hi": "डोडीताल",
+        "district": "Uttarkashi",
+        "exam_note": "Freshwater lake (~3,024 m) in Uttarkashi famous for Himalayan golden trout (Assi Ganga origin).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Freshwater",
+        "color": "#0ea5e9",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.526,
+          30.896
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "lk-sahastra",
+        "name_en": "Sahastra Tal",
+        "name_hi": "सहस्त्र ताल",
+        "district": "Tehri Garhwal",
+        "exam_note": "Cluster of high-altitude glacial lakes (~4,572 m) on the Tehri–Uttarkashi border (largest group in Garhwal).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "lake_type": "Glacial cluster",
+        "color": "#0ea5e9",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.81,
+          30.76
+        ]
+      }
+    }
+  ]
+}

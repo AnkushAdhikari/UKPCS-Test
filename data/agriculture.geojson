@@ -1,0 +1,132 @@
+{
+  "type": "FeatureCollection",
+  "name": "agriculture",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Main Crops & Horticulture Belts of Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ag-terai",
+        "name_en": "Terai Food Bowl (Rice, Wheat, Sugarcane)",
+        "name_hi": "तराई धान-गेहूं-गन्ना क्षेत्र",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Udham Singh Nagar & Haridwar produce the bulk of Uttarakhand's rice, wheat, and sugarcane.",
+        "source": "UK Agriculture Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "crops": "Paddy, Wheat, Sugarcane",
+        "color": "#16a34a",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4,
+          28.98
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ag-basmati",
+        "name_en": "Dehradun Basmati & Litchi Belt",
+        "name_hi": "देहरादून बासमती एवं लीची",
+        "district": "Dehradun",
+        "exam_note": "Doon Valley is renowned for GI-recognized aromatic Basmati rice and litchi orchards.",
+        "source": "UK Horticulture / IP India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "crops": "Basmati Rice, Litchi",
+        "color": "#16a34a",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.06,
+          30.33
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ag-apple-harsil",
+        "name_en": "Harsil & Ramgarh Apple / Temperate Fruit Belt",
+        "name_hi": "हर्षिल व रामगढ़ सेब क्षेत्र",
+        "district": "Uttarkashi",
+        "exam_note": "Uttarkashi (Harsil), Nainital (Ramgarh/Mukteshwar), and Chamoli anchor temperate apple, peach, and plum horticulture.",
+        "source": "UK Horticulture Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "crops": "Apple, Walnut, Rajma",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.75,
+          31.04
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ag-tea",
+        "name_en": "Kumaon Tea Belt (Kausani / Berinag)",
+        "name_hi": "कौसानी-बेरीनाग चाय क्षेत्र",
+        "district": "Bageshwar",
+        "exam_note": "Historic Himalayan orthodox tea estates at Kausani (Bageshwar) and Berinag (Pithoragarh).",
+        "source": "Uttarakhand Tea Development Board",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "crops": "Orthodox Himalayan Tea",
+        "color": "#059669",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.6,
+          29.84
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ag-millets",
+        "name_en": "Hill Millets (Mandua / Jhangora) & Munsyari Rajma",
+        "name_hi": "मडुवा-झंगोरा व मुनस्यारी राजमा",
+        "district": "Almora",
+        "exam_note": "Rain-fed mid-hills grow nutritious millets (Mandua/Ragi, Jhangora) and GI-tagged Munsyari Rajma.",
+        "source": "UK Agriculture Dept. / IP India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "crops": "Mandua, Jhangora, Rajma",
+        "color": "#ca8a04",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.66,
+          29.6
+        ]
+      }
+    }
+  ]
+}

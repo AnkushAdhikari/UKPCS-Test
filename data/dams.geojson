@@ -1,0 +1,267 @@
+{
+  "type": "FeatureCollection",
+  "name": "dams",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Dams and Hydropower Projects",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-tehri",
+        "name_en": "Tehri Dam",
+        "name_hi": "टिहरी बांध",
+        "district": "Tehri Garhwal",
+        "exam_note": "Tallest dam in India (260.5 m) at Bhagirathi–Bhilangna confluence; 2,400 MW complex (Operating).",
+        "source": "THDC India / CWC",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Bhagirathi + Bhilangna",
+        "capacity_mw": "2,400 MW complex",
+        "status": "Operating",
+        "color": "#4338ca",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.4806,
+          30.3778
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-koteshwar",
+        "name_en": "Koteshwar Dam",
+        "name_hi": "कोटेश्वर बांध",
+        "district": "Tehri Garhwal",
+        "exam_note": "400 MW gravity dam (97.5 m) downstream of Tehri Dam on Bhagirathi (Operating).",
+        "source": "THDC India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Bhagirathi",
+        "capacity_mw": "400 MW",
+        "status": "Operating",
+        "color": "#4338ca",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.498,
+          30.26
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-maneri",
+        "name_en": "Maneri Bhali (I & II)",
+        "name_hi": "मनेरी भाली परियोजना",
+        "district": "Uttarkashi",
+        "exam_note": "Run-of-the-river hydro projects on Bhagirathi (90 MW + 304 MW, Operating).",
+        "source": "UJVNL",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Bhagirathi",
+        "capacity_mw": "394 MW",
+        "status": "Operating",
+        "color": "#4338ca",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.53,
+          30.74
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-vishnuprayag",
+        "name_en": "Vishnuprayag HEP",
+        "name_hi": "विष्णुप्रयाग जलविद्युत",
+        "district": "Chamoli",
+        "exam_note": "400 MW run-of-the-river project on Alaknanda River (Operating).",
+        "source": "CEA / UJVNL",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Alaknanda",
+        "capacity_mw": "400 MW",
+        "status": "Operating",
+        "color": "#4338ca",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.57,
+          30.56
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-dhauliganga",
+        "name_en": "Dhauliganga Dam (NHPC)",
+        "name_hi": "धौलीगंगा बांध",
+        "district": "Pithoragarh",
+        "exam_note": "280 MW project on East Dhauliganga in Pithoragarh (Operating).",
+        "source": "NHPC",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Dhauliganga (East)",
+        "capacity_mw": "280 MW",
+        "status": "Operating",
+        "color": "#4338ca",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.57,
+          29.98
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-tapovan",
+        "name_en": "Tapovan Vishnugad HEP",
+        "name_hi": "तपोवन विष्णुगाड",
+        "district": "Chamoli",
+        "exam_note": "520 MW NTPC project on Dhauliganga; severely damaged in 2021 Raini disaster (Under Construction).",
+        "source": "NTPC / CEA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Dhauliganga (West)",
+        "capacity_mw": "520 MW",
+        "status": "Under Construction",
+        "color": "#d97706",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.63,
+          30.49
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-lakhwar",
+        "name_en": "Lakhwar Multipurpose Project",
+        "name_hi": "लखवाड़ बांध परियोजना",
+        "district": "Dehradun",
+        "exam_note": "300 MW multipurpose dam on Yamuna River across Dehradun/Tehri (Under Construction).",
+        "source": "UJVNL / CWC",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Yamuna",
+        "capacity_mw": "300 MW",
+        "status": "Under Construction",
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.95,
+          30.52
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-jamrani",
+        "name_en": "Jamrani Dam Project",
+        "name_hi": "जमरानी बांध परियोजना",
+        "district": "Nainital",
+        "exam_note": "Multipurpose dam on Gaula River near Kathgodam/Haldwani (Under Construction under PMKSY).",
+        "source": "CWC / UK Irrigation",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Gaula",
+        "capacity_mw": "14 MW + Irrigation/Drinking",
+        "status": "Under Construction",
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.6,
+          29.27
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-pancheshwar",
+        "name_en": "Pancheshwar Multipurpose Project",
+        "name_hi": "पंचेश्वर बांध (प्रस्तावित)",
+        "district": "Champawat",
+        "exam_note": "Proposed Indo-Nepal mega dam (~5,040 MW) on Mahakali (Kali) River (Proposed).",
+        "source": "MoJS / MEA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Kali (Mahakali)",
+        "capacity_mw": "~5,040 MW",
+        "status": "Proposed",
+        "color": "#64748b",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.24,
+          29.44
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dm-loharinag",
+        "name_en": "Loharinag Pala HEP",
+        "name_hi": "लोहारीनाग पाला (रद्द)",
+        "district": "Uttarkashi",
+        "exam_note": "600 MW NTPC project on Bhagirathi cancelled in 2010 to keep upper Bhagirathi free-flowing (Cancelled).",
+        "source": "MoEFCC / CEA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river": "Bhagirathi",
+        "capacity_mw": "600 MW",
+        "status": "Cancelled",
+        "color": "#dc2626",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.698,
+          30.968
+        ]
+      }
+    }
+  ]
+}

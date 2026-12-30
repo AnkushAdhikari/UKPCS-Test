@@ -1,0 +1,155 @@
+{
+  "type": "FeatureCollection",
+  "name": "fairs",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Major Fairs & Festivals of Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fr-kumbh",
+        "name_en": "Haridwar Kumbh Mela",
+        "name_hi": "हरिद्वार कुंभ मेला",
+        "district": "Haridwar",
+        "exam_note": "World's largest religious gathering held every 12 years (Ardh Kumbh every 6 years) along the Ganga.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "season": "Every 12 years (Jan–Apr)",
+        "color": "#db2777",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.17,
+          29.956
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fr-rajjat",
+        "name_en": "Nanda Devi Raj Jat Yatra",
+        "name_hi": "नंदा देवी राज जात यात्रा",
+        "district": "Chamoli",
+        "exam_note": "280 km sacred 12-year pilgrimage from Nauti (Karnaprayag) to Homkund/Roopkund.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "season": "Every 12 years (Aug–Sep)",
+        "color": "#db2777",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.23,
+          30.22
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fr-uttarayani",
+        "name_en": "Uttarayani Mela (Bageshwar)",
+        "name_hi": "उत्तरायणी मेला (बागेश्वर)",
+        "district": "Bageshwar",
+        "exam_note": "Major Makar Sankranti trade & cultural fair on Saryu–Gomti bank; site of 1921 Coolie-Begar pledge.",
+        "source": "District Profile Bageshwar",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "season": "Mid-January (Makar Sankranti)",
+        "color": "#db2777",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.77,
+          29.85
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fr-jauljibi",
+        "name_en": "Jauljibi Mela",
+        "name_hi": "जौलजीबी मेला",
+        "district": "Pithoragarh",
+        "exam_note": "Historic Indo-Nepal border trade fair started in 1914 at Kali–Gori Ganga confluence.",
+        "source": "District Profile Pithoragarh",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "season": "November (14 Nov)",
+        "color": "#db2777",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.38,
+          29.75
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fr-bagwal",
+        "name_en": "Devi Dhura Bagwal Mela",
+        "name_hi": "देवीधुरा बग्वाल मेला",
+        "district": "Champawat",
+        "exam_note": "Famous Raksha Bandhan fair at Barahi Devi temple (traditional stone-pelting now played with fruits/flowers).",
+        "source": "District Profile Champawat",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "season": "August (Raksha Bandhan)",
+        "color": "#db2777",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.86,
+          29.41
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "fr-gauchar",
+        "name_en": "Gauchar Mela",
+        "name_hi": "गौचर मेला",
+        "district": "Chamoli",
+        "exam_note": "Major industrial & cultural trade fair started in 1943 by Deputy Commissioner Burneddy.",
+        "source": "District Profile Chamoli",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "season": "November (14–20 Nov)",
+        "color": "#ec4899",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.15,
+          30.29
+        ]
+      }
+    }
+  ]
+}

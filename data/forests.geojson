@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "name": "forests",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Forests (ISFR Highlights & Altitudinal Zones)",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "for-pauri",
+        "name_en": "Pauri Garhwal — Highest Forest Area",
+        "name_hi": "पौड़ी गढ़वाल (सर्वाधिक वन क्षेत्र)",
+        "district": "Pauri Garhwal",
+        "exam_note": "Consistently records the largest forest cover area among Uttarakhand districts (ISFR); Sal in foothills, Chir Pine & Oak in mid-hills.",
+        "source": "Forest Survey of India (ISFR)",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "forest_type": "Sal, Chir Pine, Banj Oak",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.78,
+          30.15
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "for-nainital",
+        "name_en": "Nainital — Highest Forest %",
+        "name_hi": "नैनीताल (सर्वाधिक वन प्रतिशत)",
+        "district": "Nainital",
+        "exam_note": "Records the highest percentage of geographical area under forest cover in Uttarakhand (ISFR).",
+        "source": "Forest Survey of India (ISFR)",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "forest_type": "Moist Sal, Oak, Pine",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4542,
+          29.3919
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "for-usnagar",
+        "name_en": "Udham Singh Nagar — Lowest Forest Cover",
+        "name_hi": "उधम सिंह नगर (न्यूनतम वन क्षेत्र)",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Intensively cultivated Terai plain with the lowest forest cover area and percentage in Uttarakhand (ISFR).",
+        "source": "Forest Survey of India (ISFR)",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "forest_type": "Terai Agro-forest / Sal patches",
+        "color": "#65a30d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4,
+          28.98
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "for-uttarkashi",
+        "name_en": "Uttarkashi — Conifer & Alpine Forests",
+        "name_hi": "उत्तरकाशी (देवदार व अल्पाइन वन)",
+        "district": "Uttarkashi",
+        "exam_note": "Extensive Deodar, Blue Pine, Fir, Spruce, and Birch-Rhododendron alpine belts.",
+        "source": "Forest Survey of India (ISFR)",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "forest_type": "Deodar, Fir, Spruce, Alpine",
+        "color": "#166534",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.45,
+          30.73
+        ]
+      }
+    }
+  ]
+}

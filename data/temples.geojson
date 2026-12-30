@@ -1,0 +1,270 @@
+{
+  "type": "FeatureCollection",
+  "name": "temples",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Temples & Pilgrimage Circuits",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-yamunotri",
+        "name_en": "Yamunotri Temple",
+        "name_hi": "यमुनोत्री मंदिर",
+        "district": "Uttarkashi",
+        "exam_note": "Westernmost Char Dham shrine dedicated to Goddess Yamuna on Bandarpunch flank.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Char Dham",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.46,
+          31.01
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-gangotri",
+        "name_en": "Gangotri Temple",
+        "name_hi": "गंगोत्री मंदिर",
+        "district": "Uttarkashi",
+        "exam_note": "Char Dham shrine on Bhagirathi bank; built by Gurkha commander Amar Singh Thapa.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Char Dham",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.94,
+          30.99
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-kedarnath",
+        "name_en": "Kedarnath Temple",
+        "name_hi": "केदारनाथ मंदिर",
+        "district": "Rudraprayag",
+        "exam_note": "Char Dham & 1st Panch Kedar (11th Jyotirlinga) in Mandakini valley.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Char Dham / Panch Kedar",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.067,
+          30.735
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-badrinath",
+        "name_en": "Badrinath Temple",
+        "name_hi": "बद्रीनाथ मंदिर",
+        "district": "Chamoli",
+        "exam_note": "Char Dham & 1st Panch Badri (Vishal Badri) on Alaknanda bank between Nar and Narayan peaks.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Char Dham / Panch Badri",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.491,
+          30.743
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-tungnath",
+        "name_en": "Tungnath (Highest Shiva Temple)",
+        "name_hi": "तुंगनाथ (पंच केदार)",
+        "district": "Rudraprayag",
+        "exam_note": "3rd Panch Kedar & highest Shiva temple in the world (~3,680 m).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Panch Kedar",
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.217,
+          30.489
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-madmaheshwar",
+        "name_en": "Madmaheshwar",
+        "name_hi": "मदमहेश्वर (पंच केदार)",
+        "district": "Rudraprayag",
+        "exam_note": "2nd Panch Kedar shrine in Rudraprayag (worship of Shiva's navel/mid-section).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Panch Kedar",
+        "color": "#d97706",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.22,
+          30.64
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-rudranath",
+        "name_en": "Rudranath",
+        "name_hi": "रुद्रनाथ (पंच केदार)",
+        "district": "Chamoli",
+        "exam_note": "4th Panch Kedar in Chamoli (worship of Shiva's face).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Panch Kedar",
+        "color": "#d97706",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.31,
+          30.52
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-kalpeshwar",
+        "name_en": "Kalpeshwar",
+        "name_hi": "कल्पेश्वर (पंच केदार)",
+        "district": "Chamoli",
+        "exam_note": "5th Panch Kedar in Urgam valley, Chamoli — the ONLY Panch Kedar open year-round.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Panch Kedar",
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.46,
+          30.54
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-jageshwar",
+        "name_en": "Jageshwar Dham",
+        "name_hi": "जागेश्वर धाम",
+        "district": "Almora",
+        "exam_note": "Cluster of 124+ ancient stone temples (7th–12th CE, Katyuri architecture) in deodar forest, Almora.",
+        "source": "ASI / Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Kumaon Heritage",
+        "color": "#b45309",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.85,
+          29.64
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-bagnath",
+        "name_en": "Bagnath Temple",
+        "name_hi": "बागनाथ मंदिर",
+        "district": "Bageshwar",
+        "exam_note": "Historic Shiva temple at the Saryu–Gomti confluence, renovated by Chand ruler Lakshmi Chand (1602).",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Kumaon Heritage",
+        "color": "#b45309",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.77,
+          29.85
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tm-purnagiri",
+        "name_en": "Maa Purnagiri Temple",
+        "name_hi": "माँ पूर्णागिरि मंदिर",
+        "district": "Champawat",
+        "exam_note": "Major Shakti Peeth perched above the Kali (Sharda) River near Tanakpur.",
+        "source": "Uttarakhand Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "circuit": "Kumaon Heritage",
+        "color": "#b45309",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.17,
+          29.15
+        ]
+      }
+    }
+  ]
+}

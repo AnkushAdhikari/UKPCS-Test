@@ -1,0 +1,217 @@
+{
+  "type": "FeatureCollection",
+  "name": "movements",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Historic Social, Forest & Statehood Movements of Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-coolie",
+        "name_en": "Coolie-Begar Abolition (1921)",
+        "name_hi": "कुली बेगार आंदोलन (1921)",
+        "district": "Bageshwar",
+        "exam_note": "14 Jan 1921 (Uttarayani Fair): Badri Datt Pandey, Hargovind Pant & Chiranjilal threw begar registers into Saryu River; Gandhi called it a \"bloodless revolution\".",
+        "source": "Uttarakhand History / District Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1921,
+        "leaders": "Badri Datt Pandey, Hargovind Pant, Chiranjilal",
+        "movement": "Coolie-Begar",
+        "color": "#be123c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.77,
+          29.85
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-dolapalki",
+        "name_en": "Dola-Palki Movement (1920s–30s)",
+        "name_hi": "डोला-पालकी आंदोलन (1920–30 का दशक)",
+        "district": "Pauri Garhwal",
+        "exam_note": "Social equality movement led by Jayanand Bharti (with Khushi Ram & Hari Prasad Tamta) securing Shilpkar brides & grooms the right to ride in palanquins.",
+        "source": "Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": "1920s–30s",
+        "leaders": "Jayanand Bharti, Khushi Ram, Hari Prasad Tamta",
+        "movement": "Dola-Palki",
+        "color": "#9333ea",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.78,
+          30.15
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-tilari",
+        "name_en": "Tilari / Rawain Kand (1930)",
+        "name_hi": "तिलाड़ी / रवाईं कांड (1930)",
+        "district": "Uttarkashi",
+        "exam_note": "30 May 1930: Tehri State forces fired on peasants protesting forest restrictions on Yamuna bank (called \"Jallianwala Bagh of Uttarakhand\").",
+        "source": "Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1930,
+        "leaders": "Local Rawain Forest Protestors",
+        "movement": "Forest Rights",
+        "color": "#b91c1c",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.15,
+          30.8
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-tehri-praja",
+        "name_en": "Tehri Rajya Praja Mandal (1939)",
+        "name_hi": "टिहरी राज्य प्रजामंडल (1939)",
+        "district": "Tehri Garhwal",
+        "exam_note": "Founded 23 Jan 1939 in Dehradun by Sridev Suman (martyred after 84-day hunger strike on 25 July 1944) for democratic rule in Tehri State.",
+        "source": "Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1939,
+        "leaders": "Sridev Suman, Nagendra Saklani",
+        "movement": "Anti-Princely",
+        "color": "#b91c1c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.48,
+          30.38
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-chipko-mandal",
+        "name_en": "Chipko Movement — Mandal (1973)",
+        "name_hi": "चिपको आंदोलन — मंडल (1973)",
+        "district": "Chamoli",
+        "exam_note": "April 1973: First tree-hugging protest organized by Dasholi Gram Swarajya Sangh (Chandi Prasad Bhatt) in Mandal village.",
+        "source": "FAO / Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1973,
+        "leaders": "Chandi Prasad Bhatt (DGSS)",
+        "movement": "Chipko",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.28,
+          30.46
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-chipko-reni",
+        "name_en": "Chipko Movement — Reni (1974)",
+        "name_hi": "चिपको आंदोलन — रैणी (1974)",
+        "district": "Chamoli",
+        "exam_note": "26 March 1974: Gaura Devi and 27 village women hugged trees in Reni forest to stop commercial felling; led to 15-year Himalayan green-felling ban (1980).",
+        "source": "FAO / Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1974,
+        "leaders": "Gaura Devi, Chandi Prasad Bhatt, Sunderlal Bahuguna",
+        "movement": "Chipko",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.7,
+          30.49
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-khatima",
+        "name_en": "Khatima Firing — Statehood Movement (1994)",
+        "name_hi": "खटीमा गोलीकांड (1 सितंबर 1994)",
+        "district": "Udham Singh Nagar",
+        "exam_note": "1 Sep 1994: Police firing on peaceful Uttarakhand statehood demonstrators in Khatima.",
+        "source": "Uttarakhand Statehood History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1994,
+        "leaders": "Uttarakhand Statehood Activists",
+        "movement": "Statehood",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.97,
+          28.92
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "mv-mussoorie",
+        "name_en": "Mussoorie Firing — Statehood Movement (1994)",
+        "name_hi": "मसूरी गोलीकांड (2 सितंबर 1994)",
+        "district": "Dehradun",
+        "exam_note": "2 Sep 1994: Police firing at Jhula Ghar, Mussoorie during protests following Khatima.",
+        "source": "Uttarakhand Statehood History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "year": 1994,
+        "leaders": "Uttarakhand Statehood Activists",
+        "movement": "Statehood",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.07,
+          30.46
+        ]
+      }
+    }
+  ]
+}

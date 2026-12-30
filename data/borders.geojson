@@ -1,0 +1,191 @@
+{
+  "type": "FeatureCollection",
+  "name": "borders",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand International & Interstate Borders",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bd-china",
+        "name_en": "India–Tibet (China) International Border",
+        "name_hi": "भारत–तिब्बत (चीन) अंतर्राष्ट्रीय सीमा",
+        "district": "Chamoli",
+        "exam_note": "3 Uttarakhand districts border Tibet (China): Uttarkashi, Chamoli, and Pithoragarh (~350 km).",
+        "source": "Survey of India / MHA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "border_type": "International",
+        "districts_touching": "Uttarkashi, Chamoli, Pithoragarh",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            78.15,
+            31.46
+          ],
+          [
+            78.8,
+            31.43
+          ],
+          [
+            79.48,
+            31.02
+          ],
+          [
+            80.22,
+            30.65
+          ],
+          [
+            81.03,
+            30.23
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bd-nepal",
+        "name_en": "India–Nepal International Border (Kali River)",
+        "name_hi": "भारत–नेपाल अंतर्राष्ट्रीय सीमा (काली नदी)",
+        "district": "Pithoragarh",
+        "exam_note": "3 Uttarakhand districts border Nepal: Pithoragarh, Champawat, and Udham Singh Nagar (~275 km). Pithoragarh borders BOTH China & Nepal.",
+        "source": "Survey of India / MHA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "border_type": "International",
+        "districts_touching": "Pithoragarh, Champawat, Udham Singh Nagar",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            81.03,
+            30.23
+          ],
+          [
+            80.65,
+            29.95
+          ],
+          [
+            80.38,
+            29.75
+          ],
+          [
+            80.24,
+            29.44
+          ],
+          [
+            80.12,
+            29.05
+          ],
+          [
+            79.98,
+            28.88
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bd-hp",
+        "name_en": "Uttarakhand–Himachal Pradesh Border",
+        "name_hi": "उत्तराखंड–हिमाचल प्रदेश सीमा",
+        "district": "Dehradun",
+        "exam_note": "2 Uttarakhand districts touch Himachal Pradesh: Uttarkashi and Dehradun (along Tons/Yamuna).",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "border_type": "Interstate",
+        "districts_touching": "Uttarkashi, Dehradun",
+        "color": "#4f46e5",
+        "dashed": true,
+        "is_major": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            78.15,
+            31.46
+          ],
+          [
+            77.82,
+            31.05
+          ],
+          [
+            77.72,
+            30.65
+          ],
+          [
+            77.58,
+            30.32
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bd-up",
+        "name_en": "Uttarakhand–Uttar Pradesh Border",
+        "name_hi": "उत्तराखंड–उत्तर प्रदेश सीमा",
+        "district": "Haridwar",
+        "exam_note": "5 Uttarakhand districts touch Uttar Pradesh: Dehradun, Haridwar, Pauri Garhwal, Nainital, and Udham Singh Nagar.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "border_type": "Interstate",
+        "districts_touching": "Dehradun, Haridwar, Pauri Garhwal, Nainital, Udham Singh Nagar",
+        "color": "#0f766e",
+        "dashed": true,
+        "is_major": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.58,
+            30.32
+          ],
+          [
+            77.78,
+            29.95
+          ],
+          [
+            78.18,
+            29.75
+          ],
+          [
+            78.75,
+            29.22
+          ],
+          [
+            79.45,
+            28.85
+          ],
+          [
+            79.98,
+            28.88
+          ]
+        ]
+      }
+    }
+  ]
+}

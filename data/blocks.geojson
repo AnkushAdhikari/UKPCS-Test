@@ -1,0 +1,86 @@
+{
+  "type": "FeatureCollection",
+  "name": "blocks",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Development Blocks (95 Blocks — District Summaries)",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "blk-pauri",
+        "name_en": "Pauri Garhwal (15 Blocks — Highest)",
+        "name_hi": "पौड़ी गढ़वाल (15 विकासखंड — सर्वाधिक)",
+        "district": "Pauri Garhwal",
+        "exam_note": "Pauri Garhwal has the highest number of development blocks (15) among all 13 districts (out of 95 state blocks).",
+        "source": "UK Rural Development Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "block_count": 15,
+        "color": "#0d9488",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.78,
+          30.15
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "blk-almora",
+        "name_en": "Almora (11 Blocks)",
+        "name_hi": "अल्मोड़ा (11 विकासखंड)",
+        "district": "Almora",
+        "exam_note": "Second-highest block count in Uttarakhand (11 development blocks).",
+        "source": "UK Rural Development Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "block_count": 11,
+        "color": "#0d9488",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.66,
+          29.6
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "blk-rudraprayag",
+        "name_en": "Rudraprayag & Bageshwar (3 Blocks each — Lowest)",
+        "name_hi": "रुद्रप्रयाग व बागेश्वर (3-3 विकासखंड — न्यूनतम)",
+        "district": "Rudraprayag",
+        "exam_note": "Rudraprayag (Augustmuni, Jakholi, Ukhimath) and Bageshwar (Bageshwar, Garur, Kapkot) have the fewest blocks (3 each).",
+        "source": "UK Rural Development Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "block_count": 3,
+        "color": "#0d9488",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.98,
+          30.29
+        ]
+      }
+    }
+  ]
+}

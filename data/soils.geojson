@@ -1,0 +1,198 @@
+{
+  "type": "FeatureCollection",
+  "name": "soils",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Major Soil Zones of Uttarakhand (Approximate)",
+    "updated": "2026-12-29",
+    "crs": "WGS84",
+    "approximate_notice": "Schematic soil polygons; needs NBSS&LUP district shapefile."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "soil-terai",
+        "name_en": "Terai Alluvial Soil (Approx.)",
+        "name_hi": "तराई जलोढ़ मृदा (अनुमानित)",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Rich in humus and moisture; supports paddy, wheat, sugarcane, and mentha in US Nagar & Haridwar.",
+        "source": "NBSS&LUP (Schematic)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "crops": "Rice, Wheat, Sugarcane",
+        "color": "#84cc16",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.75,
+              29.95
+            ],
+            [
+              78.35,
+              29.65
+            ],
+            [
+              79.2,
+              29.22
+            ],
+            [
+              80.08,
+              28.88
+            ],
+            [
+              79.95,
+              28.75
+            ],
+            [
+              79.2,
+              28.9
+            ],
+            [
+              78.3,
+              29.4
+            ],
+            [
+              77.75,
+              29.75
+            ],
+            [
+              77.75,
+              29.95
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "soil-brown",
+        "name_en": "Mountain Brown Forest Soil (Approx.)",
+        "name_hi": "पर्वतीय भूरी वन मृदा (अनुमानित)",
+        "district": "Nainital",
+        "exam_note": "Loamy, slightly acidic mid-hill soil supporting temperate fruits (apple, peach, plum), tea, and millets (mandua, jhangora).",
+        "source": "NBSS&LUP (Schematic)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "crops": "Apple, Tea, Mandua, Rajma",
+        "color": "#b45309",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.7,
+              30.68
+            ],
+            [
+              78.8,
+              30.4
+            ],
+            [
+              79.8,
+              29.98
+            ],
+            [
+              80.35,
+              29.55
+            ],
+            [
+              80.15,
+              29.05
+            ],
+            [
+              79.2,
+              29.22
+            ],
+            [
+              78.35,
+              29.65
+            ],
+            [
+              77.75,
+              29.95
+            ],
+            [
+              77.7,
+              30.68
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "soil-alpine",
+        "name_en": "Sub-Alpine & Glacial Mountain Soil (Approx.)",
+        "name_hi": "उप-अल्पाइन एवं हिमानी मृदा (अनुमानित)",
+        "district": "Chamoli",
+        "exam_note": "Shallow, stony, acidic high-altitude soil supporting bugyal pastures, medicinal herbs, and buckwheat.",
+        "source": "NBSS&LUP (Schematic)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "crops": "Pastures, Buckwheat, Herbs",
+        "color": "#64748b",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              78.0,
+              31.35
+            ],
+            [
+              79.3,
+              31.05
+            ],
+            [
+              80.6,
+              30.42
+            ],
+            [
+              80.9,
+              30.12
+            ],
+            [
+              80.35,
+              29.55
+            ],
+            [
+              79.8,
+              29.98
+            ],
+            [
+              78.8,
+              30.4
+            ],
+            [
+              77.7,
+              30.68
+            ],
+            [
+              78.0,
+              31.35
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

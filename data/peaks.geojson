@@ -1,0 +1,201 @@
+{
+  "type": "FeatureCollection",
+  "name": "peaks",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Major Himalayan Peaks of Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-nandadevi",
+        "name_en": "Nanda Devi",
+        "name_hi": "नंदा देवी",
+        "district": "Chamoli",
+        "exam_note": "Highest peak entirely within Uttarakhand (7,817 m); core of Nanda Devi Biosphere Reserve.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 7817,
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.9708,
+          30.3758
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-kamet",
+        "name_en": "Kamet",
+        "name_hi": "कामेट",
+        "district": "Chamoli",
+        "exam_note": "Second-highest peak in Uttarakhand (7,756 m), in the Zanskar Range near Tibet border.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 7756,
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.5917,
+          30.92
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-chaukhamba",
+        "name_en": "Chaukhamba I",
+        "name_hi": "चौखंबा I",
+        "district": "Chamoli",
+        "exam_note": "Four-summit massif (7,138 m) in the Gangotri group overlooking Badrinath.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 7138,
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.2911,
+          30.7497
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-trisul",
+        "name_en": "Trisul I",
+        "name_hi": "त्रिशूल I",
+        "district": "Chamoli",
+        "exam_note": "Trident-shaped massif (7,120 m) on the Chamoli–Bageshwar rim of Nanda Devi Sanctuary.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 7120,
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.7769,
+          30.3128
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-panchchuli",
+        "name_en": "Panchchuli II",
+        "name_hi": "पंचाचूली II",
+        "district": "Pithoragarh",
+        "exam_note": "Five snow peaks in Pithoragarh (highest 6,903 m) between Gori Ganga and Darma valleys.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 6903,
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.4272,
+          30.2144
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-nandakot",
+        "name_en": "Nanda Kot",
+        "name_hi": "नंदा कोट",
+        "district": "Pithoragarh",
+        "exam_note": "Prominent Kumaon peak (6,861 m) on the Pithoragarh–Bageshwar boundary.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 6861,
+        "color": "#7c3aed",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0672,
+          30.2806
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-bandarpunch",
+        "name_en": "Bandarpunch",
+        "name_hi": "बंदरपूंछ",
+        "district": "Uttarkashi",
+        "exam_note": "Glaciated massif (6,316 m) in Sankri/Garhwal; feeds Yamuna and Tons basins.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 6316,
+        "color": "#7c3aed",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.554,
+          31.003
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pk-kedarnath",
+        "name_en": "Kedarnath Peak",
+        "name_hi": "केदारनाथ शिखर",
+        "district": "Rudraprayag",
+        "exam_note": "Prominent Gangotri-group peak (6,940 m) rising behind Kedarnath shrine.",
+        "source": "Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "height_m": 6940,
+        "color": "#7c3aed",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.069,
+          30.795
+        ]
+      }
+    }
+  ]
+}

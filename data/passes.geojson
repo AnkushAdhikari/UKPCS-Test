@@ -1,0 +1,201 @@
+{
+  "type": "FeatureCollection",
+  "name": "passes",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Major Mountain Passes of Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-lipulekh",
+        "name_en": "Lipulekh Pass",
+        "name_hi": "लिपुलेख दर्रा",
+        "district": "Pithoragarh",
+        "exam_note": "Strategic tri-junction pass connecting Pithoragarh (Kumaon) with Tibet (China); Kailash Mansarovar route.",
+        "source": "Survey of India / MEA",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Pithoragarh (India) ↔ Taklakot (Tibet)",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          81.0286,
+          30.2328
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-mana",
+        "name_en": "Mana Pass (Dungri La)",
+        "name_hi": "माणा दर्रा",
+        "district": "Chamoli",
+        "exam_note": "High motorable Himalayan pass (~5,632 m) north of Badrinath connecting Chamoli with Tibet.",
+        "source": "BRO / District Profile Chamoli",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Chamoli ↔ Tibet (China)",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4167,
+          31.0667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-niti",
+        "name_en": "Niti Pass",
+        "name_hi": "नीति दर्रा",
+        "district": "Chamoli",
+        "exam_note": "Historic Indo-Tibetan trade pass in Chamoli along the Dhauliganga valley.",
+        "source": "Uttarakhand Geography Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Chamoli (Dhauliganga) ↔ Tibet (China)",
+        "color": "#ea580c",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.8667,
+          30.9667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-kungri",
+        "name_en": "Kungri-Bingri Pass",
+        "name_hi": "कुंगरी-बिंगरी दर्रा",
+        "district": "Chamoli",
+        "exam_note": "High Himalayan pass connecting Chamoli / Johar sector to Tibet.",
+        "source": "Uttarakhand Geography Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Chamoli / Pithoragarh ↔ Tibet",
+        "color": "#ea580c",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22,
+          30.65
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-darma",
+        "name_en": "Darma Pass (Darma–Lassar)",
+        "name_hi": "दारमा दर्रा",
+        "district": "Pithoragarh",
+        "exam_note": "High Himalayan pass in Pithoragarh connecting Darma valley with Tibet.",
+        "source": "District Profile Pithoragarh",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Pithoragarh (Darma Valley) ↔ Tibet",
+        "color": "#ea580c",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.58,
+          30.35
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-traills",
+        "name_en": "Traill's Pass",
+        "name_hi": "ट्रेल पास",
+        "district": "Bageshwar",
+        "exam_note": "High pass (~5,312 m) between Nanda Devi and Nanda Kot connecting Pindar valley (Bageshwar) to Milam (Pithoragarh); named after Commissioner G.W. Traill (1830).",
+        "source": "Survey of India / UK History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Bageshwar (Pindar) ↔ Pithoragarh (Milam)",
+        "color": "#f97316",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.03,
+          30.3
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-sinla",
+        "name_en": "Sinla Pass",
+        "name_hi": "सिनला दर्रा",
+        "district": "Pithoragarh",
+        "exam_note": "Inter-valley pass connecting Darma valley to Byans (Vyans) valley in Pithoragarh.",
+        "source": "District Profile Pithoragarh",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Darma Valley ↔ Byans Valley (Pithoragarh)",
+        "color": "#f97316",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.66,
+          30.25
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ps-thaga",
+        "name_en": "Thaga La",
+        "name_hi": "थागा ला",
+        "district": "Uttarkashi",
+        "exam_note": "High border pass in Uttarkashi connecting the Nelang/Jadh Ganga valley to Tibet.",
+        "source": "Uttarakhand Geography Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "connects": "Uttarkashi ↔ Tibet (China)",
+        "color": "#ea580c",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.15,
+          31.26
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,467 @@
+{
+  "type": "FeatureCollection",
+  "name": "protected_areas",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Protected Areas of Uttarakhand (6 NP, 7 WLS, 4 CR, 1 BR)",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-corbett",
+        "name_en": "Jim Corbett National Park",
+        "name_hi": "जिम कॉर्बेट राष्ट्रीय उद्यान",
+        "district": "Nainital",
+        "exam_note": "India's oldest National Park (est. 1936 as Hailey NP); Project Tiger launched 1973; Bengal Tiger & Asian Elephant.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "National Park",
+        "year": 1936,
+        "species": "Bengal Tiger, Asian Elephant",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.869,
+          29.538
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-nandadevi-np",
+        "name_en": "Nanda Devi National Park",
+        "name_hi": "नंदा देवी राष्ट्रीय उद्यान",
+        "district": "Chamoli",
+        "exam_note": "Est. 1982; UNESCO World Heritage Site; protects Snow Leopard, Himalayan Musk Deer, Bharal.",
+        "source": "UNESCO / UK Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "National Park",
+        "year": 1982,
+        "species": "Snow Leopard, Musk Deer, Bharal",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.88,
+          30.43
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-vof",
+        "name_en": "Valley of Flowers National Park",
+        "name_hi": "फूलों की घाटी राष्ट्रीय उद्यान",
+        "district": "Chamoli",
+        "exam_note": "Est. 1982; UNESCO World Heritage alpine flower meadow in Pushpawati valley.",
+        "source": "UNESCO / UK Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "National Park",
+        "year": 1982,
+        "species": "Endemic Alpine Flora, Snow Leopard",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.605,
+          30.728
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-rajaji",
+        "name_en": "Rajaji National Park",
+        "name_hi": "राजाजी राष्ट्रीय उद्यान",
+        "district": "Haridwar",
+        "exam_note": "Est. 1983 (merging Rajaji, Motichur & Chilla); Tiger Reserve; NW limit of Asian Elephant & Tiger in India.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "National Park",
+        "year": 1983,
+        "species": "Asian Elephant, Bengal Tiger",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.22,
+          30.05
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-gangotri",
+        "name_en": "Gangotri National Park",
+        "name_hi": "गंगोत्री राष्ट्रीय उद्यान",
+        "district": "Uttarkashi",
+        "exam_note": "Est. 1989; largest National Park in Uttarakhand (2,390 km²); encloses Gaumukh glacier.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "National Park",
+        "year": 1989,
+        "species": "Snow Leopard, Bharal, Himalayan Tahr",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.1549,
+          30.9426
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-govind-np",
+        "name_en": "Govind Pashu Vihar National Park",
+        "name_hi": "गोविंद पशु विहार राष्ट्रीय उद्यान",
+        "district": "Uttarkashi",
+        "exam_note": "NP est. 1990 (WLS 1955); key site for India's Snow Leopard Project in Tons basin.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "National Park",
+        "year": 1990,
+        "species": "Snow Leopard, Bearded Vulture",
+        "color": "#15803d",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.3387,
+          31.1425
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-govind-wls",
+        "name_en": "Govind Wildlife Sanctuary",
+        "name_hi": "गोविंद वन्यजीव अभयारण्य",
+        "district": "Uttarkashi",
+        "exam_note": "Oldest WLS in Uttarakhand (est. 1955); high-altitude conifer and alpine habitat.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 1955,
+        "species": "Snow Leopard, Musk Deer",
+        "color": "#059669",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.25,
+          31.1
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-kedarnath-wls",
+        "name_en": "Kedarnath Wildlife Sanctuary",
+        "name_hi": "केदारनाथ वन्यजीव अभयारण्य",
+        "district": "Rudraprayag",
+        "exam_note": "Largest WLS in Uttarakhand (est. 1972, 975 km²); famous as Kedarnath Musk Deer Sanctuary.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 1972,
+        "species": "Himalayan Musk Deer, Monal",
+        "color": "#059669",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.18,
+          30.58
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-askot-wls",
+        "name_en": "Askot Wildlife Sanctuary",
+        "name_hi": "अस्कोट वन्यजीव अभयारण्य",
+        "district": "Pithoragarh",
+        "exam_note": "Est. 1986 in Pithoragarh; renowned Musk Deer sanctuary (\"Green Paradise on Earth\").",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 1986,
+        "species": "Himalayan Musk Deer, Snow Leopard",
+        "color": "#059669",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.33,
+          29.76
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-sonanadi-wls",
+        "name_en": "Sonanadi Wildlife Sanctuary",
+        "name_hi": "सोनानदी वन्यजीव अभयारण्य",
+        "district": "Pauri Garhwal",
+        "exam_note": "Est. 1987; forms part of the Corbett Tiger Reserve buffer corridor.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 1987,
+        "species": "Asian Elephant, Bengal Tiger",
+        "color": "#059669",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.7,
+          29.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-binsar-wls",
+        "name_en": "Binsar Wildlife Sanctuary",
+        "name_hi": "बिनसर वन्यजीव अभयारण्य",
+        "district": "Almora",
+        "exam_note": "Est. 1988 in Almora; oak-rhododendron forest and former summer capital of Chand kings.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 1988,
+        "species": "Leopard, Barking Deer, 200+ Birds",
+        "color": "#059669",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.75,
+          29.7
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-mussoorie-wls",
+        "name_en": "Mussoorie (Benog) WLS",
+        "name_hi": "मसूरी (बिनोग) वन्यजीव अभयारण्य",
+        "district": "Dehradun",
+        "exam_note": "Smallest WLS in Uttarakhand (est. 1993, 10.82 km²); historic habitat of Mountain Quail.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 1993,
+        "species": "Mountain Quail (historic), Leopard",
+        "color": "#059669",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.01,
+          30.46
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-nandhaur-wls",
+        "name_en": "Nandhaur Wildlife Sanctuary",
+        "name_hi": "नंधौर वन्यजीव अभयारण्य",
+        "district": "Nainital",
+        "exam_note": "Newest WLS (est. 2012) spanning Nainital & Champawat; Terai Arc Landscape tiger-elephant corridor.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Wildlife Sanctuary",
+        "year": 2012,
+        "species": "Bengal Tiger, Asian Elephant",
+        "color": "#059669",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.74,
+          29.18
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-asan-cr",
+        "name_en": "Asan Conservation Reserve (Ramsar)",
+        "name_hi": "आसन संरक्षण आरक्षिति",
+        "district": "Dehradun",
+        "exam_note": "Est. 2005; Uttarakhand's FIRST Ramsar Wetland Site (2020) at Asan–Yamuna confluence.",
+        "source": "Uttarakhand Forest Dept. / Ramsar",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Conservation Reserve",
+        "year": 2005,
+        "species": "Migratory Waterfowl, Ruddy Shelduck",
+        "color": "#0d9488",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.67,
+          30.44
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-jhilmil-cr",
+        "name_en": "Jhilmil Jheel Conservation Reserve",
+        "name_hi": "झिलमिल झील संरक्षण आरक्षिति",
+        "district": "Haridwar",
+        "exam_note": "Est. 2005 in Haridwar; marshy swamp habitat for endangered Swamp Deer (Barasingha).",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Conservation Reserve",
+        "year": 2005,
+        "species": "Swamp Deer (Barasingha)",
+        "color": "#0d9488",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.19,
+          29.82
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-pawalgarh-cr",
+        "name_en": "Pawalgarh Conservation Reserve",
+        "name_hi": "पवलगढ़ संरक्षण आरक्षिति",
+        "district": "Nainital",
+        "exam_note": "Est. 2012 near Ramnagar/Corbett; renowned birding and tiger corridor.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Conservation Reserve",
+        "year": 2012,
+        "species": "Great Hornbill, Bengal Tiger",
+        "color": "#0d9488",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.23,
+          29.4
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-nainadevi-cr",
+        "name_en": "Naina Devi Himalayan Bird CR",
+        "name_hi": "नैना देवी हिमालयी पक्षी आरक्षिति",
+        "district": "Nainital",
+        "exam_note": "Est. 2015 in Nainital (111.9 km²); Pangot–Kilbury high-altitude avian sanctuary.",
+        "source": "Uttarakhand Forest Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Conservation Reserve",
+        "year": 2015,
+        "species": "Himalayan Pheasants, Koklass, Kalij",
+        "color": "#0d9488",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.42,
+          29.42
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "pa-nandadevi-br",
+        "name_en": "Nanda Devi Biosphere Reserve",
+        "name_hi": "नंदा देवी जैवमंडल आरक्षिति",
+        "district": "Chamoli",
+        "exam_note": "Est. 1988 (UNESCO MAB 2004); India's 2nd Biosphere Reserve; core = Nanda Devi NP + Valley of Flowers NP.",
+        "source": "UNESCO MAB / MoEFCC",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "category": "Biosphere Reserve",
+        "year": 1988,
+        "species": "Snow Leopard, Musk Deer, Alpine Flora",
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.75,
+          30.55
+        ]
+      }
+    }
+  ]
+}

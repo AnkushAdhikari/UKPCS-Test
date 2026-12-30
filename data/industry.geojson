@@ -1,0 +1,155 @@
+{
+  "type": "FeatureCollection",
+  "name": "industry",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Industrial Estates (SIIDCUL) & Major Industrial Hubs",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ind-pantnagar",
+        "name_en": "SIIDCUL IIE Pantnagar",
+        "name_hi": "सिडकुल पंतनगर",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Largest integrated industrial estate in Kumaon; major auto hub (Tata Motors, Bajaj, Ashok Leyland, Nestle).",
+        "source": "SIIDCUL Uttarakhand",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "sector": "Automobiles, FMCG, Electronics",
+        "color": "#4f46e5",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.41,
+          29.02
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ind-haridwar",
+        "name_en": "SIIDCUL IIE Haridwar & BHEL",
+        "name_hi": "सिडकुल हरिद्वार एवं भेल",
+        "district": "Haridwar",
+        "exam_note": "Major pharmaceutical, FMCG, and heavy electrical hub (BHEL Ranipur, Hero MotoCorp, ITC).",
+        "source": "SIIDCUL Uttarakhand",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "sector": "Heavy Electricals (BHEL), Pharma, Auto",
+        "color": "#4f46e5",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.08,
+          29.95
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ind-selaqui",
+        "name_en": "SIIDCUL Selaqui (Dehradun)",
+        "name_hi": "सिडकुल सेलाकुई",
+        "district": "Dehradun",
+        "exam_note": "Pharma, IT, precision instruments, and food processing industrial area in Dehradun.",
+        "source": "SIIDCUL Uttarakhand",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "sector": "Pharmaceuticals, IT, Food Processing",
+        "color": "#4f46e5",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.85,
+          30.36
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ind-sitarganj",
+        "name_en": "SIIDCUL Sitarganj",
+        "name_hi": "सिडकुल सितारगंज",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Major agro-processing, packaging, and manufacturing industrial estate in US Nagar.",
+        "source": "SIIDCUL Uttarakhand",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "sector": "Agro-processing, Manufacturing",
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.7,
+          28.93
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ind-kashipur",
+        "name_en": "Kashipur / Escorts Farm Industrial Hub",
+        "name_hi": "काशीपुर औद्योगिक क्षेत्र",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Paper, textiles, aroma park, and agro-industrial hub in western US Nagar.",
+        "source": "SIIDCUL Uttarakhand",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "sector": "Paper, Textiles, Aroma Park",
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.96,
+          29.21
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ind-lalkuan",
+        "name_en": "Century Pulp & Paper (Lalkuan)",
+        "name_hi": "सेंचुरी पेपर मिल (लालकुआं)",
+        "district": "Nainital",
+        "exam_note": "One of India's largest paper mills located at Lalkuan in Nainital district.",
+        "source": "UK Industries Dept.",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "sector": "Pulp & Paper",
+        "color": "#6366f1",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.52,
+          29.07
+        ]
+      }
+    }
+  ]
+}

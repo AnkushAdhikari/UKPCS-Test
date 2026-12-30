@@ -1,0 +1,157 @@
+{
+  "type": "FeatureCollection",
+  "name": "kingdoms",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Historical Kingdoms of Uttarakhand (Approximate Territories)",
+    "updated": "2026-12-29",
+    "crs": "WGS84",
+    "approximate_notice": "Historical kingdom boundaries are approximate for study reference."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kg-katyuri",
+        "name_en": "Katyuri Kingdom (c. 7th–11th CE, Approx.)",
+        "name_hi": "कत्यूरी राजवंश (लगभग 7वीं–11वीं सदी)",
+        "district": "Bageshwar",
+        "exam_note": "First major unified Himalayan dynasty; early capital at Kartikeyapura (Joshimath), later shifted to Baijnath (Katyur valley, Bageshwar). Boundaries approximate.",
+        "source": "Uttarakhand History (Approx.)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "period": "Katyuri (7th–11th CE)",
+        "capital": "Joshimath → Baijnath",
+        "approximate": true,
+        "color": "#ca8a04",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              78.4,
+              30.85
+            ],
+            [
+              79.9,
+              30.65
+            ],
+            [
+              80.4,
+              29.85
+            ],
+            [
+              79.8,
+              29.35
+            ],
+            [
+              78.8,
+              29.65
+            ],
+            [
+              78.4,
+              30.85
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kg-chand",
+        "name_en": "Chand Kingdom of Kumaon (c. 10th–1790 CE, Approx.)",
+        "name_hi": "चंद राजवंश — कुमाऊँ (1790 तक)",
+        "district": "Almora",
+        "exam_note": "Founded by Som Chand at Champawat; Raja Kalyan Chand shifted capital to Almora in 1568; ended with Gurkha conquest in 1790. Boundaries approximate.",
+        "source": "Uttarakhand History (Approx.)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "period": "Chand (10th–1790 CE)",
+        "capital": "Champawat → Almora (1568)",
+        "approximate": true,
+        "color": "#0d9488",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              79.1,
+              29.95
+            ],
+            [
+              80.4,
+              30.25
+            ],
+            [
+              80.2,
+              28.95
+            ],
+            [
+              79.2,
+              28.95
+            ],
+            [
+              79.1,
+              29.95
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "kg-parmar",
+        "name_en": "Parmar / Panwar Kingdom of Garhwal (888–1804 / Tehri 1815–1949, Approx.)",
+        "name_hi": "परमार / पंवार राजवंश — गढ़वाल",
+        "district": "Pauri Garhwal",
+        "exam_note": "Founded by Kanakpal (888 CE) at Chandpur Garh; unified 52 Garhs under Ajaypal; after 1815 Treaty of Sugauli, Sudarshan Shah ruled Tehri State until merger on 1 Aug 1949.",
+        "source": "Uttarakhand History (Approx.)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "period": "Parmar (888–1949 CE)",
+        "capital": "Chandpur → Srinagar → Tehri",
+        "approximate": true,
+        "color": "#7c3aed",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.8,
+              31.15
+            ],
+            [
+              79.5,
+              30.95
+            ],
+            [
+              79.3,
+              29.95
+            ],
+            [
+              78.1,
+              29.85
+            ],
+            [
+              77.8,
+              31.15
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

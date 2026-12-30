@@ -1,0 +1,179 @@
+{
+  "type": "FeatureCollection",
+  "name": "tehsils",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Tehsils (Representative Key Tehsils — Full 110+ Polygon File Needs Revenue Dept Shapefile)",
+    "updated": "2026-12-29",
+    "crs": "WGS84",
+    "coverage_note": "Full 110+ Tehsil polygons need official Uttarakhand Revenue Dept shapefile; marked verified=false."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-chakrata",
+        "name_en": "Chakrata Tehsil",
+        "name_hi": "चकराता तहसील",
+        "district": "Dehradun",
+        "exam_note": "Tribal Jaunsar-Bawar tehsil in western Dehradun; ST-reserved Assembly segment.",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.86,
+          30.7
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-joshimath",
+        "name_en": "Joshimath (Jyotirmath) Tehsil",
+        "name_hi": "जोशीमठ तहसील",
+        "district": "Chamoli",
+        "exam_note": "High-altitude border tehsil of Chamoli covering Badrinath, Mana, and Niti valleys.",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.56,
+          30.56
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-gairsain",
+        "name_en": "Gairsain Tehsil",
+        "name_hi": "गैरसैंण तहसील",
+        "district": "Chamoli",
+        "exam_note": "Summer capital tehsil (Bhararisain Vidhan Sabha) in central Uttarakhand.",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.29,
+          30.05
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-dharchula",
+        "name_en": "Dharchula Tehsil",
+        "name_hi": "धारचूला तहसील",
+        "district": "Pithoragarh",
+        "exam_note": "Strategic border tehsil on Kali River covering Darma, Byans, and Lipulekh.",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.54,
+          29.85
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-munsyari",
+        "name_en": "Munsyari Tehsil",
+        "name_hi": "मुनस्यारी तहसील",
+        "district": "Pithoragarh",
+        "exam_note": "Johar valley tehsil gateway to Milam Glacier and Panchchuli.",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.24,
+          30.07
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-haldwani",
+        "name_en": "Haldwani Tehsil",
+        "name_hi": "हल्द्वानी तहसील",
+        "district": "Nainital",
+        "exam_note": "Largest urban & commercial hub of Kumaon division in Nainital district.",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.51,
+          29.22
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "teh-roorkee",
+        "name_en": "Roorkee Tehsil",
+        "name_hi": "रुड़की तहसील",
+        "district": "Haridwar",
+        "exam_note": "Historic canal-engineering tehsil home to IIT Roorkee (est. 1847 as Thomason College).",
+        "source": "UK Revenue Dept.",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "approximate": true,
+        "color": "#4f46e5",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.89,
+          29.86
+        ]
+      }
+    }
+  ]
+}

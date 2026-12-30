@@ -1,0 +1,135 @@
+{
+  "type": "FeatureCollection",
+  "name": "garhs",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "The 52 Garhs of Garhwal (Key Verified Garhs; Remaining Flagged Approximate)",
+    "updated": "2026-12-29",
+    "crs": "WGS84",
+    "coverage_note": "Full 52 Garhs coordinate dataset needs archaeological ground-truthing; only verified capitals are marked verified=true."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gr-chandpur",
+        "name_en": "Chandpur Garh (Parmar Origin)",
+        "name_hi": "चांदपुर गढ़",
+        "district": "Chamoli",
+        "exam_note": "Original seat of Parmar/Panwar dynasty founded by Kanakpal (888 CE) near Karnaprayag; 1st of the 52 Garhs unified by Ajaypal.",
+        "source": "ASI / Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "chief": "Kanakpal / Parmar Dynasty",
+        "color": "#9333ea",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.21,
+          30.17
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gr-dewalgarh",
+        "name_en": "Dewalgarh",
+        "name_hi": "देवलगढ़",
+        "district": "Pauri Garhwal",
+        "exam_note": "Capital shifted here by Raja Ajaypal (~1512 CE) after unifying the 52 Garhs into Garhwal.",
+        "source": "Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "chief": "Raja Ajaypal (Parmar)",
+        "color": "#9333ea",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.83,
+          30.19
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gr-srinagar",
+        "name_en": "Srinagar Garhwal",
+        "name_hi": "श्रीनगर गढ़वाल",
+        "district": "Pauri Garhwal",
+        "exam_note": "Long-standing Parmar capital established by Ajaypal (~1517 CE) on the Alaknanda bank until 1804 Gurkha invasion.",
+        "source": "Uttarakhand History",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "chief": "Raja Ajaypal / Parmar Rulers",
+        "color": "#9333ea",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.78,
+          30.22
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gr-uppu",
+        "name_en": "Uppu Garh (Approx.)",
+        "name_hi": "उप्पू गढ़ (अनुमानित)",
+        "district": "Tehri Garhwal",
+        "exam_note": "Famous stronghold of Kaffu Chauhan who resisted Raja Ajaypal; exact hill-fort coordinates need archaeological verification.",
+        "source": "Uttarakhand History (Approx.)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "chief": "Kaffu Chauhan",
+        "approximate": true,
+        "color": "#a855f7",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.52,
+          30.45
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gr-nagpur",
+        "name_en": "Nagpur Garh (Approx.)",
+        "name_hi": "नागपुर गढ़ (अनुमानित)",
+        "district": "Rudraprayag",
+        "exam_note": "Historic garh in the Rudraprayag–Chamoli belt; exact fort coordinates need verification.",
+        "source": "Uttarakhand History (Approx.)",
+        "source_date": "2026-12-29",
+        "verified": false,
+        "chief": "Nagpuria Clan",
+        "approximate": true,
+        "color": "#a855f7",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.08,
+          30.4
+        ]
+      }
+    }
+  ]
+}

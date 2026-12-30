@@ -1,0 +1,185 @@
+{
+  "type": "FeatureCollection",
+  "name": "constituencies",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand Lok Sabha (5) & Reserved Assembly Constituencies (70 Total: 13 SC, 2 ST)",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ls-tehri",
+        "name_en": "01 — Tehri Garhwal (Lok Sabha · General)",
+        "name_hi": "टिहरी गढ़वाल लोकसभा (सामान्य)",
+        "district": "Tehri Garhwal",
+        "exam_note": "Covers Uttarkashi, most of Tehri Garhwal, and western Dehradun (14 Assembly segments).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Lok Sabha",
+        "reservation": "General",
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.48,
+          30.52
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ls-garhwal",
+        "name_en": "02 — Garhwal (Lok Sabha · General)",
+        "name_hi": "गढ़वाल लोकसभा (सामान्य)",
+        "district": "Pauri Garhwal",
+        "exam_note": "Covers Chamoli, Rudraprayag, Pauri Garhwal, Devprayag/Narendranagar, and Ramnagar (14 Assembly segments).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Lok Sabha",
+        "reservation": "General",
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.95,
+          30.25
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ls-almora",
+        "name_en": "03 — Almora (Lok Sabha · SC Reserved)",
+        "name_hi": "अल्मोड़ा लोकसभा (अनुसूचित जाति आरक्षित)",
+        "district": "Almora",
+        "exam_note": "ONLY SC-reserved Lok Sabha seat in Uttarakhand (since 2009); covers Almora, Bageshwar, Pithoragarh & Champawat (14 Assembly segments).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Lok Sabha",
+        "reservation": "SC Reserved",
+        "color": "#dc2626",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.75,
+          29.68
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ls-nainital",
+        "name_en": "04 — Nainital–Udham Singh Nagar (Lok Sabha · General)",
+        "name_hi": "नैनीताल–उधम सिंह नगर लोकसभा (सामान्य)",
+        "district": "Nainital",
+        "exam_note": "Covers Nainital (except Ramnagar) and Udham Singh Nagar (14 Assembly segments).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Lok Sabha",
+        "reservation": "General",
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.45,
+          29.22
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ls-haridwar",
+        "name_en": "05 — Haridwar (Lok Sabha · General)",
+        "name_hi": "हरिद्वार लोकसभा (सामान्य)",
+        "district": "Haridwar",
+        "exam_note": "Covers Haridwar district + Rishikesh, Doiwala & Dharampur in Dehradun (14 Assembly segments).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Lok Sabha",
+        "reservation": "General",
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.16,
+          29.95
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ac-chakrata",
+        "name_en": "Chakrata Assembly Seat (ST Reserved)",
+        "name_hi": "चकराता विधानसभा (अनुसूचित जनजाति)",
+        "district": "Dehradun",
+        "exam_note": "One of ONLY 2 ST-reserved Assembly seats in Uttarakhand (out of 70 total; 13 SC + 2 ST).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Assembly (Vidhan Sabha)",
+        "reservation": "ST Reserved",
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.86,
+          30.7
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "ac-nanakmatta",
+        "name_en": "Nanakmatta Assembly Seat (ST Reserved)",
+        "name_hi": "नानकमत्ता विधानसभा (अनुसूचित जनजाति)",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Second of ONLY 2 ST-reserved Assembly seats in Uttarakhand (Tharu-majority area in US Nagar).",
+        "source": "Election Commission of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "level": "Assembly (Vidhan Sabha)",
+        "reservation": "ST Reserved",
+        "color": "#d97706",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.8,
+          28.95
+        ]
+      }
+    }
+  ]
+}

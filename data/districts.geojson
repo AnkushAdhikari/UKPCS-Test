@@ -1,0 +1,342 @@
+{
+  "type": "FeatureCollection",
+  "name": "districts",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Uttarakhand 13 Districts & 2 Divisions (HQ & Formation Year)",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-dehradun",
+        "name_en": "Dehradun",
+        "name_hi": "देहरादून",
+        "district": "Dehradun",
+        "exam_note": "Garhwal Division · HQ: Dehradun · Est. 1817 · Winter capital of Uttarakhand.",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "Dehradun",
+        "formed": 1817,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.06,
+          30.33
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-haridwar",
+        "name_en": "Haridwar",
+        "name_hi": "हरिद्वार",
+        "district": "Haridwar",
+        "exam_note": "Garhwal Division · HQ: Haridwar · Est. 1988 · Most populous district (1,890,422, Census 2011).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "Haridwar",
+        "formed": 1988,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.163,
+          29.945
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-tehri",
+        "name_en": "Tehri Garhwal",
+        "name_hi": "टिहरी गढ़वाल",
+        "district": "Tehri Garhwal",
+        "exam_note": "Garhwal Division · HQ: New Tehri · Merged into India 1 Aug 1949.",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "New Tehri",
+        "formed": 1949,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.48,
+          30.38
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-uttarkashi",
+        "name_en": "Uttarkashi",
+        "name_hi": "उत्तरकाशी",
+        "district": "Uttarkashi",
+        "exam_note": "Garhwal Division · HQ: Uttarkashi · Est. 24 Feb 1960 (carved from Tehri Garhwal).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "Uttarkashi",
+        "formed": 1960,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.45,
+          30.73
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-chamoli",
+        "name_en": "Chamoli",
+        "name_hi": "चमोली",
+        "district": "Chamoli",
+        "exam_note": "Garhwal Division · HQ: Gopeshwar · Est. 24 Feb 1960 · Largest district (8,030 km²).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "Gopeshwar",
+        "formed": 1960,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.33,
+          30.42
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-rudraprayag",
+        "name_en": "Rudraprayag",
+        "name_hi": "रुद्रप्रयाग",
+        "district": "Rudraprayag",
+        "exam_note": "Garhwal Division · HQ: Rudraprayag · Est. 16 Sep 1997 · Least populous district (242,285).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "Rudraprayag",
+        "formed": 1997,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.98,
+          30.285
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-pauri",
+        "name_en": "Pauri Garhwal",
+        "name_hi": "पौड़ी गढ़वाल",
+        "district": "Pauri Garhwal",
+        "exam_note": "Garhwal Division · HQ: Pauri · Est. 1840 · Touches 7 other Uttarakhand districts (max).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Garhwal",
+        "hq": "Pauri",
+        "formed": 1840,
+        "color": "#5b63f6",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.78,
+          30.15
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-nainital",
+        "name_en": "Nainital",
+        "name_hi": "नैनीताल",
+        "district": "Nainital",
+        "exam_note": "Kumaon Division · HQ: Nainital · Est. 1891 · Seat of Uttarakhand High Court.",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Kumaon",
+        "hq": "Nainital",
+        "formed": 1891,
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4542,
+          29.3919
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-almora",
+        "name_en": "Almora",
+        "name_hi": "अल्मोड़ा",
+        "district": "Almora",
+        "exam_note": "Kumaon Division · HQ: Almora · Est. 1891 · Highest sex ratio (1,139, Census 2011).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Kumaon",
+        "hq": "Almora",
+        "formed": 1891,
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.6591,
+          29.5971
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-pithoragarh",
+        "name_en": "Pithoragarh",
+        "name_hi": "पिथौरागढ़",
+        "district": "Pithoragarh",
+        "exam_note": "Kumaon Division · HQ: Pithoragarh · Est. 24 Feb 1960 · Only district bordering Tibet (China) & Nepal.",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Kumaon",
+        "hq": "Pithoragarh",
+        "formed": 1960,
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.22,
+          29.58
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-bageshwar",
+        "name_en": "Bageshwar",
+        "name_hi": "बागेश्वर",
+        "district": "Bageshwar",
+        "exam_note": "Kumaon Division · HQ: Bageshwar · Est. 15 Sep 1997 (carved from Almora).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Kumaon",
+        "hq": "Bageshwar",
+        "formed": 1997,
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.77,
+          29.85
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-champawat",
+        "name_en": "Champawat",
+        "name_hi": "चंपावत",
+        "district": "Champawat",
+        "exam_note": "Kumaon Division · HQ: Champawat · Est. 15 Sep 1997 · Smallest district (1,765.78 km²).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Kumaon",
+        "hq": "Champawat",
+        "formed": 1997,
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.1,
+          29.33
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "dist-usnagar",
+        "name_en": "Udham Singh Nagar",
+        "name_hi": "उधम सिंह नगर",
+        "district": "Udham Singh Nagar",
+        "exam_note": "Kumaon Division · HQ: Rudrapur · Est. 30 Sep 1995 (carved from Nainital).",
+        "source": "UK State Profile",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "division": "Kumaon",
+        "hq": "Rudrapur",
+        "formed": 1995,
+        "color": "#0f766e",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.4,
+          28.98
+        ]
+      }
+    }
+  ]
+}

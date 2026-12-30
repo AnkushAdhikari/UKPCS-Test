@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Admin Studio — UKPCS Test Mocks</title>
+  <meta name="description" content="Secure creator studio for managing Uttarakhand Atlas places, GeoJSON shapes, questions, mnemonics, error reports, custom batch tests, and analytics." />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2ff; --surface: #ffffff; --surface-2: #f8fafc; --border: rgba(15,23,42,0.12);
+      --text: #0f172a; --muted: #475569; --primary: #5b63f6; --success: #10b981; --error: #C1121F; --amber: #d97706;
+    }
+    html[data-theme="dark"], body.dark-mode {
+      --bg: #070b17; --surface: #0f172a; --surface-2: #1e293b; --border: rgba(148,163,184,0.22);
+      --text: #f8fafc; --muted: #94a3b8; --primary: #818cf8; --success: #34d399; --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
+    .gate { position: fixed; inset: 0; z-index: 2000; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .gate.unlocked { display: none; }
+    .gate-card { max-width: 420px; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; }
+    .shell.locked { visibility: hidden; pointer-events: none; }
+    .topbar {
+      height: 56px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px; position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-family: "Plus Jakarta Sans", sans-serif; }
+    .brand img { height: 24px; background: #fff; padding: 3px 6px; border-radius: 8px; border: 1px solid var(--border); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 12px 14px 0; max-width: 1120px; margin: 0 auto; }
+    .tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 0 14px; min-height: 44px;
+      border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .pane { display: none; flex-direction: column; gap: 14px; }
+    .pane.show { display: flex; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; min-height: 42px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 13px;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 0 14px; min-height: 44px;
+      border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn.danger { color: var(--error); border-color: rgba(193,18,31,0.35); }
+    .row-item {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 13px;
+    }
+    .pill { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(91,99,246,0.12); color: var(--primary); }
+    .pill.open { background: rgba(217,119,6,0.15); color: var(--amber); }
+    .pill.fixed { background: rgba(16,185,129,0.15); color: var(--success); }
+    .pill.rejected { background: rgba(193,18,31,0.12); color: var(--error); }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 800; font-family: "Plus Jakarta Sans", sans-serif; }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 3000; }
+    .toast.show { display: block; }
+    @media (max-width: 720px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="gate" id="adminGate" role="dialog" aria-modal="true">
+    <div class="gate-card">
+      <img src="./logo.png" alt="UKPCS" style="height:34px;margin-bottom:8px;" />
+      <h2 id="gateTitle" style="margin:0 0 8px;">Verifying Admin Session...</h2>
+      <p id="gateDesc" style="margin:0 0 14px;font-size:13.5px;color:var(--muted);">Checking Firebase Auth owner permissions on server.</p>
+      <a href="map.html" class="btn primary">Back to Map Atlas</a>
+    </div>
+  </div>
+
+  <div class="shell locked" id="adminShell" inert aria-hidden="true">
+    <header class="topbar">
+      <div class="brand"><img src="./logo.png" alt="UKPCS" /><span>Atlas Admin Studio</span></div>
+      <div style="display:flex;gap:8px;">
+        <a href="map.html" class="btn">&larr; Atlas</a>
+        <button type="button" class="btn" id="themeBtn">Theme</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="studioTabs" role="tablist">
+      <button type="button" class="tab active" data-tab="content">1. Content &amp; Mnemonics</button>
+      <button type="button" class="tab" data-tab="reports">2. Error Reports</button>
+      <button type="button" class="tab" data-tab="tests">3. Custom Batch Tests</button>
+      <button type="button" class="tab" data-tab="analytics">4. Analytics</button>
+    </nav>
+
+    <main class="wrap">
+      <!-- TAB 1: FEATURE 3 (ADMIN CONTENT MANAGER, PUBLISH/UNDO, CSV/GEOJSON IMPORT, BACKUP) -->
+      <section class="pane show" id="pane-content">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;">Add / Edit Place, Question or Mnemonic (Server-Verified)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="undoRevBtn">Undo Last Edit</button>
+              <button type="button" class="btn" id="backupBtn">Download JSON Backup</button>
+            </div>
+          </div>
+          <form id="contentForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="grid-2">
+              <div>
+                <label>Collection</label>
+                <select id="cfCol">
+                  <option value="atlas_items">Places / Map Shapes (atlas_items)</option>
+                  <option value="map_questions">Quiz Questions (map_questions)</option>
+                  <option value="mnemonics">Bilingual Mnemonics (mnemonics)</option>
+                </select>
+              </div>
+              <div><label>Item ID (unique slug)</label><input type="text" id="cfId" required placeholder="e.g. mn-panch-kedar or q_custom_1" /></div>
+              <div><label>Title / English Text</label><input type="text" id="cfEn" required placeholder="English name, prompt, or mnemonic trick" /></div>
+              <div><label>Hindi Text (हिन्दी)</label><input type="text" id="cfHi" placeholder="हिन्दी नाम या ट्रिक" /></div>
+              <div><label>Official Source (Required to Publish)</label><input type="text" id="cfSource" placeholder="e.g. Survey of India / NMCG / UK Forest Dept." /></div>
+              <div><label>Verification Date (Required to Publish)</label><input type="date" id="cfDate" /></div>
+            </div>
+            <div><label>Details / JSON Payload (coordinates, targetIds, exam_note, answerId)</label><textarea id="cfExtra" rows="3" placeholder='{"district":"Chamoli","exam_note":"..."}'></textarea></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="saveDraftBtn">Save as Draft</button>
+              <button type="submit" class="btn primary" id="publishItemBtn">Verify &amp; Publish</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0;">Import CSV or GeoJSON (With Schema Validation)</h3>
+          <input type="file" id="importFileInput" accept=".csv,.json,.geojson" />
+          <div id="importPreview" style="font-size:12.5px;color:var(--muted);">Select a `.geojson` or `.csv` file to validate coordinates, required fields, and duplicates before importing.</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FEATURE 4 (ERROR REPORTS TRIAGE: OPEN / FIXED / REJECTED) -->
+      <section class="pane" id="pane-reports">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;">Student Error Reports</h3>
+            <button type="button" class="btn" id="refreshReportsBtn">Refresh Reports</button>
+          </div>
+          <div id="reportsList" style="display:flex;flex-direction:column;gap:8px;">Loading reports...</div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FEATURE 5 (CUSTOM BATCH TESTS — IMMUTABLE SNAPSHOTS) -->
+      <section class="pane" id="pane-tests">
+        <div class="card">
+          <h3 style="margin:0;">Create Immutable Custom Batch Test</h3>
+          <form id="customTestForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="grid-2">
+              <div><label>Test Title</label><input type="text" id="ctTitle" required placeholder="e.g. UKPCS Batch 1 — Rivers & Passes Mock" /></div>
+              <div><label>Time Limit (minutes)</label><input type="number" id="ctMinutes" value="15" min="1" max="120" /></div>
+              <div><label>Positive Marks / Question</label><input type="number" id="ctPos" value="1" step="0.25" /></div>
+              <div><label>Negative Marks / Wrong</label><input type="number" id="ctNeg" value="0.25" step="0.25" min="0" /></div>
+              <div><label>Opens At (optional)</label><input type="datetime-local" id="ctOpen" /></div>
+              <div><label>Closes At (optional)</label><input type="datetime-local" id="ctClose" /></div>
+              <div><label>Max Attempts per Student</label><input type="number" id="ctMaxAtt" value="1" min="1" max="20" /></div>
+              <div><label>Filter Questions by Topic</label><select id="ctTopicFilter"></select></div>
+            </div>
+            <div>
+              <label>Select Questions (in order — published test is frozen as an immutable snapshot)</label>
+              <div id="ctQuestionPicker" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;"></div>
+            </div>
+            <button type="submit" class="btn primary" id="ctPublishBtn">Publish Immutable Test &amp; Get Batch Link</button>
+          </form>
+          <div id="ctShareBox" style="display:none;padding:12px;border-radius:10px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);">
+            <strong>Shareable Batch Link:</strong>
+            <div id="ctShareUrl" style="word-break:break-all;font-family:monospace;font-size:12.5px;margin:6px 0;"></div>
+            <button type="button" class="btn success" id="ctCopyLinkBtn">Copy Batch Link</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FEATURE 6 (ANALYTICS DASHBOARD) -->
+      <section class="pane" id="pane-analytics">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;">Student Performance Analytics</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="anDays" style="width:auto;"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+              <button type="button" class="btn primary" id="loadAnalyticsBtn">Load Analytics</button>
+            </div>
+          </div>
+          <div class="grid-4" id="anSummary"></div>
+          <div class="grid-2">
+            <div><h4 style="margin:0 0 8px;">Weakest Topics (% with Attempts)</h4><div id="anWeakTopics" style="display:flex;flex-direction:column;gap:6px;"></div></div>
+            <div><h4 style="margin:0 0 8px;">Most Missed Questions</h4><div id="anMostMissed" style="display:flex;flex-direction:column;gap:6px;"></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./js/map-data.js"></script>
+  <script type="module">
+    const OWNER_EMAIL = "pwlayers@gmail.com";
+    const FN_BASE = window.UKPCS_FUNCTIONS_URL || "https://asia-south1-ukpcs-test.cloudfunctions.net";
+    const toastEl = document.getElementById("toast");
+    function showToast(m) { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2800); }
+
+    // Theme
+    function applyTheme(t) { document.documentElement.setAttribute("data-theme", t); document.body.classList.toggle("dark-mode", t === "dark"); try { localStorage.setItem("ukpcs_theme", t); } catch (e) {} }
+    applyTheme((() => { try { return localStorage.getItem("ukpcs_theme") === "dark" ? "dark" : "light"; } catch (e) { return "light"; } })());
+    document.getElementById("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+    // Tabs
+    document.getElementById("studioTabs").onclick = (e) => {
+      const b = e.target.closest("[data-tab]"); if (!b) return;
+      document.querySelectorAll("#studioTabs .tab").forEach(t => t.classList.toggle("active", t === b));
+      document.querySelectorAll(".pane").forEach(p => p.classList.toggle("show", p.id === "pane-" + b.dataset.tab));
+    };
+
+    const { db, auth } = await import("./js/firebase.js");
+    const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+    const { collection, getDocs, query, orderBy } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+
+    let currentUser = null;
+    async function apiPost(path, body) {
+      const token = await currentUser.getIdToken();
+      const res = await fetch(FN_BASE + "/" + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Server error");
+      return json;
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const gate = document.getElementById("adminGate");
+      const shell = document.getElementById("adminShell");
+      if (user && user.email === OWNER_EMAIL) {
+        gate.classList.add("unlocked");
+        shell.classList.remove("locked"); shell.inert = false; shell.removeAttribute("aria-hidden");
+        initPicker();
+        loadReports();
+      } else {
+        gate.classList.remove("unlocked");
+        shell.classList.add("locked"); shell.inert = true; shell.setAttribute("aria-hidden", "true");
+        document.getElementById("gateTitle").textContent = "Owner Sign-In Required";
+        document.getElementById("gateDesc").textContent = "Only the verified creator account can access Atlas Admin Studio.";
+      }
+    });
+
+    // Feature 3: Save Draft / Publish / Undo / Backup / CSV+GeoJSON Validation
+    async function saveContent(status) {
+      const col = document.getElementById("cfCol").value;
+      const id = document.getElementById("cfId").value.trim();
+      const source = document.getElementById("cfSource").value.trim();
+      const verifiedDate = document.getElementById("cfDate").value.trim();
+      if (status === "published" && (!source || !verifiedDate)) {
+        showToast("Source and Verification Date are required before publishing!");
+        return;
+      }
+      let extra = {};
+      const rawExtra = document.getElementById("cfExtra").value.trim();
+      if (rawExtra) { try { extra = JSON.parse(rawExtra); } catch (e) { showToast("Invalid JSON in Details field."); return; } }
+      const data = Object.assign({}, extra, {
+        name_en: document.getElementById("cfEn").value.trim(),
+        name_hi: document.getElementById("cfHi").value.trim(),
+        source, verifiedDate
+      });
+      try {
+        await apiPost("adminSaveItem", { collectionName: col, id, data, status });
+        showToast(status === "published" ? "Published & revision archived!" : "Saved as draft!");
+      } catch (e) { showToast(e.message); }
+    }
+    document.getElementById("saveDraftBtn").onclick = () => saveContent("draft");
+    document.getElementById("contentForm").onsubmit = (e) => { e.preventDefault(); saveContent("published"); };
+    document.getElementById("undoRevBtn").onclick = async () => {
+      const col = document.getElementById("cfCol").value, id = document.getElementById("cfId").value.trim();
+      if (!id) { showToast("Enter the Item ID to undo."); return; }
+      try { await apiPost("adminUndoRevision", { collectionName: col, id }); showToast("Restored previous revision!"); } catch (e) { showToast(e.message); }
+    };
+    document.getElementById("backupBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(window.UKPCS_MAP_DATA, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = "ukpcs-atlas-backup-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
+      showToast("Backup JSON downloaded.");
+    };
+    document.getElementById("importFileInput").onchange = async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const text = await file.text();
+      const out = document.getElementById("importPreview");
+      if (file.name.endsWith(".csv")) {
+        const rows = text.trim().split(/\r?\n/);
+        const headers = rows[0].split(",").map(s => s.trim());
+        const missing = ["id", "name_en", "district", "source"].filter(h => !headers.includes(h));
+        out.textContent = missing.length ? ("CSV Error — missing columns: " + missing.join(", ")) : ("CSV valid: " + (rows.length - 1) + " rows ready to import.");
+      } else {
+        try {
+          const gj = JSON.parse(text);
+          const feats = Array.isArray(gj.features) ? gj.features : [];
+          const bad = feats.filter(f => !f.properties || !f.properties.id || !f.properties.source).length;
+          out.textContent = "GeoJSON parsed: " + feats.length + " features (" + bad + " missing id/source).";
+        } catch (err) { out.textContent = "Invalid GeoJSON file: " + err.message; }
+      }
+    };
+
+    // Feature 4: Error Report Triage (open / fixed / rejected)
+    async function loadReports() {
+      const list = document.getElementById("reportsList");
+      try {
+        const snap = await getDocs(query(collection(db, "map_reports"), orderBy("createdAt", "desc")));
+        if (snap.empty) { list.textContent = "No error reports yet."; return; }
+        list.innerHTML = "";
+        snap.forEach(d => {
+          const r = d.data();
+          const st = String(r.status || "open").toLowerCase();
+          const card = document.createElement("div"); card.className = "row-item";
+          card.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong>' + (r.target || r.itemId) + '</strong><span class="pill ' + st + '">' + st.toUpperCase() + '</span></div>' +
+            '<div>' + (r.reason || "") + ': ' + (r.note || "") + '</div>' +
+            '<div style="font-size:11.5px;color:var(--muted);">Item ID: ' + (r.itemId || "—") + ' · Page: ' + (r.sourcePage || "—") + ' · By: ' + (r.userEmail || "Student") + '</div>';
+          const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;";
+          ["open", "fixed", "rejected"].forEach(s => {
+            const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.minHeight = "36px"; b.textContent = "Mark " + s;
+            b.onclick = async () => { try { await apiPost("adminUpdateReportStatus", { reportId: d.id, status: s }); showToast("Report marked " + s); loadReports(); } catch (err) { showToast(err.message); } };
+            btns.appendChild(b);
+          });
+          card.appendChild(btns); list.appendChild(card);
+        });
+      } catch (e) { list.textContent = "Could not load reports (deploy Cloud Functions & Firestore rules)."; }
+    }
+    document.getElementById("refreshReportsBtn").onclick = loadReports;
+
+    // Feature 5: Custom Batch Test Picker
+    function initPicker() {
+      const qs = (window.UKPCS_MAP_DATA && window.UKPCS_MAP_DATA.QUESTIONS) || [];
+      const topics = ["All"].concat([...new Set(qs.map(q => q.topic || "General"))]);
+      const sel = document.getElementById("ctTopicFilter");
+      sel.innerHTML = topics.map(t => '<option value="' + t + '">' + t + '</option>').join("");
+      function draw() {
+        const tf = sel.value;
+        const box = document.getElementById("ctQuestionPicker");
+        box.innerHTML = qs.filter(q => tf === "All" || q.topic === tf).map(q =>
+          '<label style="display:flex;align-items:flex-start;gap:8px;margin:0;cursor:pointer;"><input type="checkbox" style="width:18px;min-height:18px;margin-top:2px;" value="' + q.id + '" /><span><strong>' + q.id + '</strong> [' + q.topic + ']: ' + q.prompt + '</span></label>'
+        ).join("");
+      }
+      sel.onchange = draw; draw();
+    }
+    document.getElementById("customTestForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const qs = (window.UKPCS_MAP_DATA && window.UKPCS_MAP_DATA.QUESTIONS) || [];
+      const pickedIds = [...document.querySelectorAll("#ctQuestionPicker input:checked")].map(i => i.value);
+      const selectedQs = pickedIds.map(id => qs.find(q => q.id === id)).filter(Boolean);
+      if (!selectedQs.length) { showToast("Select at least 1 question."); return; }
+      try {
+        const res = await apiPost("createCustomTest", {
+          title: document.getElementById("ctTitle").value.trim(),
+          questions: selectedQs,
+          timeLimitSec: Number(document.getElementById("ctMinutes").value) * 60,
+          positiveMarks: Number(document.getElementById("ctPos").value),
+          negativeMarks: Number(document.getElementById("ctNeg").value),
+          opensAt: document.getElementById("ctOpen").value || null,
+          closesAt: document.getElementById("ctClose").value || null,
+          maxAttempts: Number(document.getElementById("ctMaxAtt").value)
+        });
+        const shareUrl = location.href.replace(/[^/]*$/, "map-quiz.html") + "?test=" + encodeURIComponent(res.testId);
+        document.getElementById("ctShareUrl").textContent = shareUrl;
+        document.getElementById("ctShareBox").style.display = "block";
+        document.getElementById("ctCopyLinkBtn").onclick = () => navigator.clipboard?.writeText(shareUrl).then(() => showToast("Batch link copied!"));
+        showToast("Immutable batch test published!");
+      } catch (err) { showToast(err.message); }
+    };
+
+    // Feature 6: Analytics Dashboard
+    document.getElementById("loadAnalyticsBtn").onclick = async () => {
+      try {
+        const token = await currentUser.getIdToken();
+        const days = document.getElementById("anDays").value;
+        const res = await fetch(FN_BASE + "/getAnalytics?days=" + encodeURIComponent(days), { headers: { "Authorization": "Bearer " + token } });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || "Failed");
+        document.getElementById("anSummary").innerHTML =
+          '<div class="stat-box"><div class="stat-val">' + d.totalAttempts + '</div><div class="stat-lbl">Total Attempts</div></div>' +
+          '<div class="stat-box"><div class="stat-val">' + d.avgPct + '%</div><div class="stat-lbl">Avg Score (' + d.totalAttempts + ' attempts)</div></div>' +
+          '<div class="stat-box"><div class="stat-val">' + Math.floor(d.avgTimeSec / 60) + 'm ' + (d.avgTimeSec % 60) + 's</div><div class="stat-lbl">Avg Time Taken</div></div>' +
+          '<div class="stat-box"><div class="stat-val">' + (d.weakTopics[0] ? d.weakTopics[0].topic : "—") + '</div><div class="stat-lbl">Weakest Topic</div></div>';
+        document.getElementById("anWeakTopics").innerHTML = (d.weakTopics || []).map(w =>
+          '<div class="row-item"><strong>' + w.topic + '</strong><span>' + w.pct + '% correct (' + w.attempts + ' question attempts)</span></div>'
+        ).join("") || "No data yet.";
+        document.getElementById("anMostMissed").innerHTML = (d.mostMissed || []).map(m =>
+          '<div class="row-item"><strong>' + m.questionId + '</strong><span>Missed ' + m.misses + ' times (out of ' + m.attempts + ' attempts)</span></div>'
+        ).join("") || "No data yet.";
+      } catch (err) { showToast(err.message); }
+    };
+  </script>
+</body>
+</html>

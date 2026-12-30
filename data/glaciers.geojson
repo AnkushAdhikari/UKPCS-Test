@@ -1,0 +1,201 @@
+{
+  "type": "FeatureCollection",
+  "name": "glaciers",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "title": "Major Glaciers of Uttarakhand",
+    "updated": "2026-12-29",
+    "crs": "WGS84"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-gangotri",
+        "name_en": "Gangotri Glacier",
+        "name_hi": "गंगोत्री हिमनद",
+        "district": "Uttarkashi",
+        "exam_note": "Largest glacier in Uttarakhand (~30 km long); Gaumukh snout is the source of Bhagirathi.",
+        "source": "GSI / NMCG",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Bhagirathi",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.0815,
+          30.9254
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-milam",
+        "name_en": "Milam Glacier",
+        "name_hi": "मिलम हिमनद",
+        "district": "Pithoragarh",
+        "exam_note": "Largest glacier in Kumaon (~16 km); source of the Gori Ganga river in Johar valley.",
+        "source": "GSI / District Profile Pithoragarh",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Gori Ganga",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.11,
+          30.46
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-pindari",
+        "name_en": "Pindari Glacier",
+        "name_hi": "पिंडारी हिमनद",
+        "district": "Bageshwar",
+        "exam_note": "Accessible glacier on the southern flank of Nanda Devi; feeds the Pindar River.",
+        "source": "GSI / District Profile Bageshwar",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Pindar River",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.005,
+          30.26
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-khatling",
+        "name_en": "Khatling Glacier",
+        "name_hi": "खतलिंग हिमनद",
+        "district": "Tehri Garhwal",
+        "exam_note": "Lateral valley glacier in Tehri Garhwal; source of the Bhilangna River.",
+        "source": "GSI / UK Tourism",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Bhilangna River",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.94,
+          30.79
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-satopanth",
+        "name_en": "Satopanth & Bhagirath Kharak",
+        "name_hi": "सतोपंथ हिमनद",
+        "district": "Chamoli",
+        "exam_note": "Twin glaciers above Badrinath; their meltwaters form the Alaknanda River.",
+        "source": "GSI / NMCG",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Alaknanda River",
+        "color": "#0284c7",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.43,
+          30.78
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-chorabari",
+        "name_en": "Chorabari Glacier",
+        "name_hi": "चोराबाड़ी हिमनद",
+        "district": "Rudraprayag",
+        "exam_note": "Glacier above Kedarnath shrine; source of the Mandakini River (2013 flash flood origin).",
+        "source": "GSI / WIHG",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Mandakini River",
+        "color": "#0ea5e9",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          79.06,
+          30.75
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-bandarpunch",
+        "name_en": "Bandarpunch / Yamunotri Glacier",
+        "name_hi": "बंदरपूंछ / यमुनोत्री हिमनद",
+        "district": "Uttarkashi",
+        "exam_note": "Glacier system feeding the Yamuna and Tons (Rupin–Supin) headwaters.",
+        "source": "GSI / Survey of India",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Yamuna & Tons",
+        "color": "#4f46e5",
+        "is_major": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          78.55,
+          31.01
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gl-kafni",
+        "name_en": "Kafni Glacier",
+        "name_hi": "कफनी हिमनद",
+        "district": "Bageshwar",
+        "exam_note": "Glacier east of Pindari in Bageshwar; feeds the Kafni stream (tributary of Pindar).",
+        "source": "District Profile Bageshwar",
+        "source_date": "2026-12-29",
+        "verified": true,
+        "river_fed": "Kafni (Pindar tributary)",
+        "color": "#0ea5e9",
+        "is_major": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.06,
+          30.22
+        ]
+      }
+    }
+  ]
+}
