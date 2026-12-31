@@ -287,6 +287,8 @@ function injectChrome() {
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     const page = location.pathname.split("/").pop() || "index.html";
+    // map.html has its own unlock screen, where visitors can see the previews and pay before they sign in. The map stays locked.
+    if (page.toLowerCase() === "map.html") { document.documentElement.style.visibility = ""; return; }
     location.replace(`login.html?next=${encodeURIComponent(page + location.search)}`);
     return;
   }

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | UKPCS Test Mocks</title>
+  <meta name="description" content="Write to us about keys, payments or mistakes." />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="stylesheet" href="style.css?v=2" />
+  <style>
+    .info-band { color: #fff; background: radial-gradient(80% 140% at 85% 0%, #3b3f8f 0%, transparent 62%), #12162f; }
+    .info-wrap { box-sizing: border-box; width: min(1040px, 100%); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+    .info-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; }
+    .info-top a { display: inline-flex; padding: 8px 14px; border-radius: 12px; background: #fff; }
+    .info-top img { display: block; width: auto; height: 32px; }
+    .info-theme { min-height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,.35); border-radius: 10px; background: transparent; color: #fff; font: 700 14px/1 var(--font-sans); cursor: pointer; }
+    .info-theme:hover { background: rgba(255,255,255,.12); }
+    .info-band h1 { margin: 0; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: #fff; }
+    .info-band p { margin: 0; line-height: 1.6; color: #d3d7f0; }
+    .legal-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; padding: 12px 0 28px; border-top: 1px solid var(--border-strong); font-size: 14px; }
+    .legal-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-soft); font-weight: 600; text-decoration: none; }
+    .legal-links a:hover, .legal-links a[aria-current] { color: var(--primary); text-decoration: underline; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #8b95ff; outline-offset: 3px; }
+    .info-head { padding: 36px 0 40px; }
+    .info-head h1 { margin-bottom: 8px; font-size: clamp(30px, 5vw, 42px); }
+    .info-head p { font-size: 17px; }
+    main.info-wrap { padding-top: 12px; padding-bottom: 32px; color: var(--text-soft); }
+    .info-row { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; padding: 22px 0; font-size: 16px; line-height: 1.65; }
+    .info-row + .info-row { border-top: 1px solid var(--border-strong); }
+    .info-row h2 { margin: 0; font-size: 18px; line-height: 1.4; font-weight: 800; color: var(--text); }
+    .info-row p { margin: 0; max-width: 66ch; }
+    main a { color: var(--primary); font-weight: 700; overflow-wrap: anywhere; }
+    @media (max-width: 720px) { .info-row { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; } }
+  </style>
+  <script>try { document.documentElement.setAttribute("data-theme", localStorage.getItem("ukpcs_theme") === "dark" ? "dark" : "light"); } catch (e) {}</script>
+</head>
+<body>
+  <header class="info-band">
+    <div class="info-wrap">
+      <div class="info-top">
+        <a href="index.html"><img src="./logo.png" alt="UKPCS Test Mocks, back to the dashboard" /></a>
+        <button type="button" class="info-theme" id="themeBtn">Light / Dark</button>
+      </div>
+      <div class="info-head"><h1>Contact</h1><p>Write to us about keys, payments or mistakes.</p></div>
+    </div>
+  </header>
+  <main class="info-wrap">
+    <section class="info-row"><h2>Email</h2><div><p><a href="mailto:pwlayers@gmail.com">pwlayers@gmail.com</a></p></div></section>
+    <section class="info-row"><h2>For a payment or access key</h2><div><p>Please send the email address you used, the 12-digit UTR and the amount. Never send your UPI PIN, OTP, password or card details. We will never ask for them.</p></div></section>
+    <section class="info-row"><h2>To use your key on a new device</h2><div><p>One key works on one device. Send us your key and ask for a device reset.</p></div></section>
+    <section class="info-row"><h2>To report a wrong fact</h2><div><p>You can use &ldquo;Report Error&rdquo; on the map or in the quiz. You can also email us with the correct fact and its source.</p></div></section>
+    <section class="info-row"><h2>To report a copyright problem</h2><div><p>Send the page or file, what you own, and how we can reach you.</p></div></section>
+  </main>
+  <footer class="info-wrap"><nav class="legal-links" aria-label="Site information"><a href="about.html">About</a><a href="contact.html" aria-current="page">Contact</a><a href="privacy.html">Privacy</a><a href="disclaimer.html">Disclaimer</a></nav></footer>
+  <script>
+    document.getElementById("themeBtn").onclick = () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("ukpcs_theme", next); } catch (e) {}
+    };
+  </script>
+</body>
+</html>

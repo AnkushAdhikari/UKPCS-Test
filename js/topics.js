@@ -142,6 +142,10 @@ function startTimer() {
 async function init() {
   try {
     manifest = await fetchManifestCloud();
+    // books.html links here with ?subject=Polity; an unknown name simply shows everything
+    const wanted = (new URLSearchParams(location.search).get("subject") || "").toLowerCase();
+    const found = manifest.subjects.find(s => s.subject.toLowerCase() === wanted);
+    if (found) activeSubj = found.subject;
     renderPills();
     renderCatalog(true);
   } catch (err) {

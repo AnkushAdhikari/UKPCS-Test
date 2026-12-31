@@ -30,3 +30,32 @@
   .atlas-tr { top: 10px !important; }
   .atlas-tl { right: auto; width: 320px; }
 }
+
+/* Every control a thumb can hit is at least 44px */
+@media (max-width: 820px), (pointer: coarse) {
+  .atlas-util-btn, .atlas-tab, .float-pill, .proof-btn, .topic-pill,
+  .layer-toggle-row, .layer-cat summary, .layer-filter-input, .drawer-search,
+  .shape-legend summary { min-height: 44px; }
+  .shape-legend summary { display: flex; align-items: center; }
+  .atlas-brand { min-height: 44px; }
+  .map-quick-search input { min-height: 42px; }
+  #aiAskBtn, #aiQuestionInput, #aiLangSelect { min-height: 44px !important; }
+  .ukmap-code-input, .ukmap-unlock-submit { min-height: 48px; }
+  .ukmap-code-toggle { min-width: 48px; min-height: 44px; right: 2px; }
+}
+
+/* Room for the iPhone home bar and notch (needs viewport-fit=cover) */
+.atlas-topbar { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+.ukmap-lock-gate {
+  padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right));
+}
+@media (max-width: 820px) {
+  .atlas-mobile-nav { height: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .atlas-mobile-nav a { min-width: 50px; min-height: 48px; }
+  .atlas-stage { height: calc(100dvh - 52px - 58px - env(safe-area-inset-bottom, 0px)); }
+  .selected-pill { right: 72px; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  .atlas-drawer-left, .atlas-drawer-right { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+  .floating-info-card, .theme-card { bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
+  .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}

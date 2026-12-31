@@ -312,6 +312,7 @@
     @media (max-width: 960px) {
       .adm-grid-2 { grid-template-columns: 1fr; }
     }
+    /* phones: cards */ .adm-card { min-width: 0; } @media (max-width: 720px) { .adm-card input, .adm-card select { max-width: 100%; } }
   </style>
 </head>
 <body>
@@ -353,6 +354,7 @@
         </div>
         <div class="adm-actions">
           <a href="index.html" class="adm-btn">Portal Home</a>
+          <a href="admin-atlas.html" class="adm-btn" style="text-decoration:none;">Atlas Studio</a>
           <button type="button" id="refreshBtn" class="adm-btn">Refresh Data</button>
           <button type="button" id="exportCsvBtn" class="adm-btn adm-btn-primary">Export CSV</button>
           <button type="button" id="lockBtn" class="adm-btn adm-btn-danger">Lock Console</button>
@@ -605,6 +607,24 @@
         </div>
       </section>
 
+
+      <!-- Map payments: check the bank, then approve or reject -->
+      <section class="adm-card" style="margin-bottom:1.25rem;" aria-labelledby="mpTitle">
+        <div class="adm-card-head">
+          <div>
+            <h2 id="mpTitle" style="margin:0;font-size:1.08rem;">Map Payments <span id="mpCount" class="adm-pill adm-pill-hid" style="display:none;"></span></h2>
+            <p class="adm-kpi-sub" style="margin:0.25rem 0 0;">Find the UTR and the amount in your bank app before you approve. Anyone can type a number here.</p>
+          </div>
+          <button type="button" id="mpRefreshBtn" class="adm-btn">Refresh Payments</button>
+        </div>
+        <p id="mpMsg" role="status" style="margin:0 0 0.6rem;min-height:1.2rem;font-size:0.84rem;font-weight:700;"></p>
+        <div style="overflow-x:auto;">
+          <table class="adm-table">
+            <thead><tr><th>Sent</th><th>Amount</th><th>UTR</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="mpBody"></tbody>
+          </table>
+        </div>
+      </section>
 
       <!-- ==================== MAP ATLAS 1-DEVICE ACCESS KEYS ==================== -->
       <section class="adm-card" style="margin-top:1.25rem;" id="mapKeysSection">
@@ -901,6 +921,7 @@
           shellEl.classList.remove("hidden");
           loadDashboardData();
           loadMapKeys();
+          loadPayments();
         }
       });
     });
@@ -923,6 +944,7 @@
         shellEl.classList.remove("hidden");
         await loadDashboardData();
         loadMapKeys();
+        loadPayments();
       } catch (err) {
         gateErr.textContent = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password"
           ? "Invalid owner passkey."
@@ -1309,6 +1331,75 @@
         tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Error: ${esc(err.message)}</td></tr>`;
       }
     }
+
+    /* ==================== MAP PAYMENTS (saved by students in map.html) ==================== */
+    function paidKeyId() {
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789"; // 31 characters, no look-alikes
+      const out = [];
+      while (out.length < 8) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 248 && out.length < 8) out.push(chars[b % 31]);
+      return `ukmap-${out.slice(0, 4).join("")}-${out.slice(4).join("")}`;
+    }
+    function payMsg(text, bad) {
+      const m = document.getElementById("mpMsg");
+      m.style.color = bad ? "#dc2626" : "#15803d";
+      m.textContent = text;
+    }
+    async function loadPayments() {
+      const body = document.getElementById("mpBody"), count = document.getElementById("mpCount");
+      if (!fb?.db || !fsSdk) return;
+      try {
+        const snap = await fsSdk.getDocs(fsSdk.query(fsSdk.collection(fb.db, "mapPayments"), fsSdk.orderBy("createdAt", "desc"), fsSdk.limit(200)));
+        const rows = [];
+        snap.forEach((d) => rows.push({ ...d.data(), id: d.id }));
+        rows.sort((a, b) => (b.status === "pending") - (a.status === "pending")); // waiting ones first, newest on top
+        const waiting = rows.filter((x) => x.status === "pending").length;
+        count.style.display = waiting ? "" : "none";
+        count.textContent = `${waiting} waiting`;
+        if (!rows.length) { body.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No payments yet.</td></tr>`; return; }
+        body.innerHTML = rows.map((x) => `
+            <tr>
+              <td>${esc(x.createdAt?.seconds ? new Date(x.createdAt.seconds * 1000).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "--")}</td>
+              <td>&#8377;${esc(x.claimedAmount)}</td>
+              <td><code style="font-weight:800;">${esc(x.id)}</code></td>
+              <td>${esc(x.email)}</td>
+              <td><span class="adm-pill ${x.status === "approved" ? "adm-pill-pub" : "adm-pill-hid"}">${esc(x.status)}</span></td>
+              <td>${x.status === "pending"
+                ? `<div style="display:flex;gap:0.35rem;"><button type="button" class="adm-btn adm-btn-primary" data-pay="approve" data-utr="${esc(x.id)}">Approve</button><button type="button" class="adm-btn" style="color:#dc2626;" data-pay="reject" data-utr="${esc(x.id)}">Reject</button></div>`
+                : `<code>${esc(x.key || "--")}</code>`}</td>
+            </tr>`).join("");
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="6" style="color:#dc2626;">${err.code === "permission-denied" ? "The payment rule is not in Firestore Rules yet." : "Error: " + esc(err.message)}</td></tr>`;
+      }
+    }
+    document.getElementById("mpBody").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-pay]");
+      if (!b) return;
+      const approve = b.dataset.pay === "approve", utr = b.dataset.utr;
+      if (!confirm(approve ? `Did you find UTR ${utr} in your bank app?\n\nOK will make a key for this student.` : `Reject UTR ${utr}? The student will see that it was not approved.`)) return;
+      b.closest("div").querySelectorAll("button").forEach((x) => { x.disabled = true; });
+      try {
+        const done = await fsSdk.runTransaction(fb.db, async (tx) => {
+          const ref = fsSdk.doc(fb.db, "mapPayments", utr);
+          const snap = await tx.get(ref);
+          if (!snap.exists() || snap.data().status !== "pending") return "This payment was already decided.";
+          const p = snap.data();
+          if (!approve) { tx.update(ref, { status: "rejected", decidedAt: fsSdk.serverTimestamp() }); return `Rejected ${utr}.`; }
+          const key = paidKeyId(), keyRef = fsSdk.doc(fb.db, "map_keys", key);
+          if ((await tx.get(keyRef)).exists()) throw new Error("Please press Approve again."); // same random key twice
+          tx.set(keyRef, {
+            code: key, label: `Paid \u20b9${p.claimedAmount}, ${p.email}`, active: true,
+            deviceId: null, deviceInfo: null, claimedByUid: null, claimedByEmail: null, claimedAt: null,
+            paidEmail: p.email, utr, claimedAmount: p.claimedAmount, createdAt: fsSdk.serverTimestamp(),
+          });
+          tx.update(ref, { status: "approved", key, decidedAt: fsSdk.serverTimestamp() });
+          return `Approved. Key: ${key}. The student gets it with "Check My Key".`;
+        });
+        payMsg(done);
+      } catch (err) { payMsg(err.message, true); }
+      await loadPayments();
+      loadMapKeys();
+    });
+    document.getElementById("mpRefreshBtn").onclick = loadPayments;
 
     document.getElementById("mkGenBtn").onclick = () => {
       document.getElementById("mkCodeInput").value = generateRandomMapKey();

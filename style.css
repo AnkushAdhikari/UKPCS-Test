@@ -7300,3 +7300,51 @@ tbody tr:hover { background: var(--surface-alt); }
   pointer-events: auto;
   z-index: 2;
 }
+
+/* ───────── Footer links ───────── */
+.legal-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.legal-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-soft); font-weight: 600; text-decoration: none; }
+.legal-links a:hover { color: var(--primary); text-decoration: underline; }
+/* ───────── Automatic Premium Tag on all Map Lab links ───────── */
+.side-link[href="map.html"]::after,
+.btn[href="map.html"]::after {
+  content: "Premium";
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.42rem;
+  margin-left: auto;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1d4e00, #00c21d);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.28);
+  flex-shrink: 0;
+}
+
+.btn[href="map.html"]::after {
+  margin-left: 0.35rem;
+  padding: 0.12rem 0.38rem;
+}
+
+.mobile-nav a[href="map.html"] {
+  position: relative;
+}
+
+.mobile-nav a[href="map.html"]::after {
+  content: "PRO";
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  padding: 0.08rem 0.28rem;
+  border-radius: 999px;
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1d4e00, #00c21d);
+}
