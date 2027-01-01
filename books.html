@@ -270,7 +270,7 @@
 <script>
   // Put your Amazon Associates tracking ID here, for example "yourname-21".
   // While it is empty the links carry no tag, and the note above says that we earn nothing.
-  const AMAZON_TAG = "";
+  const AMAZON_TAG = "ukpcstest-21";
   if (AMAZON_TAG) {
     document.querySelectorAll("[data-amazon]").forEach(a => {
       a.href = `https://www.amazon.in/s?k=${encodeURIComponent(a.dataset.amazon)}&tag=${encodeURIComponent(AMAZON_TAG)}`;

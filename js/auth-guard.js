@@ -151,7 +151,7 @@ function injectChrome() {
   const digitalIcon = `<svg class="nav-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="16" y2="11"/></svg>`;
 
   const sideNav = document.querySelector(".side-nav");
-  if (sideNav && !sideNav.querySelector('a[href="digital-books.html"]')) {
+  if (false && sideNav && !sideNav.querySelector('a[href="digital-books.html"]')) {
     const link = document.createElement("a");
     link.href = "digital-books.html";
     link.className = "side-link" + (curFile === "digital-books.html" ? " active" : "");
@@ -162,7 +162,7 @@ function injectChrome() {
   }
 
   const mobileNav = document.querySelector(".mobile-nav");
-  if (mobileNav && !mobileNav.querySelector('a[href="digital-books.html"]')) {
+  if (false && mobileNav && !mobileNav.querySelector('a[href="digital-books.html"]')) {
     const mLink = document.createElement("a");
     mLink.href = "digital-books.html";
     if (curFile === "digital-books.html") mLink.className = "active";
@@ -218,7 +218,6 @@ function injectChrome() {
       { href: "index.html", label: "Dashboard", svg: `<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>` },
       { href: "topics.html", label: "Topic-Based", svg: `<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>` },
       { href: "books.html", label: "Book-Wise", svg: `<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>` },
-      { href: "digital-books.html", label: "Digital Books", svg: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="16" y2="11"/>` },
       { href: "progress.html", label: "Progress", svg: `<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>` },
       { href: "leaderboard.html", label: "Leaderboard", svg: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>` }
     ];

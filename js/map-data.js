@@ -390,16 +390,24 @@
         this._canvas.style.top = "0";
         this._canvas.style.left = "0";
         this._canvas.style.pointerEvents = "none";
+        this._canvas.classList.add("leaflet-zoom-animated"); // grows and shrinks together with the map
         pane.appendChild(this._canvas);
+        m.on("zoomanim", this._zoomWithMap, this);
         m.on("move zoom viewreset resize zoomend moveend", this._draw, this);
         this._draw();
       },
       onRemove: function (m) {
+        m.off("zoomanim", this._zoomWithMap, this);
         m.off("move zoom viewreset resize zoomend moveend", this._draw, this);
         if (this._canvas && this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
       },
+      _zoomWithMap: function (e) {
+        const corner = this._map.containerPointToLatLng([0, 0]);
+        L.DomUtil.setTransform(this._canvas, this._map._latLngToNewLayerPoint(corner, e.zoom, e.center), this._map.getZoomScale(e.zoom));
+      },
       _draw: function () {
         if (!this._map || !this._canvas) return;
+        this._canvas.style.boxShadow = "0 0 0 6000px " + this._fillColor; // keeps the outside covered while zooming out
         const size = this._map.getSize();
         if (!size.x || !size.y) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
