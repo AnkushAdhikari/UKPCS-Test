@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-  <link rel="stylesheet" href="./quiz-mobile.css" />
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -393,8 +392,7 @@
     /* setup screen */
     .gl-hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     .mq-start h1 { font-size: 30px; line-height: 1.12; letter-spacing: -0.02em; }
-    .gl-ring { flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(#4f46e5 calc(var(--p) * 1%), var(--border) 0); -webkit-mask: none; position: relative; }
-    .gl-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fbfaff; } html[data-theme="dark"] .gl-ring::before { background: #232834; }
+.gl-ring { flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; text-align: center; background: conic-gradient(#4f46e5 calc(var(--p) * 1%), var(--border) 0); -webkit-mask: none; mask: none; position: relative; }    .gl-ring::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #fbfaff; } html[data-theme="dark"] .gl-ring::before { background: #232834; }
     .gl-ring span { position: relative; font: 800 17px/1.05 "Plus Jakarta Sans", sans-serif; } .gl-ring small { display: block; font: 600 10.5px/1.3 "Inter", sans-serif; color: var(--muted); }
     .mq-field-label { text-transform: none; letter-spacing: 0; font-size: 13.5px; }
     #mqTopicChips { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 9px; }
@@ -456,6 +454,8 @@
     @media (max-width: 760px) { .mq-topbar { height: auto; flex-basis: auto; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
+  <!-- must stay after the styles above, or the phone rules are ignored -->
+  <link rel="stylesheet" href="./quiz-mobile.css?v=2" />
 </head>
 <body>
   <!-- Himalayan scene behind the glass panels -->
@@ -973,6 +973,15 @@
       function clearSavedSession() { removeStorage(STORAGE_ACTIVE_SESSION); }
 
       // Map Setup
+      const isPhone = () => matchMedia("(max-width: 900px) and (orientation: portrait)").matches;
+      const isSmall = () => isPhone() || matchMedia("(orientation: landscape) and (max-height: 500px)").matches;
+      const zoomRoom = () => isPhone() ? [0, innerHeight > 700 ? 46 : 4] : [60, 0];
+      let keepInView = null;
+      function showWholeState() {
+        if (!geoLayer) return;
+        keepInView = () => map.fitBounds(geoLayer.getBounds().pad(0.03), { paddingBottomRight: zoomRoom(), animate: false });
+        keepInView();
+      }
       const UK_BOUNDS = L.latLngBounds([[26.8, 75.5], [33.2, 83.2]]);
       const map = L.map("quizMap", {
         center: [30.08, 79.22], zoom: 7.25, minZoom: 5, maxZoom: 14,
@@ -1048,7 +1057,7 @@
           renderPins();
           clipRelief();
           const b = geoLayer.getBounds();
-          if (b && b.isValid()) { map.fitBounds(b.pad(0.05), { paddingBottomRight: [60, 0] }); map.setMaxBounds(b.pad(1.1)); }
+          if (b && b.isValid()) { map.fitBounds(b.pad(0.05), { paddingBottomRight: zoomRoom() }); map.setMaxBounds(b.pad(1.1)); }
         }).catch(() => {});
 
       function pinColor(cat) {
@@ -1154,7 +1163,7 @@
         if (left.classList.contains("setup") === setup) return;
         left.classList.toggle("setup", setup);
         map.invalidateSize({ animate: false });
-        if (!setup && geoLayer) { map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: [60, 0], animate: false }); renderPins(); }
+        if (!setup && geoLayer) { map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: zoomRoom(), animate: false }); renderPins(); }
       }).observe(document.getElementById("mqStartScreen"), { attributes: true, attributeFilter: ["class"] });
 
       function stopTimer() { if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; } }
@@ -1334,7 +1343,8 @@
             b.onclick = () => stageAnswer(o.id); grid.appendChild(b);
           });
           highlightPoly(q.answerId, "#f59e0b");
-          if (cLoc) map.flyTo([cLoc.lat, cLoc.lng], 8.5, { duration: 0.4 });
+          if (isSmall()) showWholeState(); // on a small map the whole state is a better clue than a close-up
+          else if (cLoc) map.flyTo([cLoc.lat, cLoc.lng], 8.5, { duration: 0.4 });
         } else if (state.listView) {
           document.getElementById("mqStagedLabel").textContent = prevPick ? "Option selected — press Confirm Answer." : pickHint();
           renderListChoices();
@@ -1345,6 +1355,7 @@
           highlightPoly(prevPick, prevPick ? "#5b63f6" : null);
         }
 
+        if (isSmall() && !alreadyGraded) showWholeState();
         if (alreadyGraded) {
           showGradedFeedback(q, prevPick, state.results[state.idx]);
         }
@@ -1355,16 +1366,25 @@
         compareGroup.clearLayers();
         const chosen = placeById(chosenId);
         const correct = placeById(correctId);
+        const narrow = map.getSize().x < 500, north = chosen && correct && chosen.lat > correct.lat;
         if (chosen && correct && chosen.id !== correct.id) {
           L.polyline([[chosen.lat, chosen.lng], [correct.lat, correct.lng]], { color: "#C1121F", weight: 2.5, dashArray: "6 6" }).addTo(compareGroup);
-          L.circleMarker([chosen.lat, chosen.lng], { radius: 12, color: "#C1121F", weight: 3, fillColor: "#C1121F", fillOpacity: 0.25 }).bindTooltip("Your pick: " + chosen.name, { permanent: true, direction: "left" }).addTo(compareGroup);
-          L.circleMarker([correct.lat, correct.lng], { radius: 12, color: "#10b981", weight: 3, fillColor: "#10b981", fillOpacity: 0.28 }).bindTooltip("Correct: " + correct.name, { permanent: true, direction: "right" }).addTo(compareGroup);
+          L.circleMarker([chosen.lat, chosen.lng], { radius: 12, color: "#C1121F", weight: 3, fillColor: "#C1121F", fillOpacity: 0.25 }).bindTooltip("Your pick: " + chosen.name, { permanent: true, direction: narrow ? (north ? "top" : "bottom") : "left" }).addTo(compareGroup);
+          L.circleMarker([correct.lat, correct.lng], { radius: 12, color: "#10b981", weight: 3, fillColor: "#10b981", fillOpacity: 0.28 }).bindTooltip("Correct: " + correct.name, { permanent: true, direction: narrow ? (north ? "bottom" : "top") : "right" }).addTo(compareGroup);
           highlightPoly(correct.id, "#10b981");
-          map.fitBounds(L.latLngBounds([[chosen.lat, chosen.lng], [correct.lat, correct.lng]]).pad(0.45));
+          const both = L.latLngBounds([[chosen.lat, chosen.lng], [correct.lat, correct.lng]]);
+          if (narrow) {
+            keepInView = () => {
+              const h = map.getSize().y, up = isPhone(); // leave room for the two name labels and the zoom buttons
+              map.fitBounds(both, { paddingTopLeft: [up && innerHeight <= 700 ? 135 : 95, Math.min(52, h * 0.27)], paddingBottomRight: [up ? 95 : 130, Math.min(up ? 92 : 62, h * 0.45)], maxZoom: 9.5, animate: false });
+            };
+            keepInView();
+          } else map.fitBounds(both.pad(0.45));
         } else if (correct) {
           L.circleMarker([correct.lat, correct.lng], { radius: 13, color: "#10b981", weight: 3, fillColor: "#10b981", fillOpacity: 0.28 }).bindTooltip("Correct: " + correct.name, { permanent: true, direction: "top" }).addTo(compareGroup);
           highlightPoly(correct.id, "#10b981");
           map.flyTo([correct.lat, correct.lng], 8.5, { duration: 0.4 });
+          keepInView = () => map.setView([correct.lat, correct.lng], 8.5, { animate: false });
         }
       }
 
@@ -1884,7 +1904,7 @@
       };
       document.getElementById("mqZoomIn").onclick = () => map.zoomIn(0.75);
       document.getElementById("mqZoomOut").onclick = () => map.zoomOut(0.75);
-      document.getElementById("mqResetView").onclick = () => { if (geoLayer) map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: [60, 0], animate: true }); else map.setView([30.08, 79.22], 7.25); };
+      document.getElementById("mqResetView").onclick = () => { if (geoLayer) map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: zoomRoom(), animate: true }); else map.setView([30.08, 79.22], 7.25); };
       function syncQuizZoomState() {
         const z = map.getZoom();
         document.getElementById("mqZoomIn").style.opacity = z >= map.getMaxZoom() ? "0.45" : "1";
@@ -1899,6 +1919,14 @@
         else if (e.key === "0") document.getElementById("mqResetView").click();
       });
       window.addEventListener("resize", () => map.invalidateSize());
+      // On phones the question panel grows and shrinks, so the map follows and keeps its subject in view
+      if (window.ResizeObserver) new ResizeObserver(() => {
+        map.invalidateSize({ animate: false });
+        if (isSmall() && keepInView) keepInView();
+      }).observe(document.getElementById("quizMap"));
+      // once the student moves the map, leave it where they put it
+      map.on("dragstart", () => { keepInView = null; });
+      map.getContainer().addEventListener("touchstart", e => { if (e.touches.length > 1) keepInView = null; }, { passive: true });
 
 
       const FN_BASE = window.UKPCS_FUNCTIONS_URL || "https://asia-south1-ukpcs-test.cloudfunctions.net";
@@ -1944,7 +1972,7 @@
         state.initialized = true;
         setTimeout(() => {
           map.invalidateSize();
-          if (geoLayer && geoLayer.getBounds().isValid()) map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: [60, 0] });
+          if (geoLayer && geoLayer.getBounds().isValid()) map.fitBounds(geoLayer.getBounds().pad(0.05), { paddingBottomRight: zoomRoom() });
         }, 120);
 
         if (window.UKPCS_MAP_BACKEND) {

@@ -1,42 +1,125 @@
-/* Phone and tablet fixes for map-quiz.html */
+/* Phone and tablet layout for map-quiz.html. Load this AFTER the page's own <style>. */
 
 /* 16px inputs stop iPhone zooming in on focus */
 @media (pointer: coarse) { input, select, textarea { font-size: 16px !important; } }
 
-/* Upright phone and tablet: more room for the question */
+/* touch screens have no hover: the lift effect only made buttons jump */
+@media (hover: none) { .mq-btn:hover:not(:disabled), #mqTopicChips .mq-chip:hover { transform: none; } }
+
+/* ---------- Upright phone and tablet ---------- */
 @media (max-width: 900px) and (orientation: portrait) {
-  .mq-left { flex: 1.3 1 0; }
-  .mq-footer { flex-wrap: wrap; gap: 6px; }
+  /* top bar: all five modes visible, nothing to scroll */
+  .mq-topbar { height: auto; flex: 0 0 auto; flex-wrap: wrap; padding: 6px 8px; gap: 6px; }
+  .mq-utils { margin-left: auto; }
+  .mq-tabs-wrap { order: 3; flex: 1 0 100%; }
+  .mq-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 100%; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .mq-tab { position: relative; flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 4px 2px; font-size: 11.5px; }
+  .mq-badge.green { display: none; }
+  .mq-badge.red { position: absolute; top: 2px; right: 6px; padding: 1px 5px; }
+
+  /* the question takes the height it needs, the map takes the rest */
+  .mq-left { flex: 0 1 auto; height: auto; max-height: 58%; }
+  .mq-right { flex: 1 1 0; height: auto; min-height: 0; }
+  .mq-left.setup { flex: 1 1 auto; max-height: none; }
+  .mq-left:has(.mq-match.show), .mq-left:has(.mq-review.show) { max-height: 68%; }
+  .mq-left-body { padding: 10px; }
+
+  /* setup screen: Start sits in its own bar, not on top of the chips */
+  .mq-start { gap: 14px; }
+  #mqCountChips, #mqTimeChips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #mqCountChips .mq-chip, #mqTimeChips .mq-chip { padding: 0 6px; font-size: 12.5px; }
+  #mqCountChips .mq-chip:last-child { grid-column: span 2; }
+  .gl-go { bottom: -10px; margin: 0 -10px; padding: 10px; background: #f3f5f8; border-top: 1px solid var(--edge); }
+  html[data-theme="dark"] .gl-go { background: #1b2029; }
+
+  /* question */
+  .mq-meta-row { flex-wrap: nowrap; }
+  .mq-meta-row > div { flex-wrap: nowrap !important; }
+  .mq-pill { white-space: nowrap; }
+  /* the numbered row already shows which question you are on */
+  .mq-meta-row:has(.gl-streak.on) #mqProgressPill,
+  .mq-meta-row:has(.timer:not([style*="none"])) #mqProgressPill { display: none; }
+  .mq-active:has(.mq-review.show) #mqListToggleBtn { display: none !important; }
+  .mq-choices { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mq-choice-btn { padding: 8px 10px; font-size: 13px; overflow-wrap: anywhere; }
+  .mq-footer { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
   #mqStagedLabel { flex: 1 0 100%; }
-  .mq-footer > div { width: 100%; }
+  .mq-footer > div { width: 100%; flex-wrap: nowrap !important; }
   .mq-footer .mq-btn { flex: 1; }
-  .mq-match-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-  .mq-drag, .mq-drop { font-size: 12px; padding: 8px; overflow-wrap: anywhere; }
+
+  /* match */
+  .mq-match-grid { grid-template-columns: 1.25fr 1fr; gap: 6px; }
+  .mq-match-col { gap: 6px; }
+  .mq-drag, .mq-drop { font-size: 12px; line-height: 1.3; padding: 7px 9px; overflow-wrap: anywhere; }
+  .mq-drop:not(.done) span + span { display: none; }
+
+  /* zoom buttons lie flat under the map instead of covering the east */
+  .mq-zoom { flex-direction: row; left: 8px; right: auto; bottom: 8px; padding: 2px; }
+  .mq-zoom button { height: 40px; }
 }
-@media (max-width: 600px) {
+@media (max-width: 600px) and (orientation: portrait) {
   .mq-progress-track { display: none; }
   .mq-prompt { font-size: 15.5px; }
-  .mq-left-body { padding: 10px; }
 }
-/* Tablet: two answers per row */
-@media (min-width: 600px) and (max-width: 900px) {
-  .mq-choices { grid-template-columns: 1fr 1fr; }
+@media (max-width: 380px) and (orientation: portrait) {
+  .mq-logo-img { max-width: 92px; }
+  .mq-tab { font-size: 10.5px; }
+  .mq-meta-row .mq-btn, .mq-meta-row .mq-pill { font-size: 11px; padding-left: 7px; padding-right: 7px; }
+  .gl-ico { width: 32px; height: 32px; }
+  #mqTopicChips .mq-chip { grid-template-columns: 32px 1fr; padding: 8px; }
+}
+@media (max-width: 340px) and (orientation: portrait) {
+  .mq-topbar { padding: 6px; }
+  .mq-logo-pill { padding: 4px 5px; }
+  .mq-logo-img { max-width: 74px; }
+  .mq-back, .mq-utils .mq-btn { padding: 0 9px; font-size: 11.5px; }
+  .mq-tab { font-size: 9.5px; letter-spacing: -0.01em; }
+  .mq-meta-row, .mq-meta-row > div { gap: 4px !important; }
+  .mq-meta-row .mq-btn, .mq-meta-row .mq-pill { font-size: 10.5px; padding-left: 6px; padding-right: 6px; }
+}
+/* Small, short phones: save height */
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px) {
+  .mq-tab { min-height: 40px; }
+  /* pinch to zoom; only the reset button stays, so the small map is not covered */
+  #mqZoomIn, #mqZoomOut { display: none; }
+  .mq-tab svg { display: none; }
+  .mq-badge.red { top: -3px; right: 0; }
+  .mq-left { max-height: 62%; }
+  .mq-footer { flex-wrap: nowrap; }
+  #mqStagedLabel { flex: 1 1 0; min-width: 0; font-size: 11px !important; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .mq-footer > div { width: auto; flex: none !important; }
+  .mq-footer .mq-btn { padding: 0 10px; font-size: 12px; }
+  .mq-active { gap: 7px; }
+  .gl-ask .gl-ico { width: 30px; height: 30px; border-radius: 10px; }
+  .gl-ask { padding: 8px 10px; }
 }
 
-/* Phone turned sideways: question left, map right */
+/* ---------- Phone turned sideways: question left, map right ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   .mq-shell { padding: 6px; gap: 6px; }
   .mq-topbar { flex-wrap: nowrap; height: 50px; flex: 0 0 50px; padding: 0 8px; }
-  .mq-tabs-wrap { order: 0; flex: 1 1 0; }
-  .mq-back { display: none; }
+  .mq-tabs-wrap { order: 0; flex: 1 1 0; justify-content: flex-start; }
+  .mq-tab { padding: 0 9px; }
+  .mq-tab svg, .mq-badge.green, .mq-back { display: none; }
   .mq-logo-img { max-width: 80px; }
   .mq-split { flex-direction: row; gap: 6px; }
+  .mq-left, .mq-left.setup, .mq-right { flex: 1 1 0; width: auto; height: auto; }
+  .mq-left.setup + .mq-right { position: relative; left: auto; right: auto; height: auto; visibility: visible; }
   .mq-left-body { padding: 8px 10px; gap: 7px; }
   .mq-progress-track, .mq-palette { display: none; }
   .mq-prompt { font-size: 15px; }
-  .mq-choices { grid-template-columns: 1fr 1fr; }
+  .mq-choices, .mq-match-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mq-drag, .mq-drop { font-size: 12px; padding: 7px 9px; overflow-wrap: anywhere; }
+  .mq-drop:not(.done) span + span { display: none; }
+  .gl-go { bottom: -8px; margin: 0 -10px; padding: 8px 10px; background: #f3f5f8; }
+  html[data-theme="dark"] .gl-go { background: #1b2029; }
   .mq-footer { flex-wrap: nowrap; padding: 6px 8px; }
   #mqStagedLabel { display: none; }
   .mq-footer > div { width: 100%; justify-content: flex-end; }
-  .mq-zoom { flex-direction: row; bottom: 8px; right: 8px; }
+  .mq-meta-row, .mq-meta-row > div { flex-wrap: nowrap !important; }
+  .mq-pill { white-space: nowrap; }
+  .mq-meta-row .mq-btn, .mq-meta-row .mq-pill { font-size: 11.5px; padding-left: 9px; padding-right: 9px; }
+  .mq-meta-row:has(.gl-streak.on) #mqProgressPill { display: none; }
+  .mq-meta-row:has(.timer:not([style*="none"])) #mqScorePill { display: none; }
+  .mq-active:has(.mq-review.show) #mqListToggleBtn { display: none !important; }
 }
