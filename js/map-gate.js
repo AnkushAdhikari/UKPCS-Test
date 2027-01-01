@@ -3,8 +3,8 @@
   "use strict";
 
   // ===== SETTINGS: fill in the UPI ID to switch payments on =====
-  const UPI_ID = "";                       // for example "name@bank". While this is empty, no QR code is shown.
-  const PAYEE_NAME = "UKPCS Test Mocks";   // use the name students will see in their UPI app
+  const UPI_ID = "ankushadhikari9282@okicici";                       // for example "name@bank". While this is empty, no QR code is shown.
+  const PAYEE_NAME = "Ankush Singh Adhikari";   // use the name students will see in their UPI app
   // ==============================================================
 
   const MIN_AMOUNT = 49, MAX_AMOUNT = 100000;
@@ -110,47 +110,162 @@
     try {
       const r = await window.UKPCS_MAP_BACKEND.sendPayment(f.email, f.utr, n);
       if (r === "sent") {
-        save(f);
-        say("Received. We will check the payment by hand and then make your key. Press \u201cCheck My Key\u201d here later, even after you close this page.");
+        save(f); say("");
+        await showCard("pending", { utr: f.utr, email: f.email, claimedAmount: n });
+        keepChecking(f);
       } else if (r === "exists") {
-        save(f);
-        say("You already sent this UTR. Press \u201cCheck My Key\u201d.");
+        save(f); await check(f);
       } else say("This UTR was already sent from another account. Please check the number, or contact us.", true);
     } catch (err) { say("Your details could not be sent. Your payment is not lost. Please try again in a minute, or contact us.", true); }
     submitBtn.disabled = false;
   });
 
+  // ---------- Light wave (drawn on a small canvas; without WebGL the card simply changes) ----------
+  const card = $("payReady"), glow = $("payGlow"), formView = $("payFormView"), cardView = $("payCardView");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const WAVE_MS = 1150, GLOW_MS = 3000;
+  const draw = (function () {
+    const gl = glow.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const FRAG = "precision highp float;uniform vec2 s;uniform vec2 o;uniform float w,f,t,k;" +
+      "float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}" +
+      "float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+1.),u.x),u.y);}" +
+      "vec3 rain(float x){return .55+.45*cos(6.2832*(x+vec3(0.,.36,.64)));}" +
+      "void main(){vec2 p=gl_FragCoord.xy;float m=min(s.x,s.y);vec2 q=p/m;" +
+      "float wob=n(q*2.2+t*.5)-.5;float d=length((p-o*s)*vec2(1.,.92))/length(s)+wob*.11;" +
+      "float r=w*1.25-.12,x=(d-r)/.085;float ring=exp(-x*x)*smoothstep(0.,.12,w)*(1.-smoothstep(.82,1.,w));" +
+      "vec2 b=abs(p-s*.5)-s*.5+24.*(m/420.);float e=-(length(max(b,0.))+min(max(b.x,b.y),0.)-24.*(m/420.))/m;" +
+      "float lit=smoothstep(.1,-.1,d-r);float pat=smoothstep(.22,.72,n(q*2.1+vec2(t*.35,-t*.25)+3.));float edge=(exp(-e*(24.+40.*n(q*1.7-t*.6)))*(.18+.82*pat)+.4*exp(-e*150.))*lit*f;" +
+      "float a=atan(p.y-s.y*.5,p.x-s.x*.5)/6.2832;" +
+      "vec3 c1,c2;if(k<.5){c1=mix(rain(x*.17+.12+q.x*.25),vec3(1.),.42*exp(-x*x*3.));c2=mix(rain(a+t*.07+.1),vec3(.72,.74,.95),.34);}" +
+      "else if(k<1.5){c1=mix(vec3(.2,.75,.12),vec3(.86,1.,.84),exp(-x*x*2.5));c2=mix(vec3(.25,.8,.1),vec3(.05,.62,.5),n(q*1.5+t*.3));}" +
+      "else{c1=mix(vec3(.8,.16,.12),vec3(1.,.8,.76),exp(-x*x*2.5)*.7);c2=vec3(.85,.2,.15);}" +
+      "float haze=lit*(1.-smoothstep(.55,1.,w))*.5;" +
+      "float A=clamp(ring*.95+edge*.85+haze,0.,1.);vec3 C=c1*ring*.95+c2*edge*.85+vec3(.11)*haze;" +
+      "C+=(h(p+t)-.5)*.05*A;gl_FragColor=vec4(min(C,vec3(A)),A);}";
+    const make = function (type, src) { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, make(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
+    gl.attachShader(pr, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const at = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    const u = function (k) { return gl.getUniformLocation(pr, k); }, us = u("s"), uo = u("o"), uw = u("w"), uf = u("f"), ut = u("t"), uk = u("k");
+    return function (ms, top, kind) {
+      const q = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(glow.clientWidth * q), H = Math.round(glow.clientHeight * q);
+      if (!W || !H) return;
+      if (glow.width !== W || glow.height !== H) { glow.width = W; glow.height = H; gl.viewport(0, 0, W, H); }
+      const w = Math.min(ms / WAVE_MS, 1);
+      gl.uniform2f(us, W, H); gl.uniform2f(uo, 0.5, top ? 0.97 : 0.03);
+      gl.uniform1f(uw, w * w * (3 - 2 * w)); gl.uniform1f(uf, Math.pow(Math.max(0, 1 - Math.max(0, ms - WAVE_MS) / (GLOW_MS - WAVE_MS)), 1.5));
+      gl.uniform1f(ut, ms / 1000); gl.uniform1f(uk, kind); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+  })();
+  let waveId = 0;
+  function wave(top, kind) {
+    cancelAnimationFrame(waveId);
+    if (!draw) return;
+    const t0 = performance.now(); glow.style.opacity = 1;
+    (function frame(now) {
+      const ms = Math.max(0, now - t0);
+      if (ms >= GLOW_MS) { glow.style.opacity = 0; return; }
+      draw(ms, top, kind); waveId = requestAnimationFrame(frame);
+    })(t0);
+  }
+
+  // ---------- Card states: form, pending, approved, rejected ----------
+  const COPY = {
+    pending: { title: "We are checking your payment", status: "Waiting for approval", note: "Ankush checks each payment by hand. You can close this page and come back later.", btn: "Check Again", kind: 0 },
+    approved: { title: "Payment approved", status: "Approved", note: "This key works on one device.", btn: "Use This Key & Unlock", kind: 1 },
+    rejected: { title: "Payment not approved", status: "Not found", note: "We could not find this payment. Please check the UTR, or contact us.", btn: "Enter the UTR Again", kind: 2 }
+  };
+  let turn = 0;
+  function fill(view, p) {
+    const c = COPY[view];
+    card.dataset.view = view;
+    formView.hidden = view !== "form"; cardView.hidden = view === "form";
+    if (!c) return;
+    $("pcTitle").textContent = c.title; $("pcStatus").textContent = c.status; $("pcNote").textContent = c.note;
+    $("pcAmount").textContent = "\u20b9" + Number(p.claimedAmount).toLocaleString("en-IN");
+    $("pcTo").textContent = PAYEE_NAME; $("pcUtr").textContent = p.utr; $("pcEmail").textContent = p.email;
+    $("pcBtn").textContent = c.btn; $("pcBtn").disabled = false;
+    $("pcBack").hidden = view !== "pending";
+    $("keyText").textContent = view === "approved" ? p.key : ""; $("keyBox").hidden = view !== "approved";
+  }
+  async function showCard(view, p) {
+    if (card.dataset.view === view && (view === "form" || $("pcUtr").textContent === p.utr)) return;
+    const my = ++turn, old = formView.hidden ? cardView : formView, hadFocus = card.contains(document.activeElement);
+    const back = view === "form";
+    if (calm.matches || !card.animate || !card.offsetParent) fill(view, p);
+    else {
+      const h0 = card.offsetHeight;
+      if (!back) wave(view !== "pending", COPY[view].kind);
+      const out = old.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(9px)" }], { duration: back ? 160 : 520, easing: "ease-in", fill: "forwards" });
+      await out.finished.catch(function () {});
+      out.cancel();
+      if (my !== turn) return;
+      fill(view, p);
+      const h1 = card.offsetHeight;
+      card.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 520, easing: "cubic-bezier(.2,.8,.2,1)" });
+      const now = formView.hidden ? cardView : formView;
+      Array.from(now.children).forEach(function (el, i) {
+        el.animate([
+          { opacity: 0, filter: "blur(8px)", transform: "translateY(6px)", textShadow: "-3px 0 rgba(255,80,60,.8), 3px 0 rgba(60,140,255,.8)" },
+          { opacity: 1, filter: "blur(0)", transform: "none", textShadow: "0 0 rgba(255,80,60,0), 0 0 rgba(60,140,255,0)" }
+        ], { duration: 560, delay: i * 55, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      });
+      if (view === "approved") document.querySelector(".pc-i-ok path").animate([{ strokeDashoffset: 18 }, { strokeDashoffset: 0 }], { duration: 380, delay: 320, easing: "ease-out", fill: "backwards" });
+    }
+    // the form is taller than the card, so on a phone the card could end up above the screen
+    const box = card.getBoundingClientRect();
+    if (box.top < 0 || box.top > innerHeight * 0.6) card.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+    if (hadFocus) (back ? utrInput : cardView).focus({ preventScroll: true });
+  }
+
   // ---------- Check My Key ----------
-  let timer = 0, tries = 0, busy = false;
-  function stopPolling() { clearTimeout(timer); timer = 0; tries = 0; checkBtn.textContent = "Check My Key"; }
-  function showKey(key) {
-    $("keyText").textContent = key; $("keyBox").hidden = false; 
-    say("Your key is ready.");
+  let timer = 0, tries = 0, busy = false, last = null;
+  function stopPolling() { clearTimeout(timer); timer = 0; tries = 0; }
+  function keepChecking(f) {
+    last = f; clearTimeout(timer); timer = 0;
+    if (++tries < POLL_MAX) timer = setTimeout(function () { check(f); }, POLL_MS);
+    else { stopPolling(); $("pcNote").textContent = "Still waiting. You can close this page and press \u201cCheck Again\u201d later."; }
   }
   async function check(f) {
     if (busy) return;
-    busy = true;
-    let again = false;
+    busy = true; last = f;
     try {
       const p = await window.UKPCS_MAP_BACKEND.checkPayment(f.utr);
-      if (!p) say("No payment found with this UTR in your account. Please check the number, or send your details first.", true);
-      else if (p.status === "approved" && p.key) { save(f); showKey(p.key); }
-      else if (p.status === "rejected") say("We could not find this payment, so it was not approved. Please check the UTR, or contact us.", true);
-      else { save(f); again = true; say("Your payment is still being checked. This page looks again every 20 seconds."); }
-    } catch (e) { say("Could not check right now. Please try again in a minute.", true); }
-    busy = false;
-    if (again && ++tries < POLL_MAX) { checkBtn.textContent = "Checking\u2026 (stop)"; timer = setTimeout(function () { check(f); }, POLL_MS); }
-    else {
-      if (again) say("Your payment is still being checked. You can close this page and press \u201cCheck My Key\u201d later.");
-      stopPolling();
+      if (!last) { busy = false; return; } // the student went back to the form while this was loading
+      if (!p) { stopPolling(); await showCard("form"); say("No payment found with this UTR in your account. Please check the number, or send your details first.", true); }
+      else {
+        const view = p.status === "approved" && p.key ? "approved" : p.status === "rejected" ? "rejected" : "pending";
+        say(""); if (view !== "rejected") save(f);
+        await showCard(view, p);
+        if (view === "pending") keepChecking(f); else stopPolling();
+      }
+    } catch (e) {
+      const text = "Could not check right now. Please try again in a minute.";
+      if (formView.hidden) { $("pcNote").textContent = text; keepChecking(f); } else say(text, true);
     }
+    busy = false;
   }
   checkBtn.addEventListener("click", function () {
-    if (timer) { stopPolling(); say("Stopped. Press \u201cCheck My Key\u201d to look again."); return; }
     const f = readForm();
-    if (f) { say("Checking..."); check(f); }
+    if (f) { stopPolling(); say("Checking..."); check(f); }
   });
-  $("useKeyBtn").addEventListener("click", function () {
+  function backToForm() { stopPolling(); last = null; say(""); showCard("form"); }
+  $("pcBack").addEventListener("click", backToForm);
+  $("pcBtn").addEventListener("click", async function () {
+    const view = card.dataset.view, btn = this;
+    if (view === "rejected") { backToForm(); return; }
+    if (view === "pending") {
+      stopPolling(); btn.disabled = true; btn.textContent = "Checking\u2026";
+      $("pcNote").textContent = COPY.pending.note;
+      await check(last);
+      if (card.dataset.view === "pending") { btn.disabled = false; btn.textContent = COPY.pending.btn; }
+      return;
+    }
     $("unlockCodeInput").value = $("keyText").textContent;
     $("unlockForm").requestSubmit();
     $("unlockForm").scrollIntoView({ block: "center" });

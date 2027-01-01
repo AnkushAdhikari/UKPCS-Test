@@ -1377,9 +1377,42 @@
     .gp-form { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); }
     .gp-msg { min-height: 40px; margin: 0; font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--text); }
     .gp-msg.bad { color: #b91c1c; }
-    .gp-key { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-solid); border: 2px solid #16a34a; }
-    .gp-key code { font: 600 16px/1.3 "JetBrains Mono", monospace; flex: 1 1 170px; }
 
+    /* Payment card: always dark, a wave of light crosses it when the state changes */
+    .ukmap-lock-gate .pc { position: relative; scroll-margin-top: 16px; overflow: hidden; isolation: isolate; padding: 20px; border-radius: 24px; background: #1c1c1e; border: 1px solid #333336; color: #f5f5f7; color-scheme: dark; }
+    .pc-glow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0; }
+    .pc-view { position: relative; z-index: 1; }
+    .pc-view[hidden] { display: none; }
+    .ukmap-lock-gate .pc :is(.gp-step, .gp-field, .gp-msg) { color: #f5f5f7; }
+    .ukmap-lock-gate .pc .gp-note { color: #a9a9b0; }
+    .ukmap-lock-gate .pc .gp-note a { color: #9db8ff; }
+    .ukmap-lock-gate .pc .gp-msg.bad { color: #ff9b9b; }
+    .ukmap-lock-gate .pc .gp-field input { background: #28282b; border-color: #47474c; color: #f5f5f7; }
+    .ukmap-lock-gate .pc .gp-field input::placeholder { color: #a0a0a8; }
+    .ukmap-lock-gate .pc :is(.gp-btn, .gp-chip) { background: #2c2c2f; border-color: #47474c; color: #f5f5f7; border-radius: 999px; }
+    .ukmap-lock-gate .pc :is(.gp-btn.main, .gp-chip[aria-pressed="true"]) { background: #f5f5f7; border-color: #f5f5f7; color: #111113; }
+    .ukmap-lock-gate .pc :is(.gp-btn, .gp-chip):hover { border-color: #8e8e95; }
+    .ukmap-lock-gate .pc .gp-form { border-top-color: #333336; margin-top: 16px; }
+    .pc-done { display: grid; gap: 14px; justify-items: center; max-width: 400px; margin: 0 auto; text-align: center; outline: none; }
+    .pc-icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #3a3a3e; }
+    .pc-icon svg { display: none; width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .pc[data-view="pending"] .pc-i-wait, .pc[data-view="approved"] .pc-i-ok, .pc[data-view="rejected"] .pc-i-no { display: block; }
+    .pc[data-view="approved"] .pc-icon { background: #1f8a0c; }
+    .pc[data-view="rejected"] .pc-icon { background: #c0322b; }
+    .pc-i-ok path { stroke-dasharray: 18; }
+    .pc-title { margin: 0; font-size: 14px; font-weight: 600; color: #b9b9c0; }
+    .pc-amount { margin: 2px 0 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums; }
+    .pc-rows { width: 100%; margin: 0; padding: 2px 14px; border: 1px solid #333336; border-radius: 16px; background: #232326; box-sizing: border-box; }
+    .pc-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; font-size: 13px; }
+    .pc-rows > div + div { border-top: 1px solid #333336; }
+    .pc-rows dt { color: #a9a9b0; font-weight: 500; flex: none; }
+    .pc-rows dd { margin: 0; color: #fff; font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+    .pc-rows code { font: 600 15px/1.3 "JetBrains Mono", monospace; color: #8ff07a; user-select: all; }
+    .pc-btn { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: #f5f5f7; color: #111113; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .pc-btn:hover { background: #fff; }
+    .pc-btn:disabled { opacity: 0.7; cursor: progress; }
+    .pc-link { min-height: 44px; padding: 0 12px; margin-top: -8px; border: 0; background: none; color: #a9a9b0; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .pc-link:hover { color: #fff; }
     .gp-sec h3 { margin: 6px 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
     .gp-sec > .gp-note { margin-bottom: 12px; }
     html[data-theme="dark"] .ukmap-lock-gate .gp-note { color: #b9c3de; }
@@ -1484,7 +1517,9 @@
           <div class="gp-pay-body">
             <p class="gp-note" id="paySoon">Online payment is not open yet. Please ask Ankush for a key.</p>
             <p class="gp-signin gp-any" id="paySignIn" hidden>Please sign in before you pay. Your payment and your key are saved to your account. <a href="index.html">Sign in on the Dashboard</a></p>
-            <div class="gp-any" id="payReady" hidden>
+            <div class="gp-any pc" id="payReady" data-view="form" hidden>
+              <canvas class="pc-glow" id="payGlow" aria-hidden="true"></canvas>
+              <div class="pc-view" id="payFormView">
               <div class="gp-pay-cols">
                 <div>
                   <p class="gp-step">1. Choose an amount and pay by UPI</p>
@@ -1517,12 +1552,31 @@
                   <button type="button" class="gp-btn" id="checkKeyBtn">Check My Key</button>
                 </div>
                 <p class="gp-msg" id="payMsg" role="status"></p>
-                <div class="gp-key gp-any" id="keyBox" hidden>
-                  <code id="keyText"></code>
-                  <button type="button" class="gp-btn main" id="useKeyBtn">Use This Key &amp; Unlock</button>
-                </div>
                 <p class="gp-note">Each payment is checked by hand, so the key is not instant. One key works on one device. See <a href="privacy.html">Privacy</a> and <a href="contact.html">Contact</a>.</p>
               </form>
+              </div>
+              <!-- Shown after the details are sent: waiting, approved or not approved -->
+              <div class="pc-view pc-done" id="payCardView" tabindex="-1" hidden>
+                <div class="pc-icon" id="pcIcon" aria-hidden="true">
+                  <svg class="pc-i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+                  <svg class="pc-i-ok" viewBox="0 0 24 24"><path d="M6.5 12.5l3.6 3.6 7.4-8" /></svg>
+                  <svg class="pc-i-no" viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8" /></svg>
+                </div>
+                <div role="status">
+                  <p class="pc-title" id="pcTitle"></p>
+                  <p class="pc-amount" id="pcAmount"></p>
+                </div>
+                <dl class="pc-rows">
+                  <div><dt>To</dt><dd id="pcTo"></dd></div>
+                  <div><dt>UTR</dt><dd id="pcUtr"></dd></div>
+                  <div><dt>Email</dt><dd id="pcEmail"></dd></div>
+                  <div><dt>Status</dt><dd id="pcStatus"></dd></div>
+                  <div class="pc-key gp-any" id="keyBox" hidden><dt>Your key</dt><dd><code id="keyText"></code></dd></div>
+                </dl>
+                <p class="gp-note" id="pcNote"></p>
+                <button type="button" class="pc-btn" id="pcBtn"></button>
+                <button type="button" class="pc-link" id="pcBack">Use a different UTR</button>
+              </div>
             </div>
           </div>
         </details>
