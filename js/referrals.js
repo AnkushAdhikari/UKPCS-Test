@@ -110,7 +110,8 @@ function inviteLink(user) {
 const REF_CSS =
   '.ref-mad{position:relative;overflow:hidden;margin:14px auto 0;max-width:460px;width:100%;box-sizing:border-box;' +
     'padding:18px 18px 19px;border-radius:22px;background:#0e0f13;color:#e7e9ee;border:1px solid rgba(255,255,255,.08);' +
-    'box-shadow:0 18px 50px rgba(2,6,23,.45);font:400 13px/1.5 Inter,system-ui,sans-serif;}' +
+    'box-shadow:0 18px 50px rgba(2,6,23,.45);font-family:inherit;font-size:13px;line-height:1.5;}' +
+  '.ref-mad button,.ref-mad input,.ref-mad textarea,.ref-mad a{font-family:inherit;}' + // match the page font (Plus Jakarta Sans)
   '.ref-mad::before{content:"";position:absolute;z-index:0;left:50%;top:-65%;width:170%;height:150%;transform:translateX(-50%);' +
     'background:conic-gradient(from 160deg at 50% 50%,#ff6b9d,#ffd166,#06d6a0,#4cc9f0,#b388ff,#ff6b9d);' +
     'filter:blur(48px);opacity:.34;pointer-events:none;animation:ref-spin 14s linear infinite;}' +
@@ -118,24 +119,24 @@ const REF_CSS =
   '@media (prefers-reduced-motion:reduce){.ref-mad::before{animation:none;}}' +
   '.ref-mad>*{position:relative;z-index:1;}' +
   '.ref-ico{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:9px;}' +
-  '.ref-h{font:800 17px Inter,sans-serif;color:#fff;letter-spacing:-.2px;}' +
+  '.ref-h{font-weight:800;font-size:17px;color:#fff;letter-spacing:-.2px;}' +
   '.ref-sub{margin:4px 0 13px;color:#aab2c5;}' +
   '.ref-ticks{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;}' +
   '.ref-tick{display:flex;align-items:flex-start;gap:9px;color:#d7dbe6;}' +
   '.ref-tick i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:rgba(6,214,160,.18);color:#34d399;' +
-    'display:flex;align-items:center;justify-content:center;font-style:normal;font:900 11px Inter,sans-serif;}' +
-  '.ref-prog{font:700 13px Inter,sans-serif;margin:0 0 9px;color:#c7d2fe;}' +
+    'display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:11px;}' +
+  '.ref-prog{font-weight:700;font-size:13px;margin:0 0 9px;color:#c7d2fe;}' +
   '.ref-linkrow{display:flex;gap:8px;flex-wrap:wrap;}' +
   '.ref-link{flex:1 1 180px;min-width:0;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);' +
-    'background:rgba(255,255,255,.05);color:#e7e9ee;font:500 12px ui-monospace,monospace;}' +
-  '.ref-copy,.ref-cta{border:0;cursor:pointer;background:#fff;color:#0e0f13;font:800 13px Inter,sans-serif;}' +
+    'background:rgba(255,255,255,.05);color:#e7e9ee;font-weight:500;font-size:12px;}' + // inherits the page font like the rest of the card
+  '.ref-copy,.ref-cta{border:0;cursor:pointer;background:#fff;color:#0e0f13;font-weight:800;font-size:13px;}' +
   '.ref-copy{padding:11px 17px;border-radius:13px;}' +
   '.ref-cta{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:12px;border-radius:999px;text-align:center;text-decoration:none;}' +
-  '.ref-rev{margin-top:12px;background:none;border:0;color:#9db4ff;font:600 12px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline;}' +
+  '.ref-rev{margin-top:12px;background:none;border:0;color:#9db4ff;font-weight:600;font-size:12px;cursor:pointer;padding:0;text-decoration:underline;}' +
   '.ref-form{display:none;margin-top:9px;gap:8px;flex-direction:column;}' +
   '.ref-form input,.ref-form textarea{padding:10px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);' +
-    'background:rgba(255,255,255,.05);color:#e7e9ee;font:500 12px Inter,sans-serif;resize:vertical;}' +
-  '.ref-submit{padding:11px 14px;border-radius:13px;border:0;background:#10b981;color:#06281d;font:800 13px Inter,sans-serif;cursor:pointer;}';
+    'background:rgba(255,255,255,.05);color:#e7e9ee;font-weight:500;font-size:12px;resize:vertical;}' +
+  '.ref-submit{padding:11px 14px;border-radius:13px;border:0;background:#10b981;color:#06281d;font-weight:800;font-size:13px;cursor:pointer;}';
 
 function injectStyle() {
   if (document.getElementById("ref-style")) return;
