@@ -68,7 +68,7 @@
     .stat-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
     .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 3000; }
     .toast.show { display: block; }
-    @media (max-width: 720px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } .topbar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 8px 14px; } .topbar > div:last-child { flex-wrap: wrap; } }
+    @media (max-width: 720px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -77,17 +77,7 @@
       <img src="./logo.png" alt="UKPCS" style="height:34px;margin-bottom:8px;" />
       <h2 id="gateTitle" style="margin:0 0 8px;">Verifying Admin Session...</h2>
       <p id="gateDesc" style="margin:0 0 14px;font-size:13.5px;color:var(--muted);">Checking Firebase Auth owner permissions on server.</p>
-      <form id="passkeyForm" hidden novalidate style="text-align:left;">
-        <label for="passkeyInput">Owner passkey</label>
-        <div style="display:flex;gap:8px;">
-          <input id="passkeyInput" type="password" autocomplete="current-password" required style="flex:1;min-width:0;font-size:16px;" />
-          <button type="button" class="btn" id="toggleKeyBtn" aria-pressed="false">Show</button>
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;margin:12px 0;cursor:pointer;"><input type="checkbox" id="keepUnlocked" checked style="width:18px;min-height:18px;" /> Keep unlocked on this device</label>
-        <button type="submit" class="btn primary" id="unlockBtn" style="width:100%;">Unlock Admin Studio</button>
-        <div id="gateErr" role="alert" style="min-height:20px;margin-top:8px;font-size:13px;font-weight:600;color:var(--error);"></div>
-      </form>
-      <a href="map.html" class="btn" style="width:100%;">Back to Map Atlas</a>
+      <a href="map.html" class="btn primary">Back to Map Atlas</a>
     </div>
   </div>
 
@@ -96,8 +86,6 @@
       <div class="brand"><img src="./logo.png" alt="UKPCS" /><span>Atlas Admin Studio</span></div>
       <div style="display:flex;gap:8px;">
         <a href="map.html" class="btn">&larr; Atlas</a>
-        <a href="admin.html" class="btn">Admin page</a>
-        <button type="button" class="btn" id="lockBtn">Lock</button>
         <button type="button" class="btn" id="themeBtn">Theme</button>
       </div>
     </header>
@@ -114,7 +102,7 @@
       <section class="pane show" id="pane-content">
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <h3 style="margin:0;">Add / Edit Place, Question or Mnemonic </h3>
+            <h3 style="margin:0;">Add / Edit Place, Question or Mnemonic (Server-Verified)</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn" id="loadItemBtn">Load Existing Item</button>
               <button type="button" class="btn" id="undoRevBtn">Undo Last Edit</button>
@@ -126,11 +114,10 @@
               <div>
                 <label>Collection</label>
                 <select id="cfCol">
-                  <option value="map_questions">Quiz Questions (map_questions)</option>
                   <option value="atlas_items">Places / Map Shapes (atlas_items)</option>
+                  <option value="map_questions">Quiz Questions (map_questions)</option>
                   <option value="mnemonics">Bilingual Mnemonics (mnemonics)</option>
                 </select>
-                <div id="cfColNote" role="status" style="margin-top:4px;font-size:12px;font-weight:600;color:var(--amber);"></div>
               </div>
               <div><label>Item ID (unique slug)</label><input type="text" id="cfId" required placeholder="e.g. mn-panch-kedar or q_custom_1" /></div>
               <div><label>Title / English Text</label><input type="text" id="cfEn" required placeholder="English name, prompt, or mnemonic trick" /></div>
@@ -168,7 +155,6 @@
       <section class="pane" id="pane-tests">
         <div class="card">
           <h3 style="margin:0;">Create Immutable Custom Batch Test</h3>
-          <p class="needs-functions" hidden style="margin:0;padding:12px;border-radius:10px;background:rgba(217,119,6,0.14);font-size:13px;font-weight:600;line-height:1.5;">Batch tests are switched off. They need Cloud Functions, and those need the Firebase Blaze plan.</p>
           <form id="customTestForm" style="display:flex;flex-direction:column;gap:10px;">
             <div class="grid-2">
               <div><label>Test Title</label><input type="text" id="ctTitle" required placeholder="e.g. UKPCS Batch 1 — Rivers & Passes Mock" /></div>
@@ -204,7 +190,6 @@
               <button type="button" class="btn primary" id="loadAnalyticsBtn">Load Analytics</button>
             </div>
           </div>
-          <p class="needs-functions" hidden style="margin:0;padding:12px;border-radius:10px;background:rgba(217,119,6,0.14);font-size:13px;font-weight:600;line-height:1.5;">Analytics is switched off. It needs Cloud Functions, and those need the Firebase Blaze plan.</p>
           <div class="grid-4" id="anSummary"></div>
           <div class="grid-2">
             <div><h4 style="margin:0 0 8px;">Weakest Topics (% with Attempts)</h4><div id="anWeakTopics" style="display:flex;flex-direction:column;gap:6px;"></div></div>
@@ -221,8 +206,6 @@
   <script src="./js/quiz-bank.js"></script>
   <script type="module">
     const OWNER_EMAIL = "pwlayers@gmail.com";
-    // Batch tests and analytics need Cloud Functions (Firebase Blaze plan). Set this to true after those functions are deployed.
-    const FUNCTIONS_ON = false;
     const FN_BASE = window.UKPCS_FUNCTIONS_URL || "https://asia-south1-ukpcs-test.cloudfunctions.net";
     const toastEl = document.getElementById("toast");
     function showToast(m) { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2800); }
@@ -243,8 +226,8 @@
     };
 
     const { db, auth } = await import("./js/firebase.js");
-    const { onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
-    const { collection, getDocs, getDoc, doc, query, orderBy, updateDoc, setDoc, runTransaction, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+    const { onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+    const { collection, getDocs, getDoc, doc, query, orderBy } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
 
     let currentUser = null;
     async function apiPost(path, body) {
@@ -259,72 +242,22 @@
       return json;
     }
 
-    // Content is saved straight to Firestore. The rules allow only the owner account to do this.
-    const itemKey = (col, id) => col + "__" + id;
-    function saveError(e) { return e.code === "permission-denied" ? "Firestore Rules do not allow this yet. Publish the new rules file first." : e.message; }
-    async function saveDraft(col, id, data) {
-      await setDoc(doc(db, "atlas_drafts", itemKey(col, id)), Object.assign({}, data, { status: "draft", updatedAt: serverTimestamp() }));
-    }
-    // Keeps the version that was live before, so "Undo Last Edit" can bring it back (one step)
-    async function publishItem(col, id, data) {
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, col, id), old = await tx.get(ref);
-        tx.set(doc(db, "atlas_revisions", itemKey(col, id)), { previous: old.exists() ? old.data() : null, savedAt: serverTimestamp() });
-        tx.set(ref, Object.assign({}, data, { id, status: "published", updatedAt: serverTimestamp() }));
-        tx.delete(doc(db, "atlas_drafts", itemKey(col, id)));
-      });
-    }
-    async function undoItem(col, id) {
-      return runTransaction(db, async (tx) => {
-        const revRef = doc(db, "atlas_revisions", itemKey(col, id)), rev = await tx.get(revRef);
-        if (!rev.exists()) return "Nothing to undo for this item.";
-        const before = rev.data().previous, ref = doc(db, col, id);
-        if (before) tx.set(ref, before); else tx.delete(ref);
-        tx.delete(revRef);
-        return before ? "Restored the version before the last edit." : "Removed the item, because it was new.";
-      });
-    }
-
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       const gate = document.getElementById("adminGate");
       const shell = document.getElementById("adminShell");
-      if (user && user.email === OWNER_EMAIL) {
+      if (user && user.email === OWNER_EMAIL && user.emailVerified) {
         gate.classList.add("unlocked");
         shell.classList.remove("locked"); shell.inert = false; shell.removeAttribute("aria-hidden");
-        if (FUNCTIONS_ON) initPicker();
+        initPicker();
         loadReports();
       } else {
         gate.classList.remove("unlocked");
         shell.classList.add("locked"); shell.inert = true; shell.setAttribute("aria-hidden", "true");
-        document.getElementById("gateTitle").textContent = "Enter Owner Passkey";
-        document.getElementById("gateDesc").textContent = "Use the same passkey as the admin page.";
-        document.getElementById("passkeyForm").hidden = false;
+        document.getElementById("gateTitle").textContent = "Owner Sign-In Required";
+        document.getElementById("gateDesc").textContent = user && user.email === OWNER_EMAIL ? "Verify this e-mail address first, or sign in with Google." : "Only the verified creator account can access Atlas Admin Studio.";
       }
     });
-
-    // Same owner passkey as admin.html. Unlocking or locking one page does it for both.
-    const passkeyInput = document.getElementById("passkeyInput"), gateErr = document.getElementById("gateErr"), unlockBtn = document.getElementById("unlockBtn"), toggleKeyBtn = document.getElementById("toggleKeyBtn");
-    toggleKeyBtn.onclick = () => {
-      const show = passkeyInput.type === "password";
-      passkeyInput.type = show ? "text" : "password";
-      toggleKeyBtn.textContent = show ? "Hide" : "Show"; toggleKeyBtn.setAttribute("aria-pressed", String(show));
-    };
-    document.getElementById("lockBtn").onclick = () => signOut(auth);
-    document.getElementById("passkeyForm").onsubmit = async (e) => {
-      e.preventDefault();
-      gateErr.textContent = "";
-      const key = passkeyInput.value;
-      if (!key) { gateErr.textContent = "Enter your owner passkey."; return; }
-      unlockBtn.disabled = true; unlockBtn.textContent = "Checking passkey...";
-      try {
-        await setPersistence(auth, document.getElementById("keepUnlocked").checked ? browserLocalPersistence : browserSessionPersistence);
-        await signInWithEmailAndPassword(auth, OWNER_EMAIL, key); // onAuthStateChanged opens the page
-        passkeyInput.value = "";
-      } catch (err) {
-        gateErr.textContent = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" ? "Invalid owner passkey." : err.message;
-      } finally { unlockBtn.disabled = false; unlockBtn.textContent = "Unlock Admin Studio"; }
-    };
 
     // Feature 3: Save Draft / Publish / Undo / Backup / CSV+GeoJSON Validation
     async function saveContent(status) {
@@ -356,14 +289,10 @@
         source, verifiedDate
       });
       try {
-        if (status === "published") await publishItem(col, id, data); else await saveDraft(col, id, data);
-        showToast(status === "published" ? "Published. You can undo this once." : "Saved as draft!");
-      } catch (e) { showToast(saveError(e)); }
+        await apiPost("adminSaveItem", { collectionName: col, id, data, status });
+        showToast(status === "published" ? "Published & revision archived!" : "Saved as draft!");
+      } catch (e) { showToast(e.message); }
     }
-    // The student pages read only map_questions, so say this before the owner types a lot
-    const colSelect = document.getElementById("cfCol");
-    const colNote = () => { document.getElementById("cfColNote").textContent = colSelect.value === "map_questions" ? "" : "These are saved, but the map and quiz do not show them to students yet."; };
-    colSelect.addEventListener("change", colNote); colNote();
     document.getElementById("saveDraftBtn").onclick = () => saveContent("draft");
     document.getElementById("contentForm").onsubmit = (e) => { e.preventDefault(); saveContent("published"); };
     // Load an item before editing it, so saving does not drop the fields already stored
@@ -391,13 +320,12 @@
     document.getElementById("undoRevBtn").onclick = async () => {
       const col = document.getElementById("cfCol").value, id = document.getElementById("cfId").value.trim();
       if (!id) { showToast("Enter the Item ID to undo."); return; }
-      if (id.includes("/")) { showToast("Enter an Item ID without slashes."); return; }
-      try { showToast(await undoItem(col, id)); } catch (e) { showToast(saveError(e)); }
+      try { await apiPost("adminUndoRevision", { collectionName: col, id }); showToast("Restored previous revision!"); } catch (e) { showToast(e.message); }
     };
     // Backs up the built-in data and everything saved in Firestore
     document.getElementById("backupBtn").onclick = async () => {
       const backup = { exportedAt: new Date().toISOString(), builtIn: window.UKPCS_MAP_DATA, firestore: {} }, failed = [];
-      for (const col of ["atlas_items", "map_questions", "mnemonics", "atlas_drafts", "atlas_revisions"]) {
+      for (const col of ["atlas_items", "map_questions", "mnemonics", "atlas_drafts"]) {
         try {
           backup.firestore[col] = {};
           (await getDocs(collection(db, col))).forEach(d => { backup.firestore[col][d.id] = d.data(); });
@@ -487,12 +415,12 @@
           const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;";
           ["open", "fixed", "rejected"].forEach(s => {
             const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.style.minHeight = "36px"; b.textContent = "Mark " + s;
-            b.onclick = async () => { try { await updateDoc(doc(db, "map_reports", d.id), { status: s, updatedAt: serverTimestamp() }); showToast("Report marked " + s); loadReports(); } catch (err) { showToast(saveError(err)); } };
+            b.onclick = async () => { try { await apiPost("adminUpdateReportStatus", { reportId: d.id, status: s }); showToast("Report marked " + s); loadReports(); } catch (err) { showToast(err.message); } };
             btns.appendChild(b);
           });
           card.appendChild(btns); list.appendChild(card);
         });
-      } catch (e) { list.textContent = "Could not load reports. " + saveError(e); }
+      } catch (e) { list.textContent = "Could not load reports (deploy Cloud Functions & Firestore rules)."; }
     }
     document.getElementById("refreshReportsBtn").onclick = loadReports;
 
@@ -557,12 +485,6 @@
       finally { publishBtn.disabled = false; }
     };
 
-    if (!FUNCTIONS_ON) {
-      document.querySelectorAll(".needs-functions").forEach(p => { p.hidden = false; });
-      document.querySelectorAll("#customTestForm :is(input, select, button), #loadAnalyticsBtn, #anDays").forEach(el => { el.disabled = true; });
-      document.head.insertAdjacentHTML("beforeend", "<style>.btn:disabled, input:disabled, select:disabled { opacity: .5; cursor: not-allowed; }</style>");
-    }
-
     // Feature 6: Analytics Dashboard
     document.getElementById("loadAnalyticsBtn").onclick = async () => {
       try {
@@ -585,5 +507,6 @@
       } catch (err) { showToast(err.message); }
     };
   </script>
+  <script type="module" src="./js/referrals.js"></script>
 </body>
 </html>
