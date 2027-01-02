@@ -224,9 +224,14 @@ async function mountOnMap(user) {
     }
   } catch (_) {}
 
-  // Locked gate: invite card where a keyless student is already looking for a way in.
+  // Locked gate: invite card placed FIRST in the get-a-key flow — above the ₹49 pay drawer,
+  // so a keyless student sees the free route before the paid one.
   if (gate && !gate.querySelector("#refCard")) {
-    const c = card(inviteHTML(inviteLink(user))); c.id = "refCard"; gate.appendChild(c); wireInvite(c, user);
+    const c = card(inviteHTML(inviteLink(user))); c.id = "refCard";
+    const pay = document.getElementById("payDrawer");   // the "No key yet? Get one from ₹49" drawer
+    if (pay && pay.parentNode) pay.parentNode.insertBefore(c, pay);
+    else gate.appendChild(c);
+    wireInvite(c, user);
   }
   // Unlocked users (keyed / owner): floating launcher so they can keep referring.
   ensureLauncher(user);
