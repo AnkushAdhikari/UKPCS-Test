@@ -106,25 +106,74 @@ function inviteLink(user) {
   return location.origin + location.pathname.replace(/[^/]*$/, "map.html") + "?ref=" + encodeURIComponent(user.uid);
 }
 
+/* ---------- "madgraphism" card styling (dark glass + iridescent glow), injected once ---------- */
+const REF_CSS =
+  '.ref-mad{position:relative;overflow:hidden;margin:14px auto 0;max-width:460px;width:100%;box-sizing:border-box;' +
+    'padding:18px 18px 19px;border-radius:22px;background:#0e0f13;color:#e7e9ee;border:1px solid rgba(255,255,255,.08);' +
+    'box-shadow:0 18px 50px rgba(2,6,23,.45);font:400 13px/1.5 Inter,system-ui,sans-serif;}' +
+  '.ref-mad::before{content:"";position:absolute;z-index:0;left:50%;top:-65%;width:170%;height:150%;transform:translateX(-50%);' +
+    'background:conic-gradient(from 160deg at 50% 50%,#ff6b9d,#ffd166,#06d6a0,#4cc9f0,#b388ff,#ff6b9d);' +
+    'filter:blur(48px);opacity:.34;pointer-events:none;animation:ref-spin 14s linear infinite;}' +
+  '@keyframes ref-spin{to{transform:translateX(-50%) rotate(360deg);}}' +
+  '@media (prefers-reduced-motion:reduce){.ref-mad::before{animation:none;}}' +
+  '.ref-mad>*{position:relative;z-index:1;}' +
+  '.ref-ico{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:9px;}' +
+  '.ref-h{font:800 17px Inter,sans-serif;color:#fff;letter-spacing:-.2px;}' +
+  '.ref-sub{margin:4px 0 13px;color:#aab2c5;}' +
+  '.ref-ticks{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;}' +
+  '.ref-tick{display:flex;align-items:flex-start;gap:9px;color:#d7dbe6;}' +
+  '.ref-tick i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:rgba(6,214,160,.18);color:#34d399;' +
+    'display:flex;align-items:center;justify-content:center;font-style:normal;font:900 11px Inter,sans-serif;}' +
+  '.ref-prog{font:700 13px Inter,sans-serif;margin:0 0 9px;color:#c7d2fe;}' +
+  '.ref-linkrow{display:flex;gap:8px;flex-wrap:wrap;}' +
+  '.ref-link{flex:1 1 180px;min-width:0;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);' +
+    'background:rgba(255,255,255,.05);color:#e7e9ee;font:500 12px ui-monospace,monospace;}' +
+  '.ref-copy,.ref-cta{border:0;cursor:pointer;background:#fff;color:#0e0f13;font:800 13px Inter,sans-serif;}' +
+  '.ref-copy{padding:11px 17px;border-radius:13px;}' +
+  '.ref-cta{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:12px;border-radius:999px;text-align:center;text-decoration:none;}' +
+  '.ref-rev{margin-top:12px;background:none;border:0;color:#9db4ff;font:600 12px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline;}' +
+  '.ref-form{display:none;margin-top:9px;gap:8px;flex-direction:column;}' +
+  '.ref-form input,.ref-form textarea{padding:10px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);' +
+    'background:rgba(255,255,255,.05);color:#e7e9ee;font:500 12px Inter,sans-serif;resize:vertical;}' +
+  '.ref-submit{padding:11px 14px;border-radius:13px;border:0;background:#10b981;color:#06281d;font:800 13px Inter,sans-serif;cursor:pointer;}';
+
+function injectStyle() {
+  if (document.getElementById("ref-style")) return;
+  const s = document.createElement("style"); s.id = "ref-style"; s.textContent = REF_CSS;
+  document.head.appendChild(s);
+}
+
+// Build the styled card element (div.ref-mad) with the invite content inside.
+function makeInviteCard(user) {
+  injectStyle();
+  const d = document.createElement("div"); d.className = "ref-mad"; d.innerHTML = inviteHTML(user);
+  return d;
+}
+
 function inviteHTML(user) {
-  const head = '<div style="font:800 15px Inter,sans-serif;color:#c7d2fe;">Invite ' + THRESHOLD + " aspirants &rarr; free Map Atlas key</div>" +
-    '<p style="margin:6px 0 10px;color:#cbd5e1;">When ' + THRESHOLD +
-      " friends sign up and complete a quiz, you earn a free 1-device key. You can also submit a genuine study-group review for the owner to approve.</p>";
+  const head =
+    '<div class="ref-ico">&#127873;</div>' +
+    '<div class="ref-h">Invite ' + THRESHOLD + " aspirants &rarr; free key</div>" +
+    '<div class="ref-sub">Unlock the Map Atlas free &mdash; no payment needed.</div>' +
+    '<div class="ref-ticks">' +
+      '<div class="ref-tick"><i>&#10003;</i><span>' + THRESHOLD + " friends sign up &amp; finish a quiz &rarr; your key</span></div>" +
+      '<div class="ref-tick"><i>&#10003;</i><span>Unlocks Find It, Name It, Match &amp; Timed Test</span></div>' +
+      '<div class="ref-tick"><i>&#10003;</i><span>Or share a genuine study-group review for approval</span></div>' +
+    "</div>";
   if (!user) {
-    return head +
-      '<a href="index.html" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#5b63f6;color:#fff;font:700 13px Inter,sans-serif;text-decoration:none;">Sign in on the Dashboard to get your link &rarr;</a>';
+    return head + '<a class="ref-cta" href="index.html">Sign in to get your invite link &rarr;</a>';
   }
   return head +
-    '<div id="refProg" style="font:700 13px Inter,sans-serif;margin-bottom:8px;">Loading your invites&hellip;</div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-      '<input id="refLink" readonly value="' + esc(inviteLink(user)) + '" style="flex:1 1 180px;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px ui-monospace,monospace;">' +
-      '<button id="refCopy" type="button" style="padding:9px 14px;border-radius:10px;border:0;background:#5b63f6;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;">Copy</button>' +
+    '<div id="refProg" class="ref-prog">Loading your invites&hellip;</div>' +
+    '<div class="ref-linkrow">' +
+      '<input id="refLink" class="ref-link" readonly value="' + esc(inviteLink(user)) + '">' +
+      '<button id="refCopy" class="ref-copy" type="button">Copy</button>' +
     "</div>" +
-    '<button id="refReviewToggle" type="button" style="margin-top:10px;background:none;border:0;color:#93c5fd;font:600 12px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline;">I shared a review in a study group &rarr;</button>' +
-    '<form id="refReviewForm" style="display:none;margin-top:8px;gap:7px;flex-direction:column;">' +
-      '<input id="refProof" required placeholder="Link or where you shared it (e.g. Telegram group name)" style="padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px Inter,sans-serif;">' +
-      '<textarea id="refNote" rows="2" placeholder="Anything to help the owner verify (optional)" style="padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px Inter,sans-serif;resize:vertical;"></textarea>' +
-      '<button type="submit" style="padding:9px 14px;border-radius:10px;border:0;background:#10b981;color:#06281d;font:800 13px Inter,sans-serif;cursor:pointer;">Submit review for approval</button>' +
+    '<button id="refReviewToggle" class="ref-rev" type="button">I shared a review in a study group &rarr;</button>' +
+    '<form id="refReviewForm" class="ref-form">' +
+      '<input id="refProof" required placeholder="Link or where you shared it (e.g. Telegram group name)">' +
+      '<textarea id="refNote" rows="2" placeholder="Anything to help the owner verify (optional)"></textarea>' +
+      '<button type="submit" class="ref-submit">Submit review for approval</button>' +
     "</form>";
 }
 
@@ -137,7 +186,7 @@ function wireInvite(root, user) {
   });
   root.querySelector("#refReviewToggle").addEventListener("click", () => {
     const f = root.querySelector("#refReviewForm");
-    f.style.display = f.style.display === "none" ? "flex" : "none";
+    f.style.display = (f.style.display === "flex") ? "none" : "flex"; // class hides by default; open on first click
   });
   root.querySelector("#refReviewForm").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -189,7 +238,7 @@ function ensureLauncher(user) {
     modal = document.createElement("div");
     modal.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
       "background:rgba(2,6,23,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:16px;";
-    const panel = card(inviteHTML(user)); panel.style.margin = "0";
+    const panel = makeInviteCard(user); panel.style.margin = "0";
     const close = document.createElement("button");
     close.type = "button"; close.innerHTML = "&#10005;";
     close.style.cssText = "position:absolute;top:-12px;right:-12px;width:32px;height:32px;border-radius:50%;border:0;" +
@@ -232,10 +281,13 @@ async function mountOnMap(user) {
         const input = document.getElementById("unlockCodeInput");
         if (input) { input.type = "text"; input.value = code; }
         const old = gate.querySelector("#refCard"); if (old) old.remove();
-        const banner = card(
-          '<div style="font:800 15px Inter,sans-serif;color:#a7f3d0;">&#127881; You earned free Map Atlas access</div>' +
-          '<p style="margin:6px 0 0;">Your key is filled in below &mdash; just tap <b>Unlock map</b>.</p>' +
-          '<div style="margin-top:8px;font:700 14px ui-monospace,monospace;color:#fff;letter-spacing:1px;">' + esc(code) + "</div>");
+        injectStyle();
+        const banner = document.createElement("div"); banner.className = "ref-mad";
+        banner.innerHTML =
+          '<div class="ref-ico">&#127881;</div>' +
+          '<div class="ref-h">You earned free Map Atlas access</div>' +
+          '<div class="ref-sub">Your key is filled in below &mdash; just tap <b>Unlock map</b>.</div>' +
+          '<div class="ref-link" style="text-align:center;letter-spacing:1px;">' + esc(code) + "</div>";
         banner.id = "refCard"; banner.dataset.uid = "__granted"; placeCard(gate, banner);
         ensureLauncher(user);
         return;
@@ -247,7 +299,7 @@ async function mountOnMap(user) {
   let c = gate.querySelector("#refCard");
   if (!c || c.dataset.uid !== want) {       // render, or re-render when auth state changed
     if (c) c.remove();
-    c = card(inviteHTML(user)); c.id = "refCard"; c.dataset.uid = want;
+    c = makeInviteCard(user); c.id = "refCard"; c.dataset.uid = want;
     placeCard(gate, c);
     wireInvite(c, user);
   }
