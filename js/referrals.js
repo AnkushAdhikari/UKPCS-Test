@@ -106,13 +106,18 @@ function inviteLink(user) {
   return location.origin + location.pathname.replace(/[^/]*$/, "map.html") + "?ref=" + encodeURIComponent(user.uid);
 }
 
-function inviteHTML(link) {
-  return '<div style="font:800 15px Inter,sans-serif;color:#c7d2fe;">Invite ' + THRESHOLD + " aspirants &rarr; free Map Atlas key</div>" +
-    '<p style="margin:6px 0 10px;color:#cbd5e1;">Share your link. When ' + THRESHOLD +
-      " friends sign up and complete a quiz, you earn a free 1-device key. You can also submit a genuine study-group review for the owner to approve.</p>" +
+function inviteHTML(user) {
+  const head = '<div style="font:800 15px Inter,sans-serif;color:#c7d2fe;">Invite ' + THRESHOLD + " aspirants &rarr; free Map Atlas key</div>" +
+    '<p style="margin:6px 0 10px;color:#cbd5e1;">When ' + THRESHOLD +
+      " friends sign up and complete a quiz, you earn a free 1-device key. You can also submit a genuine study-group review for the owner to approve.</p>";
+  if (!user) {
+    return head +
+      '<a href="index.html" style="display:inline-block;padding:9px 14px;border-radius:10px;background:#5b63f6;color:#fff;font:700 13px Inter,sans-serif;text-decoration:none;">Sign in on the Dashboard to get your link &rarr;</a>';
+  }
+  return head +
     '<div id="refProg" style="font:700 13px Inter,sans-serif;margin-bottom:8px;">Loading your invites&hellip;</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-      '<input id="refLink" readonly value="' + esc(link) + '" style="flex:1 1 180px;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px ui-monospace,monospace;">' +
+      '<input id="refLink" readonly value="' + esc(inviteLink(user)) + '" style="flex:1 1 180px;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px ui-monospace,monospace;">' +
       '<button id="refCopy" type="button" style="padding:9px 14px;border-radius:10px;border:0;background:#5b63f6;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;">Copy</button>' +
     "</div>" +
     '<button id="refReviewToggle" type="button" style="margin-top:10px;background:none;border:0;color:#93c5fd;font:600 12px Inter,sans-serif;cursor:pointer;padding:0;text-decoration:underline;">I shared a review in a study group &rarr;</button>' +
@@ -124,6 +129,7 @@ function inviteHTML(link) {
 }
 
 function wireInvite(root, user) {
+  if (!user || !root.querySelector("#refCopy")) return; // signed-out card has only a sign-in link
   root.querySelector("#refCopy").addEventListener("click", async () => {
     const v = root.querySelector("#refLink").value;
     try { await navigator.clipboard.writeText(v); toast("Invite link copied"); }
@@ -183,7 +189,7 @@ function ensureLauncher(user) {
     modal = document.createElement("div");
     modal.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
       "background:rgba(2,6,23,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:16px;";
-    const panel = card(inviteHTML(inviteLink(user))); panel.style.margin = "0";
+    const panel = card(inviteHTML(user)); panel.style.margin = "0";
     const close = document.createElement("button");
     close.type = "button"; close.innerHTML = "&#10005;";
     close.style.cssText = "position:absolute;top:-12px;right:-12px;width:32px;height:32px;border-radius:50%;border:0;" +
@@ -203,38 +209,49 @@ function ensureLauncher(user) {
   let n = 0; const iv = setInterval(() => { reflect(); if (++n > 20) clearInterval(iv); }, 1500);
 }
 
+// Insert a #refCard first in the get-a-key flow — above the ₹49 pay drawer if present.
+function placeCard(gate, c) {
+  const pay = document.getElementById("payDrawer");
+  if (pay && pay.parentNode) pay.parentNode.insertBefore(c, pay);
+  else gate.appendChild(c);
+}
+
+// Renders for EVERYONE: signed-out shows a "sign in to get your link" CTA; signed-in fills the link +
+// progress + review; a granted user sees the earned-key banner. Called once anonymously on load, then
+// again when auth resolves — idempotent via the card's data-uid.
 async function mountOnMap(user) {
   const gate = document.querySelector(".g-access") || document.querySelector(".ukmap-lock-inner");
+  if (!gate) return;
 
-  // If the owner already granted this user a key, surface it and autofill the existing unlock form.
-  try {
-    const gdoc = await getDoc(doc(db, "grants", user.uid));
-    if (gdoc.exists() && gdoc.data().keyId) {
-      const code = gdoc.data().keyId;
-      const input = document.getElementById("unlockCodeInput");
-      if (input) { input.type = "text"; input.value = code; }
-      if (gate && !gate.querySelector("#refCard")) {
+  // Granted user: show the earned-key banner + autofill the unlock form, replacing any invite card.
+  if (user) {
+    try {
+      const gdoc = await getDoc(doc(db, "grants", user.uid));
+      if (gdoc.exists() && gdoc.data().keyId) {
+        const code = gdoc.data().keyId;
+        const input = document.getElementById("unlockCodeInput");
+        if (input) { input.type = "text"; input.value = code; }
+        const old = gate.querySelector("#refCard"); if (old) old.remove();
         const banner = card(
           '<div style="font:800 15px Inter,sans-serif;color:#a7f3d0;">&#127881; You earned free Map Atlas access</div>' +
-          '<p style="margin:6px 0 0;">Your key is filled in below &mdash; just tap <b>Unlock Map</b>.</p>' +
+          '<p style="margin:6px 0 0;">Your key is filled in below &mdash; just tap <b>Unlock map</b>.</p>' +
           '<div style="margin-top:8px;font:700 14px ui-monospace,monospace;color:#fff;letter-spacing:1px;">' + esc(code) + "</div>");
-        banner.id = "refCard"; gate.insertBefore(banner, gate.firstChild);
+        banner.id = "refCard"; banner.dataset.uid = "__granted"; placeCard(gate, banner);
+        ensureLauncher(user);
+        return;
       }
-      return; // already earned — no invite UI
-    }
-  } catch (_) {}
+    } catch (_) {}
+  }
 
-  // Locked gate: invite card placed FIRST in the get-a-key flow — above the ₹49 pay drawer,
-  // so a keyless student sees the free route before the paid one.
-  if (gate && !gate.querySelector("#refCard")) {
-    const c = card(inviteHTML(inviteLink(user))); c.id = "refCard";
-    const pay = document.getElementById("payDrawer");   // the "No key yet? Get one from ₹49" drawer
-    if (pay && pay.parentNode) pay.parentNode.insertBefore(c, pay);
-    else gate.appendChild(c);
+  const want = user ? user.uid : "__anon";
+  let c = gate.querySelector("#refCard");
+  if (!c || c.dataset.uid !== want) {       // render, or re-render when auth state changed
+    if (c) c.remove();
+    c = card(inviteHTML(user)); c.id = "refCard"; c.dataset.uid = want;
+    placeCard(gate, c);
     wireInvite(c, user);
   }
-  // Unlocked users (keyed / owner): floating launcher so they can keep referring.
-  ensureLauncher(user);
+  if (user) ensureLauncher(user);           // launcher (for unlocked users) only once signed in
 }
 
 /* ============================== map-quiz.html ============================== */
@@ -334,10 +351,16 @@ async function mountOnAdmin(user) {
 }
 
 /* ---------- route by page ---------- */
+const onMapPage = () => document.querySelector(".g-access") || document.querySelector(".ukmap-lock-inner");
+
+// Render the invite card straight away (even before/without sign-in) so it's as visible as the pay drawer.
+function renderAnon() { if (onMapPage()) mountOnMap(null); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderAnon);
+else renderAnon();
+
 onAuthStateChanged(auth, async (user) => {
-  if (!user) return;
-  await captureReferralOnce(user);
-  if (document.querySelector(".g-access") || document.querySelector(".ukmap-lock-inner")) mountOnMap(user);
-  else if (document.getElementById("mqReviewBox")) mountOnQuiz(user);
-  if (user.email === OWNER_EMAIL && /admin-atlas/i.test(location.pathname)) mountOnAdmin(user);
+  if (user) await captureReferralOnce(user);
+  if (onMapPage()) mountOnMap(user);              // null → keep the signed-out card; user → fill it in
+  else if (user && document.getElementById("mqReviewBox")) mountOnQuiz(user);
+  if (user && user.email === OWNER_EMAIL && /admin-atlas/i.test(location.pathname)) mountOnAdmin(user);
 });
