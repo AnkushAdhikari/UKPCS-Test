@@ -102,30 +102,12 @@ async function myReferrals(user) {
 }
 
 /* ================================ map.html ================================ */
-async function mountOnMap(user) {
-  const gate = document.querySelector(".ukmap-lock-inner");
-  if (!gate || gate.querySelector("#refCard")) return;
+function inviteLink(user) {
+  return location.origin + location.pathname.replace(/[^/]*$/, "map.html") + "?ref=" + encodeURIComponent(user.uid);
+}
 
-  // If the owner already granted this user a key, surface it and autofill the existing unlock form.
-  try {
-    const g = await getDoc(doc(db, "grants", user.uid));
-    if (g.exists() && g.data().keyId) {
-      const code = g.data().keyId;
-      const input = document.getElementById("unlockCodeInput");
-      if (input) { input.type = "text"; input.value = code; }
-      const banner = card(
-        '<div style="font:800 15px Inter,sans-serif;color:#a7f3d0;">&#127881; You earned free Map Atlas access</div>' +
-        '<p style="margin:6px 0 0;">Your key is filled in below &mdash; just tap <b>Unlock Map</b>.</p>' +
-        '<div style="margin-top:8px;font:700 14px ui-monospace,monospace;color:#fff;letter-spacing:1px;">' + esc(code) + "</div>");
-      banner.id = "refCard";
-      gate.insertBefore(banner, gate.firstChild);
-      return; // already earned — no need for the invite card
-    }
-  } catch (_) {}
-
-  const link = location.origin + location.pathname.replace(/[^/]*$/, "map.html") + "?ref=" + encodeURIComponent(user.uid);
-  const c = card(
-    '<div style="font:800 15px Inter,sans-serif;color:#c7d2fe;">Unlock Map Atlas free &mdash; invite ' + THRESHOLD + " aspirants</div>" +
+function inviteHTML(link) {
+  return '<div style="font:800 15px Inter,sans-serif;color:#c7d2fe;">Invite ' + THRESHOLD + " aspirants &rarr; free Map Atlas key</div>" +
     '<p style="margin:6px 0 10px;color:#cbd5e1;">Share your link. When ' + THRESHOLD +
       " friends sign up and complete a quiz, you earn a free 1-device key. You can also submit a genuine study-group review for the owner to approve.</p>" +
     '<div id="refProg" style="font:700 13px Inter,sans-serif;margin-bottom:8px;">Loading your invites&hellip;</div>' +
@@ -138,43 +120,116 @@ async function mountOnMap(user) {
       '<input id="refProof" required placeholder="Link or where you shared it (e.g. Telegram group name)" style="padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px Inter,sans-serif;">' +
       '<textarea id="refNote" rows="2" placeholder="Anything to help the owner verify (optional)" style="padding:9px 11px;border-radius:10px;border:1px solid rgba(148,163,184,.4);background:rgba(2,6,23,.5);color:#e5e7eb;font:500 12px Inter,sans-serif;resize:vertical;"></textarea>' +
       '<button type="submit" style="padding:9px 14px;border-radius:10px;border:0;background:#10b981;color:#06281d;font:800 13px Inter,sans-serif;cursor:pointer;">Submit review for approval</button>' +
-    "</form>");
-  c.id = "refCard";
-  gate.appendChild(c);
+    "</form>";
+}
 
-  c.querySelector("#refCopy").addEventListener("click", async () => {
-    const v = c.querySelector("#refLink").value;
+function wireInvite(root, user) {
+  root.querySelector("#refCopy").addEventListener("click", async () => {
+    const v = root.querySelector("#refLink").value;
     try { await navigator.clipboard.writeText(v); toast("Invite link copied"); }
-    catch (_) { const i = c.querySelector("#refLink"); i.focus(); i.select(); toast("Press Ctrl/Cmd+C to copy"); }
+    catch (_) { const i = root.querySelector("#refLink"); i.focus(); i.select(); toast("Press Ctrl/Cmd+C to copy"); }
   });
-  c.querySelector("#refReviewToggle").addEventListener("click", () => {
-    const f = c.querySelector("#refReviewForm");
+  root.querySelector("#refReviewToggle").addEventListener("click", () => {
+    const f = root.querySelector("#refReviewForm");
     f.style.display = f.style.display === "none" ? "flex" : "none";
   });
-  c.querySelector("#refReviewForm").addEventListener("submit", async (e) => {
+  root.querySelector("#refReviewForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const proof = c.querySelector("#refProof").value.trim();
+    const proof = root.querySelector("#refProof").value.trim();
     if (!proof) return;
     try {
       await addDoc(collection(db, "review_requests"), {
         userUid: user.uid, userEmail: user.email || null,
-        proof: proof.slice(0, 500), note: (c.querySelector("#refNote").value || "").slice(0, 2000),
+        proof: proof.slice(0, 500), note: (root.querySelector("#refNote").value || "").slice(0, 2000),
         status: "Open", createdAt: serverTimestamp()
       });
-      c.querySelector("#refReviewForm").reset();
-      c.querySelector("#refReviewForm").style.display = "none";
+      root.querySelector("#refReviewForm").reset();
+      root.querySelector("#refReviewForm").style.display = "none";
       toast("Sent to the owner for approval");
     } catch (_) { toast("Could not submit — check your connection"); }
   });
+  (async () => {
+    try {
+      const list = await myReferrals(user);
+      const active = list.filter(r => r.active === true).length;
+      root.querySelector("#refProg").innerHTML =
+        "Qualified invites: <span style='color:#34d399'>" + active + " / " + THRESHOLD + "</span>" +
+        (list.length > active ? " &middot; " + (list.length - active) + " signed up, not active yet" : "") +
+        (active >= THRESHOLD ? " &mdash; you've hit the target! The owner will issue your key shortly." : "");
+    } catch (_) { root.querySelector("#refProg").textContent = ""; }
+  })();
+}
 
+function unlockedNow() {
   try {
-    const list = await myReferrals(user);
-    const active = list.filter(r => r.active === true).length;
-    c.querySelector("#refProg").innerHTML =
-      "Qualified invites: <span style='color:#34d399'>" + active + " / " + THRESHOLD + "</span>" +
-      (list.length > active ? " &middot; " + (list.length - active) + " signed up, not active yet" : "") +
-      (active >= THRESHOLD ? " &mdash; you've hit the target! The owner will issue your key shortly." : "");
-  } catch (_) { c.querySelector("#refProg").textContent = ""; }
+    const g = document.getElementById("unlockGate");
+    if (g && g.classList.contains("unlocked")) return true;
+    if (localStorage.getItem("ukpcs_map_key_v1")) return true;
+  } catch (_) {}
+  return false;
+}
+
+// Floating "Invite & earn" button + popup, shown once the map is unlocked so keyed users can keep referring.
+function ensureLauncher(user) {
+  if (document.getElementById("refLauncher")) return;
+  const btn = document.createElement("button");
+  btn.id = "refLauncher"; btn.type = "button"; btn.innerHTML = "&#127873; Invite &amp; earn";
+  btn.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:9998;display:none;padding:10px 15px;border:0;border-radius:999px;" +
+    "background:#5b63f6;color:#fff;font:700 13px Inter,system-ui,sans-serif;box-shadow:0 10px 26px rgba(2,6,23,.4);cursor:pointer;";
+  document.body.appendChild(btn);
+  let modal = null;
+  btn.addEventListener("click", () => {
+    if (modal) { modal.remove(); modal = null; return; }
+    modal = document.createElement("div");
+    modal.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;" +
+      "background:rgba(2,6,23,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);padding:16px;";
+    const panel = card(inviteHTML(inviteLink(user))); panel.style.margin = "0";
+    const close = document.createElement("button");
+    close.type = "button"; close.innerHTML = "&#10005;";
+    close.style.cssText = "position:absolute;top:-12px;right:-12px;width:32px;height:32px;border-radius:50%;border:0;" +
+      "background:#111827;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;";
+    const holder = document.createElement("div"); holder.style.cssText = "position:relative;width:100%;max-width:460px;";
+    holder.appendChild(panel); holder.appendChild(close);
+    modal.appendChild(holder); document.body.appendChild(modal);
+    wireInvite(panel, user);
+    const shut = () => { if (modal) { modal.remove(); modal = null; } };
+    close.addEventListener("click", shut);
+    modal.addEventListener("click", e => { if (e.target === modal) shut(); });
+  });
+  const reflect = () => { btn.style.display = unlockedNow() ? "inline-flex" : "none"; };
+  reflect();
+  const g = document.getElementById("unlockGate");
+  if (g) new MutationObserver(reflect).observe(g, { attributes: true, attributeFilter: ["class"] });
+  let n = 0; const iv = setInterval(() => { reflect(); if (++n > 20) clearInterval(iv); }, 1500);
+}
+
+async function mountOnMap(user) {
+  const gate = document.querySelector(".g-access") || document.querySelector(".ukmap-lock-inner");
+
+  // If the owner already granted this user a key, surface it and autofill the existing unlock form.
+  try {
+    const gdoc = await getDoc(doc(db, "grants", user.uid));
+    if (gdoc.exists() && gdoc.data().keyId) {
+      const code = gdoc.data().keyId;
+      const input = document.getElementById("unlockCodeInput");
+      if (input) { input.type = "text"; input.value = code; }
+      if (gate && !gate.querySelector("#refCard")) {
+        const banner = card(
+          '<div style="font:800 15px Inter,sans-serif;color:#a7f3d0;">&#127881; You earned free Map Atlas access</div>' +
+          '<p style="margin:6px 0 0;">Your key is filled in below &mdash; just tap <b>Unlock Map</b>.</p>' +
+          '<div style="margin-top:8px;font:700 14px ui-monospace,monospace;color:#fff;letter-spacing:1px;">' + esc(code) + "</div>");
+        banner.id = "refCard"; gate.insertBefore(banner, gate.firstChild);
+      }
+      return; // already earned — no invite UI
+    }
+  } catch (_) {}
+
+  // Locked gate: invite card where a keyless student is already looking for a way in.
+  if (gate && !gate.querySelector("#refCard")) {
+    const c = card(inviteHTML(inviteLink(user))); c.id = "refCard"; gate.appendChild(c); wireInvite(c, user);
+  }
+  // Unlocked users (keyed / owner): floating launcher so they can keep referring.
+  ensureLauncher(user);
 }
 
 /* ============================== map-quiz.html ============================== */
@@ -277,7 +332,7 @@ async function mountOnAdmin(user) {
 onAuthStateChanged(auth, async (user) => {
   if (!user) return;
   await captureReferralOnce(user);
-  if (document.querySelector(".ukmap-lock-inner")) mountOnMap(user);
+  if (document.querySelector(".g-access") || document.querySelector(".ukmap-lock-inner")) mountOnMap(user);
   else if (document.getElementById("mqReviewBox")) mountOnQuiz(user);
   if (user.email === OWNER_EMAIL && /admin-atlas/i.test(location.pathname)) mountOnAdmin(user);
 });
