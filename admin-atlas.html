@@ -246,7 +246,7 @@
       currentUser = user;
       const gate = document.getElementById("adminGate");
       const shell = document.getElementById("adminShell");
-      if (user && user.email === OWNER_EMAIL && user.emailVerified) {
+      if (user && user.email === OWNER_EMAIL) {
         gate.classList.add("unlocked");
         shell.classList.remove("locked"); shell.inert = false; shell.removeAttribute("aria-hidden");
         initPicker();
