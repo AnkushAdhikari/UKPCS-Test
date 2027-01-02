@@ -21,12 +21,20 @@ import {
 const OWNER_EMAIL = "pwlayers@gmail.com";
 const THRESHOLD = 5;                              // invites needed for a free key
 const PENDING_REF = "ukpcs_pending_ref_v1";       // localStorage: ref code seen before sign-in
+const INVITED_CODE = "ukpcs_invited_code_v1";     // localStorage: short code shown to the invited friend (persists)
 const NEW_USER_WINDOW_MS = 15 * 60 * 1000;        // only count a referral if the account is brand new
+
+// Short, readable, unique-per-person code = last 5 chars of the account id, uppercased.
+// It's only a DISPLAY of the id (attribution always rides on the full id), so it needs no storage of its own.
+function refCode(uid) { return String(uid || "").replace(/[^A-Za-z0-9]/g, "").slice(-5).toUpperCase(); }
 
 /* ---------- capture ?ref=… as early as possible (survives the login redirect) ---------- */
 try {
   const r = new URLSearchParams(location.search).get("ref");
-  if (r && /^[A-Za-z0-9_-]{6,}$/.test(r)) localStorage.setItem(PENDING_REF, r);
+  if (r && /^[A-Za-z0-9_-]{6,}$/.test(r)) {
+    localStorage.setItem(PENDING_REF, r);
+    localStorage.setItem(INVITED_CODE, refCode(r));   // so the friend keeps seeing who invited them after sign-in
+  }
 } catch (_) {}
 
 /* ---------- tiny DOM helpers ---------- */
@@ -126,6 +134,13 @@ const REF_CSS =
   '.ref-tick i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:rgba(6,214,160,.18);color:#34d399;' +
     'display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:11px;}' +
   '.ref-prog{font-weight:700;font-size:13px;margin:0 0 9px;color:#c7d2fe;}' +
+  '.ref-invited{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 13px;padding:9px 11px;border-radius:13px;' +
+    'background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.32);color:#a7f3d0;font-weight:600;}' +
+  '.ref-invited small{color:#8fe8c4;font-weight:600;}' +
+  '.ref-codebox{width:86px;text-align:center;letter-spacing:3px;font-weight:800;font-size:14px;padding:6px 8px;border-radius:9px;' +
+    'border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;}' +
+  '.ref-code{margin:0 0 10px;color:#c7d2fe;font-weight:600;}' +
+  '.ref-code b{letter-spacing:3px;color:#fff;font-size:15px;}' +
   '.ref-linkrow{display:flex;gap:8px;flex-wrap:wrap;}' +
   '.ref-link{flex:1 1 180px;min-width:0;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);' +
     'background:rgba(255,255,255,.05);color:#e7e9ee;font-weight:500;font-size:12px;}' + // inherits the page font like the rest of the card
@@ -152,7 +167,16 @@ function makeInviteCard(user) {
 }
 
 function inviteHTML(user) {
-  const head =
+  // The invited friend's auto-filled code (the referrer's last 5) — shown when you arrived via a link,
+  // hidden for the referrer looking at their own card.
+  let invited = ""; try { invited = localStorage.getItem(INVITED_CODE) || ""; } catch (_) {}
+  if (user && refCode(user.uid) === invited) invited = "";
+  const invitedChip = invited
+    ? '<div class="ref-invited">&#127873; Invited with code <input class="ref-codebox" readonly value="' + esc(invited) + '">' +
+      "<small>auto-applied &middot; finish a quiz to credit your inviter</small></div>"
+    : "";
+
+  const head = invitedChip +
     '<div class="ref-ico">&#127873;</div>' +
     '<div class="ref-h">Invite ' + THRESHOLD + " aspirants &rarr; free key</div>" +
     '<div class="ref-sub">Unlock the Map Atlas free &mdash; no payment needed.</div>' +
@@ -165,6 +189,7 @@ function inviteHTML(user) {
     return head + '<a class="ref-cta" href="index.html">Sign in to get your invite link &rarr;</a>';
   }
   return head +
+    '<div class="ref-code">Your invite code <b>' + esc(refCode(user.uid)) + "</b> &middot; auto-fills for anyone who opens your link</div>" +
     '<div id="refProg" class="ref-prog">Loading your invites&hellip;</div>' +
     '<div class="ref-linkrow">' +
       '<input id="refLink" class="ref-link" readonly value="' + esc(inviteLink(user)) + '">' +
@@ -328,12 +353,14 @@ async function mountOnAdmin(user) {
   let host = document.getElementById("refAdmin");
   if (!host) {
     host = document.createElement("section"); host.id = "refAdmin";
-    host.style.cssText = "max-width:920px;margin:18px auto;padding:0 14px;font:400 14px Inter,system-ui,sans-serif;";
+    host.style.cssText = "max-width:920px;margin:18px auto;padding:0 14px;font-size:14px;";
     (document.querySelector("main") || document.body).appendChild(host);
   }
-  host.innerHTML = '<h2 style="font:800 18px Inter,sans-serif;margin:0 0 4px;">Refer-to-Unlock &mdash; grant queue</h2>' +
-    '<p style="color:#64748b;margin:0 0 12px;font-size:12.5px;">Activity is self-reported by the invitee\u2019s browser (Spark has no server check). ' +
-    "Glance at the invited emails for fakes before granting.</p><div id='refQ'>Loading\u2026</div>";
+  host.innerHTML = '<h2 style="font-weight:800;font-size:18px;margin:0 0 4px;">Refer-to-Unlock &mdash; approvals</h2>' +
+    '<p style="color:#64748b;margin:0 0 12px;font-size:12.5px;">Every referrer is listed with how many invited friends are active. ' +
+    "Activity is self-reported by the friend\u2019s browser (Spark has no server check), so glance at the emails for fakes. " +
+    "You can <b>Grant</b> at 5 / 5, or grant manually any time \u2014 it mints a 1-device key and fills it in for them.</p>" +
+    "<div id='refQ'>Loading\u2026</div>";
   const out = host.querySelector("#refQ");
 
   async function mintAndGrant(earnerUid, reason, reqId) {
@@ -354,19 +381,28 @@ async function mountOnAdmin(user) {
       const r = d.data(); if (!r.referrerUid) return;
       (byRef[r.referrerUid] = byRef[r.referrerUid] || []).push(r);
     });
+    const uids = Object.keys(byRef).sort((a, b) =>
+      byRef[b].filter(r => r.active === true).length - byRef[a].filter(r => r.active === true).length);
     const rows = [];
-    for (const uid of Object.keys(byRef)) {
-      const active = byRef[uid].filter(r => r.active === true).length;
-      if (active < THRESHOLD) continue;
+    for (const uid of uids) {
+      const list = byRef[uid];
+      const active = list.filter(r => r.active === true).length;
+      const pending = list.length - active;
+      const reached = active >= THRESHOLD;
       const granted = (await getDoc(doc(db, "grants", uid))).exists();
-      const emails = byRef[uid].filter(r => r.active).map(r => esc(r.referredEmail || "?")).join(", ");
+      const activeEmails = list.filter(r => r.active).map(r => esc(r.referredEmail || "?")).join(", ") || "none yet";
       rows.push(
-        "<div style='padding:11px 13px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:8px;'>" +
-        "<div style='font-weight:700;'>Referrer <code>" + esc(uid) + "</code> &middot; " + active + " active invites</div>" +
-        "<div style='color:#64748b;font-size:12px;margin:3px 0 7px;'>" + emails + "</div>" +
-        (granted
-          ? "<span style='color:#16a34a;font-weight:700;'>&#10003; Key already granted</span>"
-          : "<button data-grant='" + esc(uid) + "' style='padding:8px 13px;border:0;border-radius:9px;background:#5b63f6;color:#fff;font-weight:700;cursor:pointer;'>Grant free key</button>") +
+        "<div style='padding:11px 13px;border:1px solid " + (reached && !granted ? "#bbf7d0;background:#f0fdf4;" : "#e2e8f0;") + "border-radius:12px;margin-bottom:8px;'>" +
+        "<div style='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;'>" +
+          "<div style='font-weight:700;'>Code <code style='background:#eef2ff;padding:1px 6px;border-radius:5px;'>" + esc(refCode(uid)) + "</code> " +
+            "<span style='color:" + (reached ? "#16a34a" : "#64748b") + ";'>" + active + " / " + THRESHOLD + " active</span>" +
+            (pending ? " <span style='color:#94a3b8;font-size:12px;'>(+" + pending + " not active yet)</span>" : "") + "</div>" +
+          (granted
+            ? "<span style='color:#16a34a;font-weight:700;'>&#10003; Key granted</span>"
+            : "<button data-grant='" + esc(uid) + "' style='padding:8px 13px;border:0;border-radius:9px;background:" + (reached ? "#16a34a" : "#5b63f6") + ";color:#fff;font-weight:700;cursor:pointer;'>" + (reached ? "Grant free key" : "Grant anyway") + "</button>") +
+        "</div>" +
+        "<div style='color:#64748b;font-size:12px;margin-top:6px;'>Invited (active): " + activeEmails + "</div>" +
+        "<div style='color:#cbd5e1;font-size:11px;margin-top:3px;'>id " + esc(uid) + "</div>" +
         "</div>");
     }
 
@@ -383,20 +419,20 @@ async function mountOnAdmin(user) {
       "</div>");
 
     out.innerHTML =
-      "<h3 style='font:700 14px Inter,sans-serif;margin:10px 0 6px;'>Reached " + THRESHOLD + " invites</h3>" +
-      (rows.join("") || "<p style='color:#94a3b8;'>Nobody yet.</p>") +
-      "<h3 style='font:700 14px Inter,sans-serif;margin:16px 0 6px;'>Review proofs to approve</h3>" +
+      "<h3 style='font-weight:700;font-size:14px;margin:10px 0 6px;'>Referrers (invite 5 &rarr; free key)</h3>" +
+      (rows.join("") || "<p style='color:#94a3b8;'>No referrals yet.</p>") +
+      "<h3 style='font-weight:700;font-size:14px;margin:16px 0 6px;'>Study-group review proofs</h3>" +
       (rrows.join("") || "<p style='color:#94a3b8;'>None waiting.</p>");
 
     out.querySelectorAll("[data-grant]").forEach(b => b.addEventListener("click", async () => {
-      b.disabled = true; b.textContent = "Granting\u2026";
+      const orig = b.textContent; b.disabled = true; b.textContent = "Granting\u2026";
       try { const k = await mintAndGrant(b.getAttribute("data-grant"), "referral"); toast("Key " + k + " granted"); mountOnAdmin(user); }
-      catch (_) { b.disabled = false; b.textContent = "Grant free key"; toast("Failed — try again"); }
+      catch (_) { b.disabled = false; b.textContent = orig; toast("Failed — try again"); }
     }));
     out.querySelectorAll("[data-grantreview]").forEach(b => b.addEventListener("click", async () => {
-      b.disabled = true; b.textContent = "Granting\u2026";
+      const orig = b.textContent; b.disabled = true; b.textContent = "Granting\u2026";
       try { const k = await mintAndGrant(b.getAttribute("data-grantreview"), "review", b.getAttribute("data-req")); toast("Key " + k + " granted"); mountOnAdmin(user); }
-      catch (_) { b.disabled = false; b.textContent = "Approve & grant key"; toast("Failed — try again"); }
+      catch (_) { b.disabled = false; b.textContent = orig; toast("Failed — try again"); }
     }));
   } catch (e) {
     out.innerHTML = "<p style='color:#ef4444;'>Could not load the queue: " + esc(e.message || e) + "</p>";
@@ -415,5 +451,5 @@ onAuthStateChanged(auth, async (user) => {
   if (user) await captureReferralOnce(user);
   if (onMapPage()) mountOnMap(user);              // null → keep the signed-out card; user → fill it in
   else if (user && document.getElementById("mqReviewBox")) mountOnQuiz(user);
-  if (user && user.email === OWNER_EMAIL && /admin-atlas/i.test(location.pathname)) mountOnAdmin(user);
+  if (user && user.email === OWNER_EMAIL && /admin(-atlas)?\.html/i.test(location.pathname)) mountOnAdmin(user);
 });
